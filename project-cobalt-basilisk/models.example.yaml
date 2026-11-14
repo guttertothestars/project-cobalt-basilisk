@@ -1,0 +1,22 @@
+# Copy to models.yaml (gitignored) and edit. Model names are placeholders:
+# confirm current IDs and free-tier limits with each provider at build time.
+# All providers are called through the official `openai` SDK by swapping base_url.
+profiles:
+  gemini-free:
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    model: <gemini-flash-model-id>
+    key_env: GEMINI_API_KEY
+    rpm: 10            # free tier: throttle
+  github-models:
+    base_url: https://models.github.ai/inference
+    model: <gpt-class-model-id>
+    key_env: GITHUB_TOKEN
+    rpm: 10
+  local-tiny:
+    base_url: http://localhost:11434/v1   # Ollama
+    model: <tiny-local-model>
+    key_env: null
+    rpm: 60
+  # Paid examples: add your key to .env and run `basilisk eval --profile <name>`
+  # claude-paid: {base_url: https://api.anthropic.com/v1/, model: <id>, key_env: ANTHROPIC_API_KEY, rpm: 50}
+  # openai-paid: {base_url: https://api.openai.com/v1, model: <id>, key_env: OPENAI_API_KEY, rpm: 500}

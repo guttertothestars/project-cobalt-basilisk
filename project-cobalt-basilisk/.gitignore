@@ -1,0 +1,16 @@
+# secrets
+.env
+models.yaml
+# python / uv
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+# local indexes, caches, run output
+.chroma/
+.cache/
+eval/results/runs/
+*.log
+# OS
+.DS_Store
+Thumbs.db
