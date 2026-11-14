@@ -1,16 +1,20 @@
 # secrets
 .env
-models.yaml
+basilisk.ini
 # python / uv
 __pycache__/
 *.py[cod]
 .venv/
 *.egg-info/
-# local indexes, caches, run output
-.chroma/
+build/
+dist/
+*.spec
+# caches, run output
 .cache/
 eval/results/runs/
 *.log
+# local Dify Docker checkout
+dify-docker/
 # OS
 .DS_Store
 Thumbs.db
