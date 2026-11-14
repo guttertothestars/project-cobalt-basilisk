@@ -59,7 +59,7 @@ AACRAO Consulting declined use of its proprietary material, *even anonymized*. T
 | Decision | Choice | Why |
 |---|---|---|
 | Orchestration, RAG, model switching | **Dify** workflow apps + knowledge base + model providers | Prof. recommendation; visual workflow doubles as the architecture diagram; model-neutral without our own adapter |
-| Dify environments | **Local Docker Dify** = build + evaluation. **Walker's Dify Cloud** = shared backend for teammates' GUIs and the demo | Eval and demo never compete for free-tier quota |
+| Dify environment | **Dify Cloud only** (decided 2026-11-14). Walker builds and runs evals in his workspace. **Each teammate imports the DSL into their own free Dify Cloud workspace and adds their own model keys**; the demo uses Walker's workspace. No local Docker Dify | Provider keys are per-workspace in Dify, so "bring your own key" means "bring your own workspace". Avoids running a Docker stack. Risk: eval runs spend Walker's Cloud/model quota, so throttle, cache and resume |
 | Moving workflows between environments | Dify **DSL export/import** (YAML), committed to `dify/` | Versioned, reproducible |
 | Publishing | API serves the **published** version only, so republish after every prompt change | Also how baseline → final prompt versions are tracked |
 | Baseline | A separate minimal Dify app (zero-shot "respond to this RFP") | Same infrastructure as the final system, so the comparison is clean |
@@ -92,14 +92,14 @@ firm-packs/meridian/
 - **Test set:** 6 publicly posted higher-ed consulting RFPs from public institutions, **excluding any AACRAO bid on** (Walker checks each against the private list). Sources in `eval/rfps/SOURCES.md`. The team builds the answer keys.
 - **Baseline vs. final:** the baseline Dify app vs. the full staged pipeline.
 - **Metrics:** requirement-extraction recall and precision vs. key; disqualification-risk items caught; invented facts (claims without a library source); planted-gap flag rate; consistency across runs; latency; tokens.
-- **Models, $0 budget:** Gemini Flash (free tier) and a GPT-class model via GitHub Models (free) as Dify providers; a tiny local Ollama model as a labelled floor row. Re-verify free-tier limits at build time.
-- **Runs** go against **local Docker Dify**, cached and resumable; may drop to 2 runs per config due to rate limits.
+- **Models, $0 budget:** Gemini Flash (free tier) and a GPT-class model via GitHub Models (free) as Dify providers; no Ollama floor row (Dify Cloud can't reach a local Ollama), so the floor is the weakest free hosted model. Re-verify free-tier limits (models and Dify Cloud message credits / knowledge-base caps) at build time.
+- **Runs** go against **Walker's Dify Cloud workspace**, throttled, cached and resumable; may drop to 2 runs per config due to rate limits.
 - **Business-value baseline:** published proposal-management benchmarks (APMP, Loopio/RFPIO reports) + one timed manual draft vs. a tool-assisted draft. Targets: ≥95% mandatory requirements extracted, zero invented or stale firm facts, ≥50% faster to a reviewable first draft.
 
 ## 6. Delivery to teammates and professor
 
 - **GUI binaries:** PyInstaller, built by **GitHub Actions** on a version tag for Windows, macOS, and Linux and attached to a GitHub Release (private repo, so collaborators only). Builds are unsigned: document the SmartScreen "More info → Run anyway" and macOS right-click → Open steps.
-- **Backend:** GUIs point at Walker's Dify Cloud. Walker sends each person a `basilisk.ini` (base URL + app keys) privately.
+- **Backend:** each person imports the DSL from `dify/` into their own Dify Cloud workspace, adds their own model keys, publishes the apps, and puts their own base URL + app keys in their own `basilisk.ini`. For the demo and for anyone without a workspace, Walker can send a `basilisk.ini` pointing at his workspace (spends his quotas).
 - **Technical fallback:** `uvx --from git+https://github.com/guttertothestars/project-cobalt-basilisk basilisk`.
 - **Teammate flow:** download from Releases → run → load `basilisk.ini` → load an RFP.
 
@@ -132,20 +132,21 @@ Walker builds v0 and hands it to the team to pick apart. Team's first jobs: answ
 ## Status (update every session)
 
 - **2026-11-05:** Scope finalized through a grill-me session. Repo skeleton created. **No code yet.**
-- **2026-11-14:** Skeleton pushed to `guttertothestars/project-cobalt-basilisk` from Walker's Linux Mint ThinkPad T470 (`~/gwu/istm6227_genai_with_biz_applications/group_project/project-cobalt-basilisk`). Commit identity: GitHub noreply. Claude Code running on the Mint machine. **Architecture pivoted to Dify** (prof. recommendation): local Docker Dify + Dify Cloud both available. Dropped `SKILL.md`, own model adapter, MCP, local embeddings. Audience narrowed to team + professor.
+- **2026-11-14:** Skeleton pushed to `guttertothestars/project-cobalt-basilisk` from Walker's Linux Mint ThinkPad T470 (`~/gwu/istm6227_genai_with_biz_applications/group_project/project-cobalt-basilisk`). Commit identity: GitHub noreply. Claude Code running on the Mint machine. **Architecture pivoted to Dify** (prof. recommendation): Dify Cloud and local Docker were both considered; **superseded same day: Cloud only** (see decision table). Dropped `SKILL.md`, own model adapter, MCP, local embeddings. Audience narrowed to team + professor.
 - **2026-11-14 (later):** Repo housekeeping done: added `CLAUDE.md` and `dify/`; updated README, `.env.example`, `.gitignore` for Dify; removed `models.example.yaml` and `skill/`.
 - **2026-11-14 (later still):** Next-steps item 3 drafted: six candidate RFPs in `eval/rfps/SOURCES.md`, all verified as text PDFs from issuer sites. **Walker approved all six on 2026-11-14.** PDFs downloaded and committed to `eval/rfps/`.
+- **2026-11-14 (evening):** **Decision: Dify Cloud only, no local Docker Dify.** A Dify stack already runs on Walker's ThinkPad; it is not used by this project and was not inspected. Added v1 prompts, a Python Dify client and a smoke-test script for item 4; the Dify workspace, provider keys and the two apps still need to be created by Walker in the Cloud UI.
 
 ## Next steps
 
 1. Walker: invite teammates (`gh api -X PUT repos/guttertothestars/project-cobalt-basilisk/collaborators/<user>`); confirm the Milestone 2 date.
 2. ~~Repo housekeeping~~ (done 2026-11-14).
 3. ~~Pick 6 RFPs~~ (approved). Done: PDFs committed. Optional: swap in Collin's staffing-study RFP if its PDF is obtainable; no registrar-review RFP found.
-4. Local Dify: configure model providers (Gemini free, GitHub Models, Ollama); build the baseline app and Stage 2 extraction app with a deliberately plain v1 prompt (the "before"); confirm the API call + JSON output from Python.
+4. Dify Cloud (Walker's workspace): configure model providers (Gemini free, GitHub Models); build the baseline app and Stage 2 extraction app with a deliberately plain v1 prompt (the "before"); confirm the API call + JSON output from Python.
 5. Generate the Meridian firm pack (provenance + planted gaps) → loader → Dify knowledge base.
 6. Stage 3 retrieval app → Stage 6 compliance agent app → CLI eval harness.
 7. tkinter GUI + replay mode → PyInstaller + GitHub Actions release workflow.
-8. Export DSL → import to Dify Cloud → hand v0 to team; assign answer keys.
+8. Export DSL to `dify/` → teammates import into their own Cloud workspaces with their own keys → hand v0 to team; assign answer keys.
 
 ## Open items
 

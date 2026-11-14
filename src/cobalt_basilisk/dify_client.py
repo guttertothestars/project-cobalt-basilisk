@@ -1,0 +1,31 @@
+"""Minimal client for published Dify workflow apps (blocking mode)."""
+from __future__ import annotations
+
+import os
+import time
+
+import requests
+
+
+class DifyError(RuntimeError):
+    pass
+
+
+def run_workflow(app_key: str, inputs: dict, *, base_url: str | None = None,
+                 user: str = "basilisk", timeout: int = 300, retries: int = 2) -> dict:
+    """POST /workflows/run to a published app; return the response's data block."""
+    base = (base_url or os.environ["DIFY_BASE_URL"]).rstrip("/")
+    body = {"inputs": inputs, "response_mode": "blocking", "user": user}
+    headers = {"Authorization": f"Bearer {app_key}"}
+    for attempt in range(retries + 1):
+        r = requests.post(f"{base}/workflows/run", json=body, headers=headers, timeout=timeout)
+        if r.status_code == 429 or r.status_code >= 500:
+            time.sleep(2 ** attempt * 3)
+            continue
+        if not r.ok:
+            raise DifyError(f"{r.status_code}: {r.text[:500]}")
+        data = r.json()["data"]
+        if data.get("status") != "succeeded":
+            raise DifyError(f"workflow {data.get('status')}: {data.get('error')}")
+        return data
+    raise DifyError(f"gave up after {retries + 1} attempts: {r.status_code} {r.text[:200]}")

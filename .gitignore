@@ -13,8 +13,6 @@ dist/
 .cache/
 eval/results/runs/
 *.log
-# local Dify Docker checkout
-dify-docker/
 # OS
 .DS_Store
 Thumbs.db
