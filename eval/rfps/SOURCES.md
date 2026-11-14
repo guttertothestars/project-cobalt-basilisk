@@ -1,6 +1,6 @@
-# RFP sources (candidates, pending Walker's vetting)
+# RFP sources (approved)
 
-Each row was fetched on 2026-11-14 and confirmed to be a text-extractable PDF (not a scan) from the issuer's own site. **Vetting status for all rows: PENDING.** Walker checks each against the private exclusion list before anything is downloaded into this folder. Rows that fail are replaced from the alternates below.
+Each row was fetched on 2026-11-14 and confirmed to be a text-extractable PDF (not a scan) from the issuer's own site. **Vetting status: APPROVED by Walker on 2026-11-14 for all six rows.** Swap in an alternate only if one proves a clearly better fit (Collin is the best candidate, if its PDF can be obtained).
 
 | # | Issuer | Solicitation | Title | Issued | Pages | Shape/notes | URL |
 |---|---|---|---|---|---|---|---|
