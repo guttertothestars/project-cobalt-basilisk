@@ -134,13 +134,13 @@ Walker builds v0 and hands it to the team to pick apart. Team's first jobs: answ
 - **2026-11-05:** Scope finalized through a grill-me session. Repo skeleton created. **No code yet.**
 - **2026-11-14:** Skeleton pushed to `guttertothestars/project-cobalt-basilisk` from Walker's Linux Mint ThinkPad T470 (`~/gwu/istm6227_genai_with_biz_applications/group_project/project-cobalt-basilisk`). Commit identity: GitHub noreply. Claude Code running on the Mint machine. **Architecture pivoted to Dify** (prof. recommendation): local Docker Dify + Dify Cloud both available. Dropped `SKILL.md`, own model adapter, MCP, local embeddings. Audience narrowed to team + professor.
 - **2026-11-14 (later):** Repo housekeeping done: added `CLAUDE.md` and `dify/`; updated README, `.env.example`, `.gitignore` for Dify; removed `models.example.yaml` and `skill/`.
-- **2026-11-14 (later still):** Next-steps item 3 drafted: six candidate RFPs in `eval/rfps/SOURCES.md`, all verified as text PDFs from issuer sites. **Walker approved all six on 2026-11-14.** PDFs not yet downloaded into the repo.
+- **2026-11-14 (later still):** Next-steps item 3 drafted: six candidate RFPs in `eval/rfps/SOURCES.md`, all verified as text PDFs from issuer sites. **Walker approved all six on 2026-11-14.** PDFs downloaded and committed to `eval/rfps/`.
 
 ## Next steps
 
 1. Walker: invite teammates (`gh api -X PUT repos/guttertothestars/project-cobalt-basilisk/collaborators/<user>`); confirm the Milestone 2 date.
 2. ~~Repo housekeeping~~ (done 2026-11-14).
-3. ~~Pick 6 RFPs~~ (approved). Remaining: download the PDFs into `eval/rfps/` (decide commit vs. keep local); optionally swap in Collin's staffing-study RFP if its PDF is obtainable; no registrar-review RFP found.
+3. ~~Pick 6 RFPs~~ (approved). Done: PDFs committed. Optional: swap in Collin's staffing-study RFP if its PDF is obtainable; no registrar-review RFP found.
 4. Local Dify: configure model providers (Gemini free, GitHub Models, Ollama); build the baseline app and Stage 2 extraction app with a deliberately plain v1 prompt (the "before"); confirm the API call + JSON output from Python.
 5. Generate the Meridian firm pack (provenance + planted gaps) → loader → Dify knowledge base.
 6. Stage 3 retrieval app → Stage 6 compliance agent app → CLI eval harness.

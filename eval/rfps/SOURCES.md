@@ -11,6 +11,8 @@ Each row was fetched on 2026-11-14 and confirmed to be a text-extractable PDF (n
 | 5 | Connecticut Board of Regents for Higher Education | RFP-BOR-122 | Enrollment Management Strategic Services | 2012-06 | 32 | Oldest; system-level, long | https://www.ct.edu/files/pdfs/BOR_122_Enrollment_Management_Strategic_Services.pdf |
 | 6 | Arizona Board of Regents | RFP 2024004 | Strategic and Management Consulting Services | 2024-11-15 | 43 | Broader than enrollment; tests scope-fit flagging | https://www.azregents.edu/sites/default/files/public/rfp/Strategic_and_Management_%20Consuling_%20Services-RFP-2024004.pdf |
 
+Local copies are committed in this folder, named `NN-issuer-id.pdf` to match the row numbers. They are test inputs only and are **not** loaded into the Dify knowledge base (that holds the firm pack).
+
 ## Alternates (not yet fetched or verified)
 
 - Collin College, FY2026-RFP-052, Student Enrollment Services and Staffing Study (due 2026-04-03). Closest match to the "enrollment and staffing study" service line. The PDF is on Collin's procurement portal / Texas ESBD; only aggregator listings were reachable.
