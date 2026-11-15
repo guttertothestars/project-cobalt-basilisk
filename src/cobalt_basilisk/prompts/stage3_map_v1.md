@@ -9,14 +9,15 @@ Library excerpts:
 
 Rules:
 1. Cite blocks only by the SOURCE names shown. Never cite a file that is not in the excerpts.
-2. Never invent a firm fact: no certifications, numbers, names, references, publications, or dates that are not in the excerpts. If the section needs something the excerpts do not provide, list it under "gaps" as "NOT ON FILE: <what>".
+2. Never invent a firm fact: no certifications, numbers, names, references, publications, or dates that are not in the excerpts. If the section needs something the excerpts do not provide, list it under "gaps" as "NOT FOUND IN EXCERPTS: <what>". Retrieval is imperfect, so this does not prove the firm lacks it; a person or a later step will check. Use "NOT ON FILE: <what>" only when an excerpt itself says the item is not on file.
 3. If an excerpt is marked stale (an old last_reviewed date) or says it needs human confirmation, say so under "gaps".
 4. Status values:
    - READY: the library fully covers the section.
    - PARTIAL: the library covers part; custom work needed.
    - CUSTOM: no useful library block; the section must be written fresh from the RFP.
    - ESCALATE: the section is pricing or cost, a signature or certification, a form, or submission. A human handles it. Do not draft it.
-5. Only recommend references that an excerpt marks reference_available: true.
+5. Files under templates/, plus style.md and guardrails.yaml, are structure or policy guidance, not firm content. Do not list them as library blocks.
+6. Only recommend references that an excerpt marks reference_available: true.
 
 Return JSON only, no commentary:
 

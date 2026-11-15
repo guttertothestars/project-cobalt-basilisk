@@ -14,7 +14,8 @@ Start(rfp_text)
   -> Code "parse"        text -> sections: Array[String] (one JSON string per section)
   -> Iteration over sections (parallel OFF)
        item = one section (JSON string)
-       -> Knowledge Retrieval   query = item   (knowledge base: meridian-firm-pack)
+       -> Code "query"          item -> query: String (the section's search_query keywords)
+       -> Knowledge Retrieval   query = Code "query".query   (knowledge base: meridian-firm-pack)
        -> Code "format"         result -> context: String with [SOURCE: name] headers
        -> LLM "map"             prompt: prompts/stage3_map_v1.md   -> text (JSON)
      output = LLM "map".text   (Array[String])
@@ -24,7 +25,7 @@ Start(rfp_text)
 ## Node settings
 
 - **LLM nodes:** Gemini 3.5 Flash (same as the other apps), Max Tokens 16000, everything else default.
-- **Knowledge Retrieval:** knowledge base `meridian-firm-pack`; retrieval mode: Vector (semantic); Top K 4; score threshold off; rerank off.
+- **Knowledge Retrieval:** knowledge base `meridian-firm-pack`; retrieval mode: Vector (semantic); **Top K 8**; score threshold off; rerank off.
 - **Iteration:** input = `parse.sections`; parallel mode OFF (free-tier quotas); error handling: continue on error is fine, but check the output for empty rows.
 - **Code "parse"** (Python 3, input `text: String`, output `sections: Array[String]`):
 
@@ -35,6 +36,15 @@ def main(text: str) -> dict:
     t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
     data = json.loads(t)
     return {"sections": [json.dumps(s) for s in data["sections"]]}
+```
+
+- **Code "query"** (inside the iteration, before retrieval; input `item: String` from the Iteration, output `query: String`):
+
+```python
+def main(item: str) -> dict:
+    import json
+    s = json.loads(item)
+    return {"query": s.get("search_query") or (s.get("title", "") + " " + s.get("requires", ""))}
 ```
 
 - **Code "format"** (input `result: Array[Object]` from the retrieval node, output `context: String`):
@@ -49,6 +59,10 @@ def main(result: list) -> dict:
 ```
 
 - In the "map" LLM node, put `{{item}}` and `{{context}}` in as variable chips (item from the Iteration node, context from the Code "format" node).
+
+## First test results (7-section Roswell paragraph, v1 as first built)
+
+Structure was right (ESCALATE for cost and forms, PARTIAL with the correct two-of-three references gap, no invented facts), but retrieval was poor: the query was the whole section JSON, Top K was 4, and `templates/*.md` outranked bios and methodology blocks. Result: wrong citations and false gaps (e.g. "staff resumes NOT ON FILE" with six bios present). Fixes: per-section `search_query` keywords from the sections prompt, a `Code "query"` node, Top K 8, a rule that templates are not library blocks, and `NOT FOUND IN EXCERPTS` for retrieval misses (reserve `NOT ON FILE` for gaps an excerpt states). Re-test after rebuilding.
 
 ## To verify while building (not confirmed)
 
