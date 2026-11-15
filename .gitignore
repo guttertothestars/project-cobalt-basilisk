@@ -16,3 +16,6 @@ eval/results/runs/
 # OS
 .DS_Store
 Thumbs.db
+.Rhistory
+.RData
+.Rproj.user/
