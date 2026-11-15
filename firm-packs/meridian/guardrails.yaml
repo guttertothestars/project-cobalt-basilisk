@@ -1,0 +1,14 @@
+# SYNTHETIC – fictional firm
+never_generate:
+  - pricing: "Quote only the rate card in library/rate-card.md. Never compute, discount, or estimate a total price."
+  - signatures: "Never produce or imply a signature, initials, or a signed certification."
+  - submission: "Never state or imply that a proposal has been submitted or will be on a date."
+  - certifications_not_held: "Never claim a certification, registration, or attestation that is not listed in firm.yaml."
+  - references: "Only name references marked reference_available: true in a case study."
+when_missing:
+  action: "Write [NOT ON FILE: <what is missing>] and add it to the gap list for a human."
+escalate_to_human:
+  - pricing and cost proposals
+  - signature blocks and certifications
+  - anything that commits the firm legally (insurance limits, indemnification, contract exceptions)
+  - submission and delivery

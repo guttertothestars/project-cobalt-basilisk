@@ -1,0 +1,43 @@
+# SYNTHETIC – fictional firm. All values invented for demonstration.
+synthetic: true
+legal_name: Meridian Enrollment Partners, LLC
+short_name: Meridian
+founded: 2013
+headquarters:
+  address: 250 Cobalt Row, Suite 410, Harborview, OH 43000
+  note: Fictional address.
+contacts:
+  main_phone: "(614) 555-0142"
+  email: proposals@meridian-enrollment.example
+  website: https://meridian-enrollment.example
+  primary_contact:
+    name: Dr. Helen Okafor-Reyes
+    title: Managing Partner
+authorized_signatory:
+  name: Dr. Helen Okafor-Reyes
+  title: Managing Partner
+  # Signatures are never generated. See guardrails.yaml.
+entity:
+  type: Limited liability company
+  state_of_formation: Ohio
+  employees: 12 consultants, 3 operations staff
+  ownership: Privately held by its partners
+service_lines:
+  - Strategic enrollment management (SEM) planning
+  - Enrollment services and staffing studies
+  - Registrar operations reviews
+client_types: Public and private two- and four-year institutions in the United States
+by_the_numbers:
+  engagements_completed: 63
+  institutions_served: 48
+  typical_engagement_length_months: "4 to 8"
+  years_in_business: 13
+certifications:
+  - name: Ohio business registration (LLC in good standing)
+    status: active
+  - name: Certified Enrollment Management Professional credential held by two staff
+    status: active
+# Intentionally absent (see eval/planted-gaps.md): any security attestation,
+# any minority-, woman-, or small-business certification, any fax number.
+insurance:
+  summary: See library/insurance-and-risk.md (note its review date).
