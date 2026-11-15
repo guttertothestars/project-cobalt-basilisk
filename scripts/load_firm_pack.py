@@ -2,11 +2,14 @@
 
 Usage: python scripts/load_firm_pack.py [firm-packs/meridian] [--dry-run]
 Needs DIFY_BASE_URL and DIFY_KB_API_KEY (and optionally DIFY_KB_ID) in .env.
+Optional: DIFY_EMBEDDING_MODEL + DIFY_EMBEDDING_PROVIDER to pin the embedding model
+(otherwise the workspace default is used).
 Idempotent: documents are matched by their path in the pack and updated in place.
 Skips README.md and PROVENANCE.md.
 """
 import os
 import sys
+import time
 from pathlib import Path
 
 import requests
@@ -54,9 +57,12 @@ def main():
         return r.json()
 
     if not kb:
-        kb = call("POST", "/datasets", json={
-            "name": root.name + "-firm-pack", "permission": "only_me",
-            "indexing_technique": "high_quality"})["id"]
+        spec = {"name": root.name + "-firm-pack", "permission": "only_me",
+                "indexing_technique": "high_quality"}
+        if os.environ.get("DIFY_EMBEDDING_MODEL"):
+            spec["embedding_model"] = os.environ["DIFY_EMBEDDING_MODEL"]
+            spec["embedding_model_provider"] = os.environ["DIFY_EMBEDDING_PROVIDER"]
+        kb = call("POST", "/datasets", json=spec)["id"]
         print(f"Created knowledge base {kb}. Put DIFY_KB_ID={kb} in .env")
 
     existing, page = {}, 1
@@ -78,6 +84,7 @@ def main():
             call("POST", f"/datasets/{kb}/document/create-by-text",
                  json={"name": name, "text": text, **body})
             print("created ", name)
+        time.sleep(2)  # be gentle with free-tier embedding quotas
     print(f"Done: {len(files)} documents in {kb}")
 
 
