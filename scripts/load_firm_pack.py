@@ -73,7 +73,13 @@ def main():
             break
         page += 1
 
-    body = {"indexing_technique": "high_quality", "process_rule": {"mode": "automatic"}}
+    # One chunk per file: pack files are small (<1,000 tokens), and splitting them lets one
+    # document use several of the top-K retrieval slots. The separator never occurs in the files.
+    body = {"indexing_technique": "high_quality",
+            "process_rule": {"mode": "custom", "rules": {
+                "pre_processing_rules": [{"id": "remove_extra_spaces", "enabled": False},
+                                         {"id": "remove_urls_emails", "enabled": False}],
+                "segmentation": {"separator": "<<<NO-SPLIT>>>", "max_tokens": 1500}}}}
     for name, f in files:
         # Prepend the pack path (lands in the first chunk of each document; workflows cite via Dify chunk metadata).
         text = f"Source file: {name}\n\n" + f.read_text()
