@@ -9,7 +9,7 @@ Before committing an export, check it has no secrets (`grep -i -E "app-[A-Za-z0-
 
 ## Importing into your own workspace
 
-1. Dify Cloud -> Settings -> Model Provider: add your own Gemini key (the exports reference `langgenius/gemini`, model `gemini-3.5-flash`).
+1. Dify Cloud -> Integrations -> Model Provider: add a key for any provider you have, free or paid. The exports reference `langgenius/gemini`, model `gemini-3.5-flash`; after import, open each app's LLM node and pick your model if it differs. Nothing else depends on the provider.
 2. Studio -> Create -> Import App -> choose each `.ifpkg`.
 3. Publish each app, then API Access -> create a key, and put it in your `.env`.
 
