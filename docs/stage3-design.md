@@ -1,0 +1,71 @@
+# Stage 3 design: retrieve and assembly map
+
+**Goal.** Given an RFP, produce an assembly map: for every section the RFP requires, which library blocks cover it, what custom work remains, what is missing, and a status. Columns follow the playbook: `Required section | What it requires | Library block | Custom work needed | Status`, plus a `gaps` list.
+
+**Input** (Dify Start node): `rfp_text` (Paragraph), same as Stage 2.
+**Output** (End node): `assembly_map`, an array with one JSON string per required section; plus `shape`.
+v1 does not use the Stage 2 matrix; matrix-to-section linking ("Where addressed") comes later.
+
+## Workflow graph
+
+```
+Start(rfp_text)
+  -> LLM "sections"      prompt: prompts/stage3_sections_v1.md   -> text (JSON)
+  -> Code "parse"        text -> sections: Array[String] (one JSON string per section)
+  -> Iteration over sections (parallel OFF)
+       item = one section (JSON string)
+       -> Knowledge Retrieval   query = item   (knowledge base: meridian-firm-pack)
+       -> Code "format"         result -> context: String with [SOURCE: name] headers
+       -> LLM "map"             prompt: prompts/stage3_map_v1.md   -> text (JSON)
+     output = LLM "map".text   (Array[String])
+  -> End(assembly_map = iteration output)
+```
+
+## Node settings
+
+- **LLM nodes:** Gemini 3.5 Flash (same as the other apps), Max Tokens 16000, everything else default.
+- **Knowledge Retrieval:** knowledge base `meridian-firm-pack`; retrieval mode: Vector (semantic); Top K 4; score threshold off; rerank off.
+- **Iteration:** input = `parse.sections`; parallel mode OFF (free-tier quotas); error handling: continue on error is fine, but check the output for empty rows.
+- **Code "parse"** (Python 3, input `text: String`, output `sections: Array[String]`):
+
+```python
+def main(text: str) -> dict:
+    import json, re
+    t = text.split("</think>")[-1].strip()
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
+    data = json.loads(t)
+    return {"sections": [json.dumps(s) for s in data["sections"]]}
+```
+
+- **Code "format"** (input `result: Array[Object]` from the retrieval node, output `context: String`):
+
+```python
+def main(result: list) -> dict:
+    parts = []
+    for r in result:
+        title = r.get("title") or (r.get("metadata") or {}).get("document_name") or "unknown"
+        parts.append(f"[SOURCE: {title}]\n{r.get('content', '')}")
+    return {"context": "\n\n---\n\n".join(parts)}
+```
+
+- In the "map" LLM node, put `{{item}}` and `{{context}}` in as variable chips (item from the Iteration node, context from the Code "format" node).
+
+## To verify while building (not confirmed)
+
+- The retrieval node's output objects expose the document name as `title` (the code falls back to `metadata.document_name`). If the SOURCE shows as "unknown", inspect the node's output in a Test Run and fix the key.
+- Iteration variable naming in this Dify version (`item`).
+- Code-node Python sandbox allows `json` and `re` (it should).
+
+## Expected result on Roswell (RFP 02-21)
+
+Required structure includes: letter of transmittal, profile, personnel, project approach and methodology, references, cost, and the campaign contribution form. A good run should give roughly:
+- Profile, Personnel, Approach: READY or PARTIAL, citing `firm.yaml`, `bios/*`, `library/methodology-sem-planning.md`.
+- References: PARTIAL with a gap: only two case studies have `reference_available: true` (RFP asks for three).
+- Cost: ESCALATE (rate card is quote-only; no travel policy on file).
+- Letter of transmittal and forms: ESCALATE for signature/certification parts.
+
+## Risks
+
+- Cost: N sections means N retrievals plus N LLM calls. A 15-section RFP is 17 LLM calls. Watch Gemini free-tier limits.
+- A weak "parse" step (malformed JSON from the first LLM) fails the whole run; the v2 prompt can add structured output.
+- Retrieval may return stale or irrelevant chunks; the map prompt tells the model to flag stale blocks and cite only what it sees.

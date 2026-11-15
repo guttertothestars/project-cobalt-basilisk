@@ -75,7 +75,8 @@ def main():
 
     body = {"indexing_technique": "high_quality", "process_rule": {"mode": "automatic"}}
     for name, f in files:
-        text = f.read_text()
+        # Prepend the pack path (lands in the first chunk of each document; workflows cite via Dify chunk metadata).
+        text = f"Source file: {name}\n\n" + f.read_text()
         if name in existing:
             call("POST", f"/datasets/{kb}/documents/{existing[name]}/update-by-text",
                  json={"name": name, "text": text, **body})
