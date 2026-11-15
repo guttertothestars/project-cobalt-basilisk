@@ -60,6 +60,16 @@ def main(result: list) -> dict:
 
 - In the "map" LLM node, put `{{item}}` and `{{context}}` in as variable chips (item from the Iteration node, context from the Code "format" node).
 
+## Hybrid model split (decided 2026-11-15; free tiers only)
+
+Free Gemini allows only 20 requests/day; free Groq allows 1,000 requests/day but 8,000 tokens/minute. So:
+- **Gemini 3.5 Flash:** long single calls: baseline, Stage 2, and the Stage 3 "sections" LLM (reads the whole RFP).
+- **Groq `openai/gpt-oss-120b`:** the many small calls: the Stage 3 "map" LLM inside the iteration (about 4 to 5K tokens each). Stage 6 per-requirement checks will go the same way.
+- Keep each Groq call well under 8K tokens (Top K 10 chunks plus the prompt is about 4 to 5K). Parallel mode stays OFF.
+- On the Groq "map" node: turn **Reasoning Effort** to low if the setting exists (cuts tokens and latency), and enable **Retry on failure** (several retries, longest interval allowed) so a 429 per-minute error does not kill the run. The iteration's error response method stays Terminated.
+- gpt-oss output includes a visible `<think>` block; `extract_json` strips it.
+- Expect a long run: roughly one map call per 30 to 40 seconds once the per-minute budget binds, so Arizona (about 16 sections) could take 8 to 10 minutes. Watch for Dify workflow time limits.
+
 ## First test results (7-section Roswell paragraph, v1 as first built)
 
 Structure was right (ESCALATE for cost and forms, PARTIAL with the correct two-of-three references gap, no invented facts), but retrieval was poor: the query was the whole section JSON, Top K was 4, and `templates/*.md` outranked bios and methodology blocks. Result: wrong citations and false gaps (e.g. "staff resumes NOT ON FILE" with six bios present). Fixes: per-section `search_query` keywords from the sections prompt, a `Code "query"` node, Top K 8, a rule that templates are not library blocks, and `NOT FOUND IN EXCERPTS` for retrieval misses (reserve `NOT ON FILE` for gaps an excerpt states). Re-test after rebuilding.
