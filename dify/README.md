@@ -1,7 +1,25 @@
 # dify/
 
-Dify DSL exports (YAML) for every app: the baseline app and one workflow app per stage.
-Export from Dify (app menu -> Export DSL) after each prompt change and commit, so versions are tracked.
-Import into Dify Cloud to move a build between environments.
+Exports of the Dify apps (baseline and one workflow app per stage). Re-export after every prompt or settings change and commit, so versions are tracked.
 
-Do not export with secrets included. App `app-` keys live in `.env`, never here.
+- `*.ifpkg` is what **Dify Cloud exports** (a zip of `manifest.yaml` + `app.yaml`). Import it with **Studio -> Create -> Import App**.
+- `*.yml` is the same `app.yaml` extracted, committed only so diffs are readable. Regenerate it with `unzip -p NAME.ifpkg app.yaml > NAME.yml`. Treat the `.ifpkg` as the source of truth.
+
+Before committing an export, check it has no secrets (`grep -i -E "app-[A-Za-z0-9]{10,}|api[_-]?key|AIza"`). App `app-` keys live in `.env`, never here.
+
+## Importing into your own workspace
+
+1. Dify Cloud -> Settings -> Model Provider: add your own Gemini key (the exports reference `langgenius/gemini`, model `gemini-3.5-flash`).
+2. Studio -> Create -> Import App -> choose each `.ifpkg`.
+3. Publish each app, then API Access -> create a key, and put it in your `.env`.
+
+Setup notes for the first build are in `SETUP-item4.md`.
+
+## Versions
+
+| File | Prompt | Model | Max output tokens |
+|---|---|---|---|
+| `basilisk-baseline_v1` | `src/cobalt_basilisk/prompts/baseline_v1.md` | gemini-3.5-flash | 65501 |
+| `basilisk-stage2_v1` | `src/cobalt_basilisk/prompts/stage2_extract_v1.md` | gemini-3.5-flash | 16000 |
+
+Temperature and thinking level are not captured in the export (3.x does not allow setting temperature; thinking level was left at its default).
