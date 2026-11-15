@@ -3,7 +3,7 @@
 **Goal.** Given an RFP, produce an assembly map: for every section the RFP requires, which library blocks cover it, what custom work remains, what is missing, and a status. Columns follow the playbook: `Required section | What it requires | Library block | Custom work needed | Status`, plus a `gaps` list.
 
 **Input** (Dify Start node): `rfp_text` (Paragraph), same as Stage 2.
-**Output** (End node): `assembly_map`, an array with one JSON string per required section; plus `shape`.
+**Output** (End node, variable must be named exactly `assembly_map`): `assembly_map`, an array with one JSON string per required section; plus `shape`.
 v1 does not use the Stage 2 matrix; matrix-to-section linking ("Where addressed") comes later.
 
 ## Workflow graph
@@ -18,7 +18,8 @@ Start(rfp_text)
        -> Knowledge Retrieval   query = Code "query".query   (knowledge base: meridian-firm-pack)
        -> Code "format"         result -> context: String with [SOURCE: name] headers
        -> LLM "map"             prompt: prompts/stage3_map_v1.md   -> text (JSON)
-     output = LLM "map".text   (Array[String])
+     -> Code "clean"         text -> row: String (strip <think> and fences)
+     output = Code "clean".row   (Array[String])
   -> End(assembly_map = iteration output)
 ```
 
@@ -47,6 +48,20 @@ def main(item: str) -> dict:
     return {"query": s.get("search_query") or (s.get("title", "") + " " + s.get("requires", ""))}
 ```
 
+- **Code "clean"** (inside the iteration after LLM map; input `text: String` from LLM - Map, output `row: String`):
+
+```python
+def main(text: str) -> dict:
+    import json, re
+    t = text.split("</think>")[-1].strip()
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t)
+    try:
+        t = json.dumps(json.loads(t))
+    except Exception:
+        pass  # keep raw text; the consumer will flag it
+    return {"row": t}
+```
+
 - **Code "format"** (input `result: Array[Object]` from the retrieval node, output `context: String`):
 
 ```python
@@ -69,6 +84,10 @@ Free Gemini allows only 20 requests/day; free Groq allows 1,000 requests/day but
 - On the Groq "map" node: turn **Reasoning Effort** to low if the setting exists (cuts tokens and latency), and enable **Retry on failure** (several retries, longest interval allowed) so a 429 per-minute error does not kill the run. The iteration's error response method stays Terminated.
 - gpt-oss output includes a visible `<think>` block; `extract_json` strips it.
 - Expect a long run: roughly one map call per 30 to 40 seconds once the per-minute budget binds, so Arizona (about 16 sections) could take 8 to 10 minutes. Watch for Dify workflow time limits.
+
+## Groq-as-mapper first look (7-section paragraph)
+
+Works mechanically (status values right; about 1.1K tokens per section; 23 s total for 7 sections including section extraction on Groq). Quality below Gemini: cited `templates/tabs.md` against the rule, used `NOT ON FILE` for retrieval misses, claimed a false data-analysis gap, and retrieved only one bio for Personnel. Prompt hardened with an allow-list and gap-wording constraints. Plan: once Gemini's daily quota resets, run Roswell with both mappers and compare the assembly maps.
 
 ## First test results (7-section Roswell paragraph, v1 as first built)
 

@@ -7,6 +7,11 @@ Required section (JSON):
 Library excerpts:
 {{context}}
 
+Hard constraints (check these before you answer):
+- Every entry in library_blocks must be a SOURCE name from the excerpts AND must start with one of: firm.yaml, library/, bios/, case-studies/. Never list anything under templates/, style.md, or guardrails.yaml.
+- Use "NOT ON FILE" ONLY when an excerpt itself says the item is not on file. For anything you simply did not see in the excerpts, write "NOT FOUND IN EXCERPTS".
+- Read ALL the excerpts before you say something is missing. Several excerpts may cover one section.
+
 Rules:
 1. Cite blocks only by the SOURCE names shown. Never cite a file that is not in the excerpts.
 2. Never invent a firm fact: no certifications, numbers, names, references, publications, or dates that are not in the excerpts. If the section needs something the excerpts do not provide, list it under "gaps" as "NOT FOUND IN EXCERPTS: <what>". Retrieval is imperfect, so this does not prove the firm lacks it; a person or a later step will check. Use "NOT ON FILE: <what>" only when an excerpt itself says the item is not on file.
