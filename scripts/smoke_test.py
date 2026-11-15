@@ -1,6 +1,6 @@
 """Call the Stage 2 (or baseline) Dify app with one RFP and print the outputs.
 
-Usage: python scripts/smoke_test.py eval/rfps/03-enmu-roswell-rfp-02-21.pdf [stage2|baseline]
+Usage: python scripts/smoke_test.py eval/rfps/03-enmu-roswell-rfp-02-21.pdf [stage2|baseline|stage2-groq]
 Needs DIFY_BASE_URL and DIFY_STAGE2_KEY / DIFY_BASELINE_KEY in the environment (.env).
 Dify input variable expected: rfp_text (paragraph).
 """
@@ -30,7 +30,7 @@ def main():
     load_env()
     pdf = sys.argv[1]
     which = sys.argv[2] if len(sys.argv) > 2 else "stage2"
-    key = os.environ["DIFY_BASELINE_KEY" if which == "baseline" else "DIFY_STAGE2_KEY"]
+    key = os.environ["DIFY_" + which.upper().replace("-", "_") + "_KEY"]  # e.g. stage2-groq -> DIFY_STAGE2_GROQ_KEY
     with pdfplumber.open(pdf) as doc:
         text = "\n".join(page.extract_text() or "" for page in doc.pages)
     print(f"{pdf}: {len(text)} chars extracted", file=sys.stderr)

@@ -29,3 +29,13 @@ def run_workflow(app_key: str, inputs: dict, *, base_url: str | None = None,
             raise DifyError(f"workflow {data.get('status')}: {data.get('error')}")
         return data
     raise DifyError(f"gave up after {retries + 1} attempts: {r.status_code} {r.text[:200]}")
+
+
+def extract_json(text: str):
+    """Parse JSON from model output, tolerating <think>...</think> blocks and ``` fences."""
+    import json
+    import re
+
+    text = text.split("</think>")[-1].strip()
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
+    return json.loads(text)
