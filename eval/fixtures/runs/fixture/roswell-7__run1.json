@@ -1,0 +1,21 @@
+{
+  "config": "fixture",
+  "app": "stage3-hybrid",
+  "rfp": "roswell-7-section-paragraph",
+  "run": 1,
+  "timestamp": "2026-11-15T19:42:36+00:00",
+  "elapsed": 40.79,
+  "tokens": 12113,
+  "note": "Real Groq-map output saved from the Dify test run before map prompt rules 7-8; used to test scoring.",
+  "outputs": {
+    "assembly_map": [
+      "{\"required_section\": \"Letter of Transmittal\", \"what_it_requires\": \"Signed by an authorized representative, acknowledging any addenda.\", \"library_blocks\": [\"library/form-answers.md\"], \"custom_work_needed\": \"Draft the transmittal letter narrative and signature block using the authorized representative information.\", \"gaps\": [\"NOT FOUND IN EXCERPTS: Sample transmittal letter language\", \"NOT FOUND IN EXCERPTS: Explicit acknowledgment clause for addenda\"], \"status\": \"ESCALATE\"}",
+      "{\"required_section\": \"Profile of the firm\", \"what_it_requires\": \"Include size, history, areas of specialization, and client base.\", \"library_blocks\": [\"firm.yaml\", \"library/form-answers.md\"], \"custom_work_needed\": \"none\", \"gaps\": [], \"status\": \"READY\"}",
+      "{\"required_section\": \"Personnel\", \"what_it_requires\": \"Name, title, and resume of each staff member who will work on the project.\", \"library_blocks\": [\"bios/samuel-whitfield.md\", \"bios/tobias-lindqvist.md\", \"bios/renata-castellanos.md\"], \"custom_work_needed\": \"Assemble and format full resumes for each staff member (Samuel Whitfield, Tobias Lindqvist, Renata Castellanos) based on the biographical information.\", \"gaps\": [\"NOT FOUND IN EXCERPTS: complete resumes for each staff member\"], \"status\": \"PARTIAL\"}",
+      "{\"required_section\": \"Project Approach and Methodology\", \"what_it_requires\": \"Address data analysis, internal process review, plan development, and initial implementation.\", \"library_blocks\": [\"library/methodology-sem-planning.md\", \"library/methodology-enrollment-staffing-study.md\"], \"custom_work_needed\": \"none\", \"gaps\": [], \"status\": \"READY\"}",
+      "{\"required_section\": \"References\", \"what_it_requires\": \"At least three references for similar contracts performed within the last three years.\", \"library_blocks\": [\"case-studies/larkspur-valley-sem-plan.md\", \"case-studies/northgate-staffing-study.md\"], \"custom_work_needed\": \"Identify and include a third reference for a similar contract performed within the last three years.\", \"gaps\": [\"NOT FOUND IN EXCERPTS: third reference for a similar contract within the last three years\"], \"status\": \"PARTIAL\"}",
+      "{\"required_section\": \"Cost\", \"what_it_requires\": \"All costs required to complete the project, including travel.\", \"library_blocks\": [\"library/rate-card.md\", \"library/project-management-and-staffing.md\", \"library/methodology-sem-planning.md\", \"library/methodology-enrollment-staffing-study.md\"], \"custom_work_needed\": \"Assemble a project-specific cost breakdown using the provided hourly rates and travel policy; calculate total labor hours per role and estimate travel expenses.\", \"gaps\": [\"NOT FOUND IN EXCERPTS: Total project cost estimate (labor hour totals and travel expense amounts).\"], \"status\": \"PARTIAL\"}",
+      "{\"required_section\": \"Campaign Contribution Form\", \"what_it_requires\": \"A completed and signed campaign contribution form.\", \"library_blocks\": [\"library/form-answers.md\", \"firm.yaml\"], \"custom_work_needed\": \"Insert the completed form details and obtain the authorized representative's signature.\", \"gaps\": [\"NOT FOUND IN EXCERPTS: Completed form content (e.g., contribution amount, donor information)\", \"NOT FOUND IN EXCERPTS: Signature block\"], \"status\": \"ESCALATE\"}"
+    ]
+  }
+}
