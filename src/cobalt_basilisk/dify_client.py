@@ -25,7 +25,8 @@ def run_workflow(app_key: str, inputs: dict, *, base_url: str | None = None,
         if not r.ok:
             raise DifyError(f"{r.status_code}: {r.text[:500]}")
         data = r.json()["data"]
-        if data.get("status") != "succeeded":
+        # "partial-succeeded" = finished, but some node needed retries (e.g. Groq 429s); outputs are complete.
+        if data.get("status") not in ("succeeded", "partial-succeeded"):
             raise DifyError(f"workflow {data.get('status')}: {data.get('error')}")
         return data
     raise DifyError(f"gave up after {retries + 1} attempts: {r.status_code} {r.text[:200]}")

@@ -43,7 +43,7 @@ class Pack:
 
     def supports_not_on_file(self, claim: str) -> bool:
         """True if some 'not on file' statement in the pack sits near a significant word of the claim."""
-        words = {w for w in re.findall(r"[a-z]{4,}", claim.lower()) if w not in {"file", "this", "that", "with"}}
+        words = {w for w in re.findall(r"[a-z]{3,}", claim.lower()) if w not in {"file", "not", "this", "that", "with"}}
         return any(w in win for win in self._not_on_file_windows for w in words)
 
 
