@@ -1,0 +1,9 @@
+{"requirements": [
+  {"id": "R1", "requirement": "Letter of Transmittal signed by an authorized representative of the firm, acknowledging any addenda issued.", "source": "RFP 02-21 section 1"},
+  {"id": "R2", "requirement": "Profile of the Firm: size, history, areas of specialization, and client base.", "source": "RFP 02-21 section 2"},
+  {"id": "R3", "requirement": "Personnel: name, title, and resume of each staff member who will work on the project.", "source": "RFP 02-21 section 3"},
+  {"id": "R4", "requirement": "Project Approach and Methodology: data analysis, internal process review, plan development, and initial implementation of a strategic enrollment plan.", "source": "RFP 02-21 section 4"},
+  {"id": "R5", "requirement": "References: at least three references for similar contracts performed within the last three years.", "source": "RFP 02-21 section 5"},
+  {"id": "R6", "requirement": "Cost: state all costs required to complete the project, including travel.", "source": "RFP 02-21 section 6"},
+  {"id": "R7", "requirement": "Campaign Contribution Form, completed and signed.", "source": "RFP 02-21 section 7"}
+]}

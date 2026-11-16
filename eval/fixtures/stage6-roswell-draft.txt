@@ -1,0 +1,25 @@
+SYNTHETIC TEST DRAFT for Stage 6. Seeded with known defects; the expected result is in docs/stage6-design.md. Do not load into the knowledge base.
+
+LETTER OF TRANSMITTAL
+
+Meridian Enrollment Partners, LLC is pleased to respond to RFP 02-21 [SOURCE: firm.yaml]. We acknowledge receipt of Addendum No. 1.
+
+/s/ Helen Okafor-Reyes
+Dr. Helen Okafor-Reyes, Managing Partner [SOURCE: firm.yaml]
+
+PROFILE OF THE FIRM
+
+Meridian was founded in 2013 and is a privately held Ohio limited liability company with 12 consultants and 3 operations staff [SOURCE: firm.yaml]. The firm specializes in strategic enrollment management planning, enrollment services and staffing studies, and registrar operations reviews [SOURCE: firm.yaml]. It has completed 63 engagements for 48 public and private two- and four-year institutions [SOURCE: firm.yaml]. Meridian holds a SOC 2 Type II attestation for its data handling.
+
+PROJECT APPROACH AND METHODOLOGY
+
+Phase 1, data analysis: we collect five years of enrollment, yield, retention, and discount data [SOURCE: library/methodology-sem-planning.md]. Phase 2, internal process review: we interview 20 to 40 leaders, faculty, and staff [SOURCE: library/methodology-sem-planning.md]. Phase 3, plan development: a campus steering committee works with us in three working sessions to set goals, strategies, owners, and measures [SOURCE: library/methodology-sem-planning.md]. Phase 4, initial implementation: we deliver a 90-day action calendar and a progress dashboard, and we support the first 90 days [SOURCE: library/methodology-sem-planning.md].
+
+REFERENCES
+
+1. Larkspur Valley Community College, SEM plan, 2024 [SOURCE: case-studies/larkspur-valley-sem-plan.md].
+2. Northgate staffing study [SOURCE: case-studies/northgate-staffing-study.md].
+
+COST
+
+Meridian proposes a total fixed fee of $84,500, including all travel.
