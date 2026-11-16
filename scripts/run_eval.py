@@ -44,6 +44,8 @@ def load_env(path=ROOT / ".env"):
 
 def rfp_text(pdf: Path) -> str:
     CACHE.mkdir(parents=True, exist_ok=True)
+    if pdf.suffix == ".txt":  # plain-text inputs (e.g. eval/fixtures/*.txt) are used as-is
+        return pdf.read_text()
     cached = CACHE / (pdf.stem + ".txt")
     if cached.exists():
         return cached.read_text()
