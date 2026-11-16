@@ -23,6 +23,7 @@ Setup notes for the first build are in `SETUP-item4.md`.
 | `basilisk-stage2_v1` | `src/cobalt_basilisk/prompts/stage2_extract_v1.md` | gemini-3.5-flash | 16000 |
 | `basilisk-stage2-groq` | `stage2_extract_v1.md` | groq openai/gpt-oss-120b | 32766 |
 | `basilisk-stage3-hybrid` | `stage3_sections_v1.md` (Sections), `stage3_map_v1.md` (Map) | Sections: gemini-3.5-flash; Map: groq openai/gpt-oss-120b | Map: 4096 |
+| `basilisk-stage6` | `stage6_check_v1.md` (inside the Iteration, USER message) | groq openai/gpt-oss-120b, reasoning effort low, retry 10 x 5 s | model default |
 
 **Stage 3 knowledge base:** the export stores the knowledge base link as an encrypted ID that will not resolve in another workspace. After import, open the Knowledge Retrieval node (inside the Iteration) and select your own copy of the firm pack (load it with `scripts/load_firm_pack.py`). Map step on Groq needs the `langgenius/groq` plugin and key; the Groq free tier cannot take long inputs, which is why Sections stays on Gemini.
 

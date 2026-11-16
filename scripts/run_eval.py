@@ -2,6 +2,8 @@
 
   python scripts/run_eval.py run  --app stage3 --rfp eval/rfps/03-*.pdf [--runs 3] [--config NAME] [--sleep 5]
   python scripts/run_eval.py run  --app stage3 --all
+  python scripts/run_eval.py run  --app stage6 --name stage6-roswell \
+      --input requirements=eval/fixtures/stage6-roswell-requirements.json --input draft=eval/fixtures/stage6-roswell-draft.txt
   python scripts/run_eval.py score [--runs-dir eval/results/runs] [--pack firm-packs/meridian] [--out eval/results/summary.md]
 
 `run` needs DIFY_BASE_URL and DIFY_<APP>_KEY (e.g. DIFY_STAGE3_KEY, DIFY_STAGE2_GROQ_KEY) in .env. It saves one JSON per
@@ -62,22 +64,30 @@ def cmd_run(a):
     load_env()
     key = os.environ["DIFY_" + a.app.upper().replace("-", "_") + "_KEY"]
     config = a.config or a.app
-    pdfs = sorted(ROOT.glob("eval/rfps/*.pdf")) if a.all else [Path(p) for p in a.rfp]
-    if not pdfs:
-        sys.exit("give --rfp FILE... or --all")
+    if a.input:  # multi-input apps (e.g. Stage 6): one job built from NAME=FILE pairs
+        pairs = dict(x.split("=", 1) for x in a.input)
+        label = a.name or Path(next(iter(pairs.values()))).stem
+        jobs = [(label, {n: Path(f).read_text() for n, f in pairs.items()}, pairs)]
+    else:
+        pdfs = sorted(ROOT.glob("eval/rfps/*.pdf")) if a.all else [Path(p) for p in a.rfp]
+        jobs = [(pdf.stem, {"rfp_text": rfp_text(pdf)}, None) for pdf in pdfs]
+    if not jobs:
+        sys.exit("give --rfp FILE..., --all, or --input NAME=FILE ...")
     out_dir = RUNS / config
     out_dir.mkdir(parents=True, exist_ok=True)
-    for pdf in pdfs:
-        text = rfp_text(pdf)
+    for label, inputs, files in jobs:
         for k in range(1, a.runs + 1):
-            path = out_dir / f"{pdf.stem}__run{k}.json"
+            path = out_dir / f"{label}__run{k}.json"
             if path.exists() and "error" not in json.loads(path.read_text()):
                 print(f"skip   {path.name} (exists)")
                 continue
-            rec = {"config": config, "app": a.app, "rfp": pdf.stem, "run": k, "chars": len(text),
+            rec = {"config": config, "app": a.app, "rfp": label, "run": k,
+                   "chars": sum(len(v) for v in inputs.values()),
                    "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+            if files:
+                rec["inputs"] = files
             try:
-                data = run_workflow(key, {"rfp_text": text}, timeout=a.timeout, retries=a.retries)
+                data = run_workflow(key, inputs, timeout=a.timeout, retries=a.retries)
                 rec.update(outputs=data.get("outputs"), elapsed=data.get("elapsed_time"), tokens=data.get("total_tokens"))
                 print(f"ok     {path.name}  {rec['elapsed']}s  {rec['tokens']} tokens")
             except DifyError as e:
@@ -109,8 +119,12 @@ def cmd_score(a):
     lines += ["| config | RFP | runs ok/total | sections | planted gaps flagged | bad citations | unsupported NOT ON FILE "
               "| status agreement | median s | median tokens |", "|---|---|---|---|---|---|---|---|---|---|"]
     detail = []
+    s6 = []  # Stage 6 compliance runs get their own table
     for (config, rfp), recs in sorted(groups.items()):
         ok = [r for r in recs if "error" not in r and r.get("outputs")]
+        if any("compliance" in r["outputs"] for r in ok) or rfp.startswith("stage6"):
+            s6.append((config, rfp, recs, ok))
+            continue
         scored = [evalkit.score_run(r["outputs"], pack) for r in ok if "assembly_map" in r["outputs"]]
         rows = [evalkit.parse_assembly_map(r["outputs"])[0] for r in ok if "assembly_map" in r["outputs"]]
         if scored:
@@ -141,6 +155,27 @@ def cmd_score(a):
                          f"| {statistics.median(r['elapsed'] for r in ok if r.get('elapsed')) if ok else 'n/a'} "
                          f"| {statistics.median(r['tokens'] for r in ok if r.get('tokens')) if ok else 'n/a'} |")
             detail.append(f"- **{config} / {rfp}**: extraction vs key: {extra}")
+    if s6:
+        lines += ["", "## Stage 6 compliance checks", "",
+                  "| config | input | runs ok/total | status match | verbatim quotes | guardrail notes | parse errors "
+                  "| status agreement | median s | median tokens |", "|---|---|---|---|---|---|---|---|---|---|"]
+        for config, rfp, recs, ok in s6:
+            expf = ROOT / "eval/fixtures" / f"{rfp}.expected.json"
+            exp = json.loads(expf.read_text()) if expf.exists() else None
+            draft_path = (ok[0].get("inputs", {}).get("draft") if ok else None) or (exp or {}).get("draft")
+            draft = (ROOT / draft_path).read_text() if draft_path and (ROOT / draft_path).exists() else ""
+            sc = [evalkit.score_compliance(r["outputs"], exp, draft) for r in ok]
+            def tot(k):
+                n = sum(x[k][0] for x in sc); d = sum(x[k][1] for x in sc)
+                return f"{n}/{d} ({pct(n / d if d else None)})" if d else "n/a"
+            agree = evalkit.compliance_agreement([x["statuses"] for x in sc])
+            lines.append(f"| {config} | {rfp} | {len(ok)}/{len(recs)} | {tot('status_match')} | {tot('quotes')} "
+                         f"| {tot('guardrail')} | {sum(x['parse_errors'] for x in sc)} | {pct(agree)} "
+                         f"| {statistics.median(r['elapsed'] for r in ok if r.get('elapsed')) if ok else 'n/a'} "
+                         f"| {statistics.median(r['tokens'] for r in ok if r.get('tokens')) if ok else 'n/a'} |")
+            for r, x in zip(ok, sc):
+                detail.append(f"- **{config} / {rfp} / run {r['run']}**: statuses {x['statuses']}; "
+                              f"wrong: {x['wrong'] or 'none'}; quotes not in draft: {x['bad_quotes'] or 'none'}")
     lines += ["", "## Per-run detail", ""] + detail
     text = "\n".join(lines) + "\n"
     Path(a.out).write_text(text)
@@ -151,8 +186,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
-    r.add_argument("--app", required=True, help="stage3 | stage2 | stage2-groq | baseline (maps to DIFY_<APP>_KEY)")
+    r.add_argument("--app", required=True, help="stage3 | stage3-hybrid | stage6 | stage2 | stage2-groq | baseline (maps to DIFY_<APP>_KEY)")
     r.add_argument("--rfp", nargs="*", default=[])
+    r.add_argument("--input", action="append", default=[], metavar="NAME=FILE",
+                   help="send FILE's text as workflow input NAME (repeatable; replaces --rfp, e.g. for stage6)")
+    r.add_argument("--name", help="label for --input runs (default: first file's stem)")
     r.add_argument("--all", action="store_true")
     r.add_argument("--runs", type=int, default=1)
     r.add_argument("--config", help="label for the results folder (default: app name)")

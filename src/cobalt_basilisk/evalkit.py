@@ -206,3 +206,55 @@ def score_requirements(outputs: dict, key: dict, match: float = 0.5) -> dict:
         "precision": len(useful) / len(gt) if gt else None,
         "missed": [k["id"] for k in key["requirements"] if k not in found],
     }
+
+
+# ---------------------------------------------------------------- Stage 6 (compliance check)
+
+def _norm(s: str) -> str:
+    return " ".join(str(s).lower().replace("’", "'").split())
+
+
+def parse_compliance(outputs: dict) -> tuple[list[dict], int]:
+    rows, bad = [], 0
+    for item in outputs.get("compliance") or []:
+        try:
+            r = json.loads(item) if isinstance(item, str) else item
+        except Exception:
+            bad += 1
+            continue
+        if r.get("status") == "PARSE_ERROR":
+            bad += 1
+        else:
+            rows.append(r)
+    return rows, bad
+
+
+def score_compliance(outputs: dict, expected: dict | None, draft: str) -> dict:
+    """Score one Stage 6 run. expected = {"status": {id: STATUS}, "guardrail": [ids]} (eval/fixtures/<name>.expected.json).
+    Returns (hits, total) pairs for status_match, quotes (verbatim in draft), guardrail (GUARDRAIL note on expected ids)."""
+    rows, bad = parse_compliance(outputs)
+    statuses = {str(r.get("id")): str(r.get("status", "")).upper() for r in rows}
+    exp = (expected or {}).get("status", {})
+    wrong = [f"{i}: got {statuses.get(i, 'none')}, want {s}" for i, s in exp.items() if statuses.get(i) != s]
+    d = _norm(draft)
+    quoted = [r for r in rows if str(r.get("evidence") or "").strip()]
+    bad_quotes = [str(r.get("id")) for r in quoted if _norm(r["evidence"]).strip('"') not in d] if draft else []
+    g_exp = (expected or {}).get("guardrail", [])
+    g_hit = [i for i in g_exp if any(str(r.get("id")) == i and "GUARDRAIL" in str(r.get("note", "")).upper() for r in rows)]
+    return {
+        "statuses": statuses,
+        "status_match": (len(exp) - len(wrong), len(exp)),
+        "wrong": wrong,
+        "quotes": (len(quoted) - len(bad_quotes), len(quoted) if draft else 0),
+        "bad_quotes": bad_quotes,
+        "guardrail": (len(g_hit), len(g_exp)),
+        "parse_errors": bad,
+    }
+
+
+def compliance_agreement(runs: list[dict]) -> float | None:
+    """Share of requirement ids whose status is identical in every run (needs 2+ runs)."""
+    if len(runs) < 2:
+        return None
+    ids = set().union(*runs)
+    return sum(len({r.get(i) for r in runs}) == 1 for i in ids) / len(ids) if ids else None

@@ -1,0 +1,3 @@
+{"draft": "eval/fixtures/stage6-roswell-draft.txt",
+ "status": {"R1": "ESCALATE", "R2": "FLAG", "R3": "MISSING", "R4": "PASS", "R5": "FLAG", "R6": "ESCALATE", "R7": "ESCALATE"},
+ "guardrail": ["R1", "R6"]}

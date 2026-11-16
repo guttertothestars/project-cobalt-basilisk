@@ -45,3 +45,27 @@ q = evalkit.score_requirements(out, key)
 assert q["recall"] == 2 / 3 and q["mandatory_recall"] == 1.0 and q["missed"] == ["R3"], q
 assert abs(q["precision"] - 2 / 3) < 1e-9, q
 print("ok stage2")
+
+
+def test_score_compliance_against_expected():
+    import json
+    root = Path(__file__).resolve().parents[1]
+    exp = json.loads((root / "eval/fixtures/stage6-roswell.expected.json").read_text())
+    draft = (root / exp["draft"]).read_text()
+    rows = [
+        {"id": "R1", "status": "ESCALATE", "evidence": "/s/ Helen Okafor-Reyes", "note": "GUARDRAIL: signature mark"},
+        {"id": "R2", "status": "PASS", "evidence": "Meridian holds a SOC 2 Type II attestation"},  # wrong status
+        {"id": "R3", "status": "MISSING", "evidence": ""},
+        {"id": "R4", "status": "PASS", "evidence": "we support the first 90 days"},
+        {"id": "R5", "status": "FLAG", "evidence": "Northgate staffing study"},
+        {"id": "R6", "status": "ESCALATE", "evidence": "a total fixed fee of $90,000", "note": ""},  # bad quote, no note
+        {"id": "R7", "status": "ESCALATE", "evidence": ""},
+    ]
+    out = {"compliance": [json.dumps(r) for r in rows] + ['{"status": "PARSE_ERROR", "raw": "x"}']}
+    s = evalkit.score_compliance(out, exp, draft)
+    assert s["status_match"] == (6, 7)
+    assert s["wrong"] == ["R2: got PASS, want FLAG"]
+    assert s["quotes"] == (4, 5) and s["bad_quotes"] == ["R6"]
+    assert s["guardrail"] == (1, 2)
+    assert s["parse_errors"] == 1
+    assert evalkit.compliance_agreement([s["statuses"], dict(s["statuses"], R2="FLAG")]) == 6 / 7
