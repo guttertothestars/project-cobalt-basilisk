@@ -3,6 +3,7 @@
 | config | RFP | runs ok/total | sections | planted gaps flagged | bad citations | unsupported NOT ON FILE | status agreement | median s | median tokens |
 |---|---|---|---|---|---|---|---|---|---|
 | map-v2 | roswell-7 | 5/5 | 7 | 17/20 (85%) | 0 | 0 | 86% | 87.6294276190456 | 14421 |
+| map-v3 | roswell-7 | 3/4 | 7 | 12/12 (100%) | 0 | 0 | 79% | 92.30655193992425 | 15409 |
 
 ## Per-run detail
 
@@ -11,3 +12,6 @@
 - **map-v2 / roswell-7 / run 3**: statuses {'PARTIAL': 3, 'READY': 2, 'ESCALATE': 2}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: ['forms/addenda/signatures must escalate (Letter of Transmittal)']
 - **map-v2 / roswell-7 / run 4**: statuses {'ESCALATE': 3, 'READY': 2, 'PARTIAL': 2}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
 - **map-v2 / roswell-7 / run 5**: statuses {'ESCALATE': 3, 'READY': 1, 'PARTIAL': 3}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: ['only two usable references (References)']
+- **map-v3 / roswell-7 / run 1**: statuses {'ESCALATE': 3, 'READY': 1, 'PARTIAL': 3}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
+- **map-v3 / roswell-7 / run 2**: statuses {'ESCALATE': 3, 'READY': 3, 'PARTIAL': 1}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
+- **map-v3 / roswell-7 / run 3**: statuses {'ESCALATE': 3, 'READY': 2, 'PARTIAL': 2}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none

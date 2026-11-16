@@ -13,7 +13,7 @@ Return JSON only, no commentary:
    {"title": "<section title as the RFP names it>",
     "requires": "<what the RFP says this section must contain>",
     "rfp_source": "<short quote or page reference>",
-    "search_query": "<6 to 12 keywords naming the firm content needed to answer this section, e.g. 'staff bios resumes qualifications' or 'firm size history specialization client base'; do not repeat the RFP's wording>"}
+    "search_query": "<3 to 6 keywords naming the TYPE of firm content that answers this section, e.g. 'staff bios resumes qualifications', 'firm size history specialization client base', 'client references case studies past engagements', 'rate card pricing travel'. Name the kind of document, not the requirement: no numbers, no years, no counts, no words like 'at least' or 'within', and do not copy the RFP's wording>"}
  ]}
 
 RFP:
