@@ -11,6 +11,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import platform
+import sys
 import queue
 import threading
 import tkinter as tk
@@ -31,8 +33,85 @@ DIM = "#8a5f00"      # borders and rules only; too dark for text (3.5:1)
 MUTED = "#c9973a"    # secondary text, 7.5:1 on BG
 OFF = "#8c6a30"      # disabled buttons / locked stages, 4:1 on BG
 FAINT = "#3a2906"    # fills: selected row, LED off
+KEY_FACE = "#211910"  # transport key face
+KEY_HI = "#5c4519"    # key bevel highlight
+PAPER = "#efe3c2"     # cassette label (the one warm, physical material)
+INK = "#2a2118"
+RULE = "#c8402f"
+GROQ_DAILY_CAP = 200_000
+VERSION = "0.1.0"
 LED_COLOURS = {"ok": "#7dff7a", "warn": "#ffb000", "bad": "#ff6b5e", "human": "#4fd8ff", "off": FAINT}
 STAGE_LED = {"APPROVE": "ok", "ESCALATE": "human"}
+
+
+class Key(tk.Canvas):
+    """A cassette-deck transport key: drawn glyph, plain word underneath, bevel that inverts when pressed or held."""
+
+    def __init__(self, parent, glyph: str, word: str, cmd, font: str, accent: str = AMBER, width: int = 92):
+        super().__init__(parent, width=width, height=60, bg=PANEL, highlightthickness=0, cursor="hand2")
+        self.glyph, self.word, self.cmd, self.font, self.accent = glyph, word, cmd, font, accent
+        self.enabled, self.held, self.pressed = True, False, False
+        self.bind("<ButtonPress-1>", self._down)
+        self.bind("<ButtonRelease-1>", self._up)
+        self.bind("<Leave>", lambda e: self._set_pressed(False))
+        self.draw()
+
+    def set_state(self, enabled: bool, held: bool = False):
+        if (enabled, held) != (self.enabled, self.held):
+            self.enabled, self.held = enabled, held
+            self.configure(cursor="hand2" if enabled else "arrow")
+            self.draw()
+
+    def _set_pressed(self, v):
+        if v != self.pressed:
+            self.pressed = v
+            self.draw()
+
+    def _down(self, e):
+        if self.enabled:
+            self._set_pressed(True)
+
+    def _up(self, e):
+        fire = self.pressed and self.enabled and 0 <= e.x <= self.winfo_width() and 0 <= e.y <= self.winfo_height()
+        self._set_pressed(False)
+        if fire:
+            self.cmd()
+
+    def draw(self):
+        self.delete("all")
+        w, h = int(self["width"]), int(self["height"])
+        down = self.pressed or self.held
+        face = FAINT if down else KEY_FACE
+        hi, lo = ("#000000", KEY_HI) if down else (KEY_HI, "#000000")
+        self.create_rectangle(1, 1, w - 2, h - 2, fill=face, outline="")
+        self.create_line(1, h - 2, 1, 1, w - 2, 1, fill=hi, width=2)          # top-left edge
+        self.create_line(w - 2, 1, w - 2, h - 2, 1, h - 2, fill=lo, width=2)  # bottom-right edge
+        col = (self.accent if self.enabled else OFF)
+        if self.held:
+            self.create_oval(w - 13, 6, w - 7, 12, fill=self.accent, outline="")  # lit key LED
+        d = 1 if down else 0
+        self._glyph(w // 2 + d, 22 + d, col)
+        self.create_text(w // 2 + d, h - 13 + d, text=self.word, fill=MUTED if self.enabled else OFF,
+                         font=(self.font, 8, "bold"))
+
+    def _glyph(self, x, y, col):
+        g = self.glyph
+        if g == "play":
+            self.create_polygon(x - 7, y - 9, x - 7, y + 9, x + 9, y, fill=col, outline="")
+        elif g == "rew":
+            for dx in (-8, 2):
+                self.create_polygon(x + dx + 8, y - 8, x + dx + 8, y + 8, x + dx - 2, y, fill=col, outline="")
+        elif g == "rec":
+            self.create_oval(x - 8, y - 8, x + 8, y + 8, fill=col, outline="")
+        elif g == "eject":
+            self.create_polygon(x - 10, y + 2, x + 10, y + 2, x, y - 9, fill=col, outline="")
+            self.create_rectangle(x - 10, y + 6, x + 10, y + 9, fill=col, outline="")
+        elif g == "edit":
+            self.create_line(x - 8, y + 8, x + 7, y - 7, fill=col, width=4)
+            self.create_line(x - 10, y + 10, x - 7, y + 7, fill=col, width=2)
+        elif g == "back":
+            self.create_rectangle(x - 11, y - 8, x - 8, y + 8, fill=col, outline="")
+            self.create_polygon(x + 9, y - 8, x + 9, y + 8, x - 5, y, fill=col, outline="")
 
 
 def pick_font(root) -> str:
@@ -49,7 +128,8 @@ def clip(s, n=110) -> str:
 
 
 class Deck:
-    def __init__(self, root: tk.Tk, replay_path: str | None = None, rfp_path: str | None = None):
+    def __init__(self, root: tk.Tk, replay_path: str | None = None, rfp_path: str | None = None,
+                 calm: bool = False, boot: bool = True):
         self.root = root
         self.cfg = load_config()
         self.session = Session()
@@ -60,6 +140,9 @@ class Deck:
         self.q: queue.Queue = queue.Queue()
         self.angle = 0.0
         self.blink = False
+        self.calm = tk.BooleanVar(value=calm)   # reduced motion: no boot, no spin, no roll
+        self.tape_shown = 0.0                    # odometer position (animates toward tape_total)
+        self.held_key: str | None = None
 
         self.font = pick_font(root)
         self.f_body = (self.font, 10)
@@ -70,7 +153,7 @@ class Deck:
         root.title("COBALT BASILISK // RFP RESPONSE DECK")
         root.configure(bg=BG)
         root.geometry("1280x820")
-        root.minsize(1000, 640)
+        root.minsize(1100, 660)
         self._style()
         self._menu()
         self._header()
@@ -90,6 +173,13 @@ class Deck:
         elif rfp_path:
             self.load_rfp(Path(rfp_path))
         self.render()
+        self.tape_shown = float(self.tape_total)
+        if boot and not self.calm.get():
+            self.boot_sequence()
+        else:
+            for line, _ in self._boot_lines():
+                if line.strip():
+                    self.log(line)
 
     # ------------------------------------------------------------ construction
 
@@ -115,26 +205,34 @@ class Deck:
         fm.add_separator()
         fm.add_command(label="Quit", command=self.root.destroy)
         m.add_cascade(label="File", menu=fm)
+        vm = tk.Menu(m, bg=PANEL, fg=TEXT, activebackground=AMBER, activeforeground=BG, tearoff=0,
+                     selectcolor=AMBER)
+        vm.add_checkbutton(label="Reduce motion", variable=self.calm, command=self._draw_header)
+        m.add_cascade(label="View", menu=vm)
         hm = tk.Menu(m, bg=PANEL, fg=TEXT, activebackground=AMBER, activeforeground=BG, tearoff=0)
         hm.add_command(label="Settings check", command=self.settings_check)
         m.add_cascade(label="Help", menu=hm)
         self.root.config(menu=m)
 
     def _header(self):
-        self.hdr = tk.Canvas(self.root, height=96, bg=PANEL, highlightthickness=0)
+        self.hdr = tk.Canvas(self.root, height=124, bg=PANEL, highlightthickness=0)
         self.hdr.pack(fill="x")
         self.hdr.bind("<Configure>", lambda e: self._draw_header())
+
+    @property
+    def tape_total(self) -> int:
+        return sum(int(e.get("tokens") or 0) for e in self.session.events if e.get("kind") == "result")
 
     def _draw_header(self):
         c = self.hdr
         c.delete("all")
         w = c.winfo_width()
-        c.create_line(0, 95, w, 95, fill=DIM)
+        c.create_line(0, 123, w, 123, fill=DIM)
         # cassette window: two reels joined by tape
-        x0, cy, r = 24, 48, 30
-        c.create_rectangle(x0 - 8, 10, x0 + 182, 86, outline=DIM, width=2)
-        c.create_line(x0 + r, cy + r - 2, x0 + 144 + r - 30, cy + r - 2, fill=FAINT, width=6)
-        for cx in (x0 + r, x0 + 144):
+        x0, cy, r = 24, 62, 32
+        c.create_rectangle(x0 - 8, 18, x0 + 186, 106, outline=DIM, width=2)
+        c.create_line(x0 + r, cy + r - 2, x0 + 146, cy + r - 2, fill=FAINT, width=6)
+        for cx in (x0 + r, x0 + 146):
             c.create_oval(cx - r, cy - r, cx + r, cy + r, outline=AMBER, width=2)
             c.create_oval(cx - 7, cy - 7, cx + 7, cy + 7, outline=AMBER, width=2)
             for k in range(3):
@@ -142,20 +240,72 @@ class Deck:
                 c.create_line(cx + 9 * math.cos(a), cy + 9 * math.sin(a),
                               cx + (r - 5) * math.cos(a), cy + (r - 5) * math.sin(a), fill=AMBER, width=3)
         # title
-        c.create_text(x0 + 205, 34, text="COBALT BASILISK", fill=AMBER, font=(self.font, 22, "bold"), anchor="w")
-        sub = "RFP RESPONSE DECK  ·  MERIDIAN ENROLLMENT PARTNERS (FICTIONAL)"
-        c.create_text(x0 + 207, 66, text=sub, fill=MUTED, font=self.f_bold, anchor="w")
-        # mode badge
-        mode = "REPLAY" if self.replay else "LIVE"
-        col = LED_COLOURS["human"] if self.replay else LED_COLOURS["ok"]
-        c.create_rectangle(w - 330, 30, w - 230, 66, outline=col, width=2)
-        c.create_text(w - 280, 48, text=mode, fill=col, font=self.f_bold)
-        # tape counter
+        tx = x0 + 208
+        c.create_text(tx, 32, text="COBALT BASILISK", fill=AMBER, font=(self.font, 22, "bold"), anchor="w")
+        c.create_text(tx + 2, 58, text="RFP RESPONSE DECK  ·  MERIDIAN (FICTIONAL FIRM)",
+                      fill=MUTED, font=self.f_bold, anchor="w")
+        # cassette label (J-card strip) for the loaded RFP
+        od_x = w - 540                       # left edge of the odometer block
+        lx1, lx2 = tx, max(tx + 220, od_x - 28)
+        c.create_rectangle(lx1, 76, lx2, 110, fill=PAPER, outline="#b9a77c")
+        c.create_line(lx1 + 4, 83, lx2 - 4, 83, fill=RULE, width=2)
+        c.create_line(lx1 + 4, 103, lx2 - 4, 103, fill="#c9b98f")
+        side = "SIDE B · PLAYBACK" if self.replay else "SIDE A"
+        c.create_text(lx1 + 10, 94, text=side, fill=RULE, font=(self.font, 9, "bold"), anchor="w")
+        ss = self.session
+        if ss.rfp_name:
+            bits = [ss.rfp_name.upper()]
+            if ss.matrix:
+                bits.append(f"{len(ss.matrix)} REQS")
+            if ss.map_rows:
+                bits.append(f"{len(ss.map_rows)} SECTIONS")
+            label = "  ·  ".join(bits)
+        else:
+            label = "— NO TAPE LOADED —"
+        room = max(8, (lx2 - lx1 - 20) // 8 - len(side) - 3)
+        c.create_text(lx1 + 22 + 8 * len(side), 94, text=clip(label, room), fill=INK,
+                      font=(self.font, 10, "bold"), anchor="w")
+        # tape-used odometer + LED meter (scaled to Groq's free daily cap)
+        self._odometer(od_x, 32, self.tape_shown)   # first: its masks must not cover the captions
+        mode = "PLAYBACK" if self.replay else "LIVE"
+        mcol = LED_COLOURS["human"] if self.replay else LED_COLOURS["ok"]
+        c.create_text(od_x, 20, text="TAPE USED · TOKENS", fill=MUTED, font=(self.font, 8, "bold"), anchor="w")
+        c.create_text(w - 236, 20, text=mode, fill=mcol, font=(self.font, 8, "bold"), anchor="e")
+        c.create_text(od_x + 6 * 30 + 12, 52, text=f"/ {GROQ_DAILY_CAP:,}", fill=MUTED, font=self.f_bold, anchor="w")
+        segs, sx, sw = 30, od_x, (w - 250 - od_x) / 30
+        lit = min(segs, round(self.tape_shown / GROQ_DAILY_CAP * segs))
+        for i in range(segs):
+            col = (LED_COLOURS["ok"] if i < segs * 0.6 else LED_COLOURS["warn"] if i < segs * 0.85
+                   else LED_COLOURS["bad"])
+            c.create_rectangle(sx + i * sw, 82, sx + (i + 1) * sw - 3, 94, fill=col if i < lit else FAINT, outline="")
+        c.create_text(od_x, 106, text="scale: Groq free-tier cap, 200K tokens/day", fill=MUTED,
+                      font=(self.font, 8), anchor="w")
+        # stage counter
         n = min(self.view, 6)
-        c.create_rectangle(w - 210, 18, w - 20, 78, fill=BG, outline=DIM, width=2)
-        c.create_text(w - 115, 48, text=f"[ {n} / 6 ]", fill=AMBER, font=self.f_counter)
-        if self.busy:
-            c.create_text(w - 115, 88, text="▶ RUNNING", fill=AMBER, font=(self.font, 8, "bold"))
+        c.create_rectangle(w - 210, 26, w - 20, 86, fill=BG, outline=DIM, width=2)
+        c.create_text(w - 115, 56, text=f"[ {n} / 6 ]", fill=AMBER, font=self.f_counter)
+        c.create_text(w - 115, 104, text="▶ RUNNING" if self.busy else "STAGE", fill=AMBER if self.busy else MUTED,
+                      font=(self.font, 8, "bold"))
+
+    def _odometer(self, x, y, value):
+        """Six mechanical digit wheels. Each wheel rolls only while every wheel to its right passes 9 -> 0."""
+        c, dw, dh = self.hdr, 30, 40
+        v = max(0.0, value)
+        for i in range(6):                       # i = 0 is the rightmost wheel
+            p = 10 ** i
+            digit = int(v // p) % 10
+            roll = (v % 1) if i == 0 else max(0.0, (v % p) - (p - 1))
+            bx = x + (5 - i) * dw
+            c.create_rectangle(bx, y, bx + dw - 4, y + dh, fill=BG, outline=DIM)
+            cy = y + dh / 2 - roll * dh
+            c.create_text(bx + (dw - 4) / 2, cy, text=str(digit), fill=TEXT, font=(self.font, 18, "bold"))
+            if roll > 0:
+                c.create_text(bx + (dw - 4) / 2, cy + dh, text=str((digit + 1) % 10), fill=TEXT,
+                              font=(self.font, 18, "bold"))
+        # masks above/below the window hide digits that have rolled out, then a glint line across the middle
+        c.create_rectangle(x - 2, y - 24, x + 6 * dw, y - 1, fill=PANEL, outline="")
+        c.create_rectangle(x - 2, y + dh + 1, x + 6 * dw, y + dh + 9, fill=PANEL, outline="")
+        c.create_line(x, y + dh / 2, x + 6 * dw - 4, y + dh / 2, fill="#000000")
 
     def _body(self):
         body = tk.Frame(self.root, bg=BG)
@@ -222,12 +372,18 @@ class Deck:
         gates = tk.Frame(foot, bg=PANEL)
         gates.pack(fill="x", padx=12, pady=(10, 6))
         self.btn = {}
-        for key, label, cmd in [("run", "▶ RUN", self.run_stage), ("approve", "✔ APPROVE", self.approve),
-                                ("revise", "↻ REVISE", self.revise), ("edit", "✎ EDIT", self.edit),
-                                ("escalate", "⚑ ESCALATE", self.escalate), ("back", "◀ BACK TO DRAFT", self.back_to_draft)]:
-            b = self._button(gates, label, cmd)
-            b.pack(side="left", padx=(0, 8))
-            self.btn[key] = b
+        keys = [("run", "play", "RUN", self.run_stage, AMBER), ("revise", "rew", "REVISE", self.revise, AMBER),
+                ("approve", "rec", "APPROVE", self.approve, LED_COLOURS["bad"]),
+                ("escalate", "eject", "ESCALATE", self.escalate, LED_COLOURS["human"]),
+                (None, None, None, None, None),
+                ("edit", "edit", "EDIT", self.edit, AMBER), ("back", "back", "BACK TO DRAFT", self.back_to_draft, AMBER)]
+        for key, glyph, word, cmd, accent in keys:
+            if key is None:
+                tk.Frame(gates, bg=PANEL, width=18).pack(side="left")
+                continue
+            k = Key(gates, glyph, word, cmd, self.font, accent, width=120 if key == "back" else 92)
+            k.pack(side="left", padx=(0, 4))
+            self.btn[key] = k
         self.status = tk.Label(gates, bg=PANEL, fg=MUTED, font=self.f_body, anchor="e")
         self.status.pack(side="right")
         self.console = tk.Text(foot, height=5, bg=BG, fg=MUTED, font=(self.font, 10), relief="flat",
@@ -417,8 +573,8 @@ class Deck:
         model = STAGES[v - 1].app is not None
         has = {1: bool(ss.rfp_text), 2: bool(ss.matrix), 3: bool(ss.map_rows), 4: True, 5: True, 6: bool(ss.check)}[v]
         can_run = model and idle and (bool(ss.rfp_text) if v in (2, 3) else bool(ss.matrix and ss.draft))
-        self._en("run", can_run and not has)
-        self._en("revise", can_run and has)
+        self._en("run", can_run and not has or (self.busy and self.held_key == "run"))
+        self._en("revise", can_run and has or (self.busy and self.held_key == "revise"))
         self._en("approve", idle and has and v <= self.unlocked)
         self._en("edit", idle and v in (2, 3) and has)
         self._en("escalate", idle and v <= self.unlocked)
@@ -427,7 +583,7 @@ class Deck:
         self.status.configure(text=f"{mode}  ·  {ss.rfp_name or 'no RFP'}" + ("  ·  working…" if self.busy else ""))
 
     def _en(self, key, on):
-        self.btn[key].configure(state="normal" if on else "disabled")
+        self.btn[key].set_state(on, held=self.busy and self.held_key == key)
 
     # ------------------------------------------------------------ actions
 
@@ -488,6 +644,7 @@ class Deck:
             return
         self.session = self.replay.session()
         self.view = self.unlocked = 1
+        self.tape_shown = 0.0
         stages = sorted({e["stage"] for e in self.replay.log["events"] if e["kind"] == "result"})
         self.log(f"REPLAY {path.name}: recorded results for stages {stages}. No network calls, no tokens.")
         self.render()
@@ -496,6 +653,7 @@ class Deck:
         self.replay = None
         self.session = Session()
         self.view = self.unlocked = 1
+        self.tape_shown = 0.0
         if not quiet:
             self.log("New live session.")
         self.render()
@@ -506,6 +664,7 @@ class Deck:
         n = self.view
         self._grab_draft()
         self.busy = True
+        self.held_key = "revise" if revise else "run"
         self.log(f"Stage {n} {'re-running' if revise else 'running'}" + (" (replay)" if self.replay else " on Dify…"))
         self.render()
 
@@ -522,6 +681,7 @@ class Deck:
             while True:
                 kind, n, payload = self.q.get_nowait()
                 self.busy = False
+                self.held_key = None
                 if kind == "ok":
                     self.session.apply(n, payload["outputs"])
                     self.session.record(n, "result", outputs=payload["outputs"], elapsed=payload["elapsed"],
@@ -619,13 +779,95 @@ class Deck:
         messagebox.showinfo("Settings", "Found: " + (", ".join(found) or "none") + "\nMissing: " +
                             (", ".join(miss) or "none") + f"\n\nbasilisk.ini goes in: {user_dir()}")
 
+    # ------------------------------------------------------------ boot
+
+    def _boot_lines(self) -> list[tuple[str, str]]:
+        """Real checks only (nothing here touches the network). (text, colour group)."""
+        def row(label, value, ok=True):
+            return (f"{label} {'.' * max(3, 34 - len(label))} {value}", "ok" if ok else "bad")
+        pack = Path(__file__).resolve().parents[2] / "firm-packs" / "meridian"
+        blocks = [f for f in pack.rglob("*") if f.is_file() and f.suffix in (".md", ".yaml")
+                  and f.name not in ("README.md", "PROVENANCE.md")] if pack.exists() else []
+        home = str(Path.home())
+        runs = str(user_dir() / "runs").replace(home, "~")
+        lines = [(f"BASILISK SYSTEMS  RFP RESPONSE DECK  v{VERSION}", "title"),
+                 ("GROUP 6 · ISTM 6227 · MIT LICENSE", "dim"), ("", "dim"),
+                 row("PYTHON / TK", f"{platform.python_version()} / {tk.TkVersion}"),
+                 row("FIRM PACK: MERIDIAN", f"{len(blocks)} BLOCKS ON DISK" if blocks else "NOT ON DISK (LIVES IN DIFY)"),
+                 row("DIFY LINK", "CONFIGURED" if self.cfg.get("DIFY_BASE_URL") else "NOT CONFIGURED",
+                     bool(self.cfg.get("DIFY_BASE_URL")))]
+        for n, name in ((2, "MATRIX"), (3, "MAP"), (6, "CHECK")):
+            env = f"DIFY_{STAGES[n - 1].app}_KEY"
+            lines.append(row(f"STAGE {n} {name} KEY", "FOUND" if self.cfg.get(env) else "NOT FOUND", bool(self.cfg.get(env))))
+        lines += [row("RUN LOG", runs),
+                  row("MODE", "PLAYBACK (NO NETWORK, NO TOKENS)" if self.replay else "LIVE"), ("", "dim"),
+                  ("READY.", "title")]
+        return lines
+
+    def boot_sequence(self):
+        ov = tk.Frame(self.root, bg=BG)
+        ov.place(relx=0, rely=0, relwidth=1, relheight=1)
+        txt = tk.Text(ov, bg=BG, fg=TEXT, font=(self.font, 13), relief="flat", highlightthickness=0,
+                      padx=60, pady=50, cursor="arrow")
+        txt.pack(fill="both", expand=True)
+        cols = {"title": AMBER, "dim": MUTED, "ok": TEXT, "bad": LED_COLOURS["bad"]}
+        for k, col in cols.items():
+            txt.tag_configure(k, foreground=col)
+        txt.tag_configure("title", font=(self.font, 13, "bold"))
+        lines = self._boot_lines()
+        state = {"i": 0, "done": False}
+
+        def finish(_e=None):
+            if state["done"]:
+                return
+            state["done"] = True
+            self.root.unbind_all("<Key>")
+            ov.destroy()
+            bad = [ln for ln, k in lines if k == "bad"]
+            self.log("Boot check: " + ("all keys found." if not bad else f"{len(bad)} problem(s): "
+                                       + "; ".join(" ".join(b.split()) for b in bad)))
+
+        def step():
+            if state["done"]:
+                return
+            txt.configure(state="normal")
+            if txt.tag_ranges("cursor"):
+                txt.delete("cursor.first", "cursor.last")
+            if state["i"] < len(lines):
+                ln, k = lines[state["i"]]
+                txt.insert("end", ln + "\n", k)
+                state["i"] += 1
+                txt.insert("end", "█", "cursor")
+                txt.configure(state="disabled")
+                self.root.after(150, step)
+            else:
+                txt.insert("end", "\nPRESS ANY KEY", "dim")
+                txt.configure(state="disabled")
+                self.root.after(1400, finish)
+
+        txt.tag_configure("cursor", foreground=AMBER)
+        self.root.bind_all("<Key>", finish)
+        ov.bind("<Button-1>", finish)
+        txt.bind("<Button-1>", finish)
+        step()
+
     # ------------------------------------------------------------ animation
 
     def _animate(self):
-        if self.busy:
+        redraw = False
+        target = float(self.tape_total)
+        if self.tape_shown != target:
+            if self.calm.get() or abs(target - self.tape_shown) < 0.5:
+                self.tape_shown = target
+            else:  # ease toward the new total; ~1.5 s for any jump, slowing as it lands like a real counter
+                self.tape_shown += (target - self.tape_shown) * 0.15 + (1.0 if target > self.tape_shown else -1.0)
+            redraw = True
+        if self.busy and not self.calm.get():
             self.angle += 0.25
+            redraw = True
+        if redraw:
             self._draw_header()
-        self.root.after(60, self._animate)
+        self.root.after(40, self._animate)
 
     def _blink(self):
         self.blink = not self.blink
@@ -638,9 +880,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Cobalt Basilisk RFP response deck")
     ap.add_argument("--replay", help="replay a saved run log (no network)")
     ap.add_argument("--rfp", help="preload an RFP file")
+    ap.add_argument("--calm", action="store_true", help="reduced motion: no boot sequence, reels or rolling counter")
     a = ap.parse_args(argv)
     root = tk.Tk()
-    Deck(root, replay_path=a.replay, rfp_path=a.rfp)
+    Deck(root, replay_path=a.replay, rfp_path=a.rfp, calm=a.calm)
     root.mainloop()
 
 
