@@ -1,0 +1,646 @@
+"""Basilisk deck: the tkinter remote control for the Dify pipeline (amber-phosphor, cassette-futurism).
+
+    python -m cobalt_basilisk                     # live (needs Dify keys in .env or basilisk.ini)
+    python -m cobalt_basilisk --replay LOG.json   # replay a saved run log (no network, no tokens)
+    python -m cobalt_basilisk --rfp FILE          # preload an RFP
+
+The GUI owns the human gates (APPROVE / REVISE / EDIT / ESCALATE) and the run log; Dify does each step.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import queue
+import threading
+import tkinter as tk
+import tkinter.font as tkfont
+from pathlib import Path
+from tkinter import filedialog, messagebox, ttk
+
+from .pipeline import LED, STAGES, Replay, Session, call_stage, forms_checklist, load_config, missing_keys, \
+    read_document, user_dir
+
+# ---------------------------------------------------------------- palette
+
+BG = "#0d0a05"
+PANEL = "#17110a"
+AMBER = "#ffb000"
+TEXT = "#ffcf66"
+DIM = "#8a5f00"
+FAINT = "#3a2906"
+LED_COLOURS = {"ok": "#7dff7a", "warn": "#ffb000", "bad": "#ff4d3d", "human": "#4fd8ff", "off": FAINT}
+STAGE_LED = {"APPROVE": "ok", "ESCALATE": "human"}
+
+
+def pick_font(root) -> str:
+    fams = set(tkfont.families(root))
+    for f in ("JetBrains Mono", "DejaVu Sans Mono", "Consolas", "Menlo", "Courier New"):
+        if f in fams:
+            return f
+    return "Courier"
+
+
+def clip(s, n=110) -> str:
+    s = " ".join(str(s or "").split())
+    return s if len(s) <= n else s[: n - 1] + "…"
+
+
+class Deck:
+    def __init__(self, root: tk.Tk, replay_path: str | None = None, rfp_path: str | None = None):
+        self.root = root
+        self.cfg = load_config()
+        self.session = Session()
+        self.replay: Replay | None = None
+        self.view = 1          # stage on screen
+        self.unlocked = 1      # furthest stage reached
+        self.busy = False
+        self.q: queue.Queue = queue.Queue()
+        self.angle = 0.0
+        self.blink = False
+
+        self.font = pick_font(root)
+        self.f_body = (self.font, 10)
+        self.f_bold = (self.font, 10, "bold")
+        self.f_title = (self.font, 15, "bold")
+        self.f_counter = (self.font, 26, "bold")
+
+        root.title("COBALT BASILISK // RFP RESPONSE DECK")
+        root.configure(bg=BG)
+        root.geometry("1280x820")
+        root.minsize(1000, 640)
+        self._style()
+        self._menu()
+        self._header()
+        self._footer()  # packed before the body so a short screen squeezes the table, not the gates/console
+        self._body()
+
+        root.after(100, self._poll)
+        root.after(60, self._animate)
+        root.after(500, self._blink)
+
+        self.log("Deck ready. File > Open RFP to start, or File > Replay run log.")
+        miss = missing_keys(self.cfg)
+        if miss:
+            self.log("Live mode is missing: " + ", ".join(miss) + ". Replay still works.")
+        if replay_path:
+            self.open_replay(Path(replay_path))
+        elif rfp_path:
+            self.load_rfp(Path(rfp_path))
+        self.render()
+
+    # ------------------------------------------------------------ construction
+
+    def _style(self):
+        st = ttk.Style(self.root)
+        st.theme_use("clam")
+        st.configure("Treeview", background=BG, fieldbackground=BG, foreground=TEXT, font=self.f_body,
+                     rowheight=24, borderwidth=0)
+        st.configure("Treeview.Heading", background=PANEL, foreground=AMBER, font=self.f_bold, relief="flat")
+        st.map("Treeview", background=[("selected", FAINT)], foreground=[("selected", AMBER)])
+        st.map("Treeview.Heading", background=[("active", FAINT)])
+        st.configure("Vertical.TScrollbar", background=PANEL, troughcolor=BG, arrowcolor=DIM, bordercolor=BG)
+
+    def _menu(self):
+        m = tk.Menu(self.root, bg=PANEL, fg=TEXT, activebackground=AMBER, activeforeground=BG, tearoff=0)
+        fm = tk.Menu(m, bg=PANEL, fg=TEXT, activebackground=AMBER, activeforeground=BG, tearoff=0)
+        fm.add_command(label="Open RFP…", command=self.ask_rfp)
+        fm.add_command(label="Open draft…", command=self.ask_draft)
+        fm.add_separator()
+        fm.add_command(label="Replay run log…", command=self.ask_replay)
+        fm.add_command(label="New live session", command=self.new_session)
+        fm.add_command(label="Show run-log folder", command=lambda: self.log(f"Run logs: {user_dir() / 'runs'}"))
+        fm.add_separator()
+        fm.add_command(label="Quit", command=self.root.destroy)
+        m.add_cascade(label="File", menu=fm)
+        hm = tk.Menu(m, bg=PANEL, fg=TEXT, activebackground=AMBER, activeforeground=BG, tearoff=0)
+        hm.add_command(label="Settings check", command=self.settings_check)
+        m.add_cascade(label="Help", menu=hm)
+        self.root.config(menu=m)
+
+    def _header(self):
+        self.hdr = tk.Canvas(self.root, height=96, bg=PANEL, highlightthickness=0)
+        self.hdr.pack(fill="x")
+        self.hdr.bind("<Configure>", lambda e: self._draw_header())
+
+    def _draw_header(self):
+        c = self.hdr
+        c.delete("all")
+        w = c.winfo_width()
+        c.create_line(0, 95, w, 95, fill=DIM)
+        # cassette window: two reels joined by tape
+        x0, cy, r = 24, 48, 30
+        c.create_rectangle(x0 - 8, 10, x0 + 182, 86, outline=DIM, width=2)
+        c.create_line(x0 + r, cy + r - 2, x0 + 144 + r - 30, cy + r - 2, fill=FAINT, width=6)
+        for cx in (x0 + r, x0 + 144):
+            c.create_oval(cx - r, cy - r, cx + r, cy + r, outline=AMBER, width=2)
+            c.create_oval(cx - 7, cy - 7, cx + 7, cy + 7, outline=AMBER, width=2)
+            for k in range(3):
+                a = self.angle + k * 2 * math.pi / 3
+                c.create_line(cx + 9 * math.cos(a), cy + 9 * math.sin(a),
+                              cx + (r - 5) * math.cos(a), cy + (r - 5) * math.sin(a), fill=AMBER, width=3)
+        # title
+        c.create_text(x0 + 205, 34, text="COBALT BASILISK", fill=AMBER, font=(self.font, 22, "bold"), anchor="w")
+        sub = "RFP RESPONSE DECK  ·  MERIDIAN ENROLLMENT PARTNERS (FICTIONAL)"
+        c.create_text(x0 + 207, 66, text=sub, fill=DIM, font=self.f_bold, anchor="w")
+        # mode badge
+        mode = "REPLAY" if self.replay else "LIVE"
+        col = LED_COLOURS["human"] if self.replay else LED_COLOURS["ok"]
+        c.create_rectangle(w - 330, 30, w - 230, 66, outline=col, width=2)
+        c.create_text(w - 280, 48, text=mode, fill=col, font=self.f_bold)
+        # tape counter
+        n = min(self.view, 6)
+        c.create_rectangle(w - 210, 18, w - 20, 78, fill=BG, outline=DIM, width=2)
+        c.create_text(w - 115, 48, text=f"[ {n} / 6 ]", fill=AMBER, font=self.f_counter)
+        if self.busy:
+            c.create_text(w - 115, 88, text="▶ RUNNING", fill=AMBER, font=(self.font, 8, "bold"))
+
+    def _body(self):
+        body = tk.Frame(self.root, bg=BG)
+        body.pack(fill="both", expand=True)
+        # stage rail
+        rail = tk.Frame(body, bg=PANEL, width=230)
+        rail.pack(side="left", fill="y")
+        rail.pack_propagate(False)
+        tk.Label(rail, text="STAGES", bg=PANEL, fg=DIM, font=self.f_bold, anchor="w").pack(fill="x", padx=14, pady=(14, 6))
+        self.rail_rows = {}
+        for s in STAGES:
+            row = tk.Frame(rail, bg=PANEL, cursor="hand2")
+            row.pack(fill="x", padx=8, pady=2)
+            led = tk.Canvas(row, width=18, height=18, bg=PANEL, highlightthickness=0)
+            led.pack(side="left", padx=(6, 8), pady=6)
+            lab = tk.Label(row, text=f"{s.n:02d} {s.name}", bg=PANEL, fg=DIM, font=self.f_bold, anchor="w")
+            lab.pack(side="left", fill="x", expand=True)
+            for wdg in (row, led, lab):
+                wdg.bind("<Button-1>", lambda e, n=s.n: self.goto(n))
+            self.rail_rows[s.n] = (row, led, lab)
+        legend = tk.Canvas(rail, height=80, width=210, bg=PANEL, highlightthickness=0)
+        legend.pack(side="bottom", pady=8)
+        for i, (k, lab) in enumerate((("ok", "READY / PASS"), ("warn", "PARTIAL / FLAG"),
+                                      ("bad", "CUSTOM / MISSING"), ("human", "ESCALATE → a person"))):
+            x, y = 18, 10 + i * 19
+            legend.create_oval(x, y - 5, x + 10, y + 5, fill=LED_COLOURS[k], outline="")
+            legend.create_text(x + 16, y, text=lab, fill=DIM, font=(self.font, 8, "bold"), anchor="w")
+
+        # main panel
+        main = tk.Frame(body, bg=BG)
+        main.pack(side="left", fill="both", expand=True, padx=16, pady=12)
+        self.title_lbl = tk.Label(main, bg=BG, fg=AMBER, font=self.f_title, anchor="w")
+        self.title_lbl.pack(fill="x")
+        self.blurb_lbl = tk.Label(main, bg=BG, fg=DIM, font=self.f_body, anchor="w", justify="left")
+        self.blurb_lbl.pack(fill="x", pady=(0, 8))
+        self.tools = tk.Frame(main, bg=BG)
+        self.tools.pack(fill="x", pady=(0, 6))
+
+        self.pane = tk.PanedWindow(main, orient="vertical", bg=BG, sashwidth=6, bd=0)
+        self.pane.pack(fill="both", expand=True)
+        tf = tk.Frame(self.pane, bg=BG)
+        self.tree = ttk.Treeview(tf, show="headings", selectmode="browse")
+        sb = ttk.Scrollbar(tf, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=sb.set)
+        self.tree.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+        for k, col in LED_COLOURS.items():
+            self.tree.tag_configure(k, foreground=col)
+        self.tree.bind("<<TreeviewSelect>>", lambda e: self.show_detail())
+        self.tree_frame = tf
+        xf = tk.Frame(self.pane, bg=BG)
+        self.text = tk.Text(xf, bg=BG, fg=TEXT, insertbackground=AMBER, font=self.f_body, wrap="word",
+                            relief="flat", highlightthickness=1, highlightbackground=FAINT, highlightcolor=DIM,
+                            padx=10, pady=8, selectbackground=FAINT, selectforeground=AMBER)
+        tsb = ttk.Scrollbar(xf, orient="vertical", command=self.text.yview)
+        self.text.configure(yscrollcommand=tsb.set)
+        self.text.pack(side="left", fill="both", expand=True)
+        tsb.pack(side="right", fill="y")
+        self.text_frame = xf
+
+    def _footer(self):
+        foot = tk.Frame(self.root, bg=PANEL)
+        foot.pack(fill="x", side="bottom")
+        gates = tk.Frame(foot, bg=PANEL)
+        gates.pack(fill="x", padx=12, pady=(10, 6))
+        self.btn = {}
+        for key, label, cmd in [("run", "▶ RUN", self.run_stage), ("approve", "✔ APPROVE", self.approve),
+                                ("revise", "↻ REVISE", self.revise), ("edit", "✎ EDIT", self.edit),
+                                ("escalate", "⚑ ESCALATE", self.escalate), ("back", "◀ BACK TO DRAFT", self.back_to_draft)]:
+            b = self._button(gates, label, cmd)
+            b.pack(side="left", padx=(0, 8))
+            self.btn[key] = b
+        self.status = tk.Label(gates, bg=PANEL, fg=DIM, font=self.f_body, anchor="e")
+        self.status.pack(side="right")
+        self.console = tk.Text(foot, height=5, bg=BG, fg=DIM, font=(self.font, 9), relief="flat",
+                               highlightthickness=0, padx=10, pady=4, state="disabled")
+        self.console.pack(fill="x", padx=12, pady=(0, 10))
+
+    def _button(self, parent, label, cmd):
+        return tk.Button(parent, text=label, command=cmd, bg=PANEL, fg=AMBER, activebackground=AMBER,
+                         activeforeground=BG, disabledforeground=FAINT, font=self.f_bold, relief="flat", bd=0,
+                         highlightthickness=1, highlightbackground=DIM, padx=14, pady=6, cursor="hand2")
+
+    # ------------------------------------------------------------ helpers
+
+    def log(self, msg: str):
+        self.console.configure(state="normal")
+        self.console.insert("end", "› " + msg + "\n")
+        self.console.see("end")
+        self.console.configure(state="disabled")
+
+    def set_text(self, s: str, editable: bool = False):
+        self.text.configure(state="normal")
+        self.text.delete("1.0", "end")
+        self.text.insert("1.0", s)
+        self.text.configure(state="normal" if editable else "disabled")
+
+    def table(self, cols: list[tuple[str, str, int]], rows: list[tuple], tags: list[str]):
+        self.tree.delete(*self.tree.get_children())
+        self.tree["columns"] = [c[0] for c in cols]
+        for cid, head, width in cols:
+            self.tree.heading(cid, text=head, anchor="w")
+            self.tree.column(cid, width=width, minwidth=30, stretch=width > 200, anchor="w")
+        for i, (vals, tag) in enumerate(zip(rows, tags)):
+            self.tree.insert("", "end", iid=str(i), values=vals, tags=(tag,))
+
+    def layout(self, mode: str):
+        """mode: 'table' (rows + detail below) or 'text' (text only)."""
+        for p in self.pane.panes():
+            self.pane.forget(p)
+        if mode == "table":
+            self.pane.add(self.tree_frame, stretch="always", minsize=160)
+            self.pane.add(self.text_frame, stretch="never", minsize=90, height=170)
+        else:
+            self.pane.add(self.text_frame, stretch="always")
+
+    def tools_for(self, buttons: list[tuple[str, callable]]):
+        for wdg in self.tools.winfo_children():
+            wdg.destroy()
+        if buttons:
+            self.tools.pack(fill="x", pady=(0, 6), before=self.pane)
+        else:
+            self.tools.pack_forget()
+        for label, cmd in buttons:
+            self._button(self.tools, label, cmd).pack(side="left", padx=(0, 8))
+
+    # ------------------------------------------------------------ rendering
+
+    def render(self):
+        s = STAGES[self.view - 1]
+        self.title_lbl.configure(text=f"STAGE {s.n:02d} // {s.title.upper()}")
+        self.blurb_lbl.configure(text=s.blurb)
+        getattr(self, f"_render_{s.n}")()
+        self._refresh_rail()
+        self._refresh_buttons()
+        self._draw_header()
+
+    def _render_1(self):
+        self.layout("text")
+        self.tools_for([("LOAD RFP FILE…", self.ask_rfp)])
+        ss = self.session
+        if ss.rfp_text:
+            self.blurb_lbl.configure(text=f"{ss.rfp_name}  ·  {len(ss.rfp_text):,} characters extracted. "
+                                          "Check the text is complete, then APPROVE.")
+            self.set_text(ss.rfp_text)
+        else:
+            self.set_text("No RFP loaded.\n\nFile > Open RFP… (.txt, .pdf, .docx). Scanned PDFs are not supported.")
+
+    def _render_2(self):
+        self.layout("table")
+        self.tools_for([])
+        rows = self.session.matrix
+        self.table([("id", "#", 50), ("req", "REQUIREMENT", 700), ("src", "RFP SOURCE", 260)],
+                   [(r["id"], clip(r.get("requirement"), 140), clip(r.get("source"), 60)) for r in rows],
+                   ["warn"] * len(rows))
+        self.set_text(f"{len(rows)} requirements. Select a row for detail. EDIT to fix the list by hand, "
+                      "REVISE to re-run." if rows else "Not run yet. Press ▶ RUN.")
+
+    def _render_3(self):
+        self.layout("table")
+        self.tools_for([])
+        rows = self.session.map_rows
+        tags = [LED.get(str(r.get("status", "")).upper(), "bad") for r in rows]
+        self.table([("led", "", 34), ("sec", "REQUIRED SECTION", 300), ("st", "STATUS", 100),
+                    ("blk", "LIBRARY BLOCKS", 380), ("gap", "GAPS", 60)],
+                   [("●", clip(r.get("required_section"), 60), r.get("status", "?"),
+                     clip(", ".join(r.get("library_blocks") or []) or "—", 90), len(r.get("gaps") or []))
+                    for r in rows], tags)
+        self.set_text(self._counts(rows) + "\nSelect a row for detail." if rows else "Not run yet. Press ▶ RUN.")
+
+    def _render_4(self):
+        self.layout("text")
+        self.tools_for([("LOAD DRAFT FILE…", self.ask_draft)])
+        self.set_text(self.session.draft or "", editable=True)
+        if not self.session.draft:
+            self.blurb_lbl.configure(text=STAGES[3].blurb + "  Paste it below or load a file, then APPROVE.")
+
+    def _render_5(self):
+        self.layout("table")
+        self.tools_for([])
+        rows = self.session.forms
+        self.table([("led", "", 34), ("item", "ITEM FOR A PERSON", 520), ("why", "WHY", 480)],
+                   [("●", clip(r["item"], 90), clip(r["why"], 90)) for r in rows],
+                   [LED.get(r["status"], "warn") for r in rows])
+        self.set_text("Stub: built from the assembly map, no model call. Pricing, signatures and submission are "
+                      "never automated." if rows else "Nothing yet: run and approve Stage 3 first.")
+
+    def _render_6(self):
+        self.layout("table")
+        self.tools_for([])
+        rows = self.session.check
+        req = {r["id"]: r.get("requirement", "") for r in self.session.matrix}
+        tags = [LED.get(str(r.get("status", "")).upper(), "bad") for r in rows]
+        self.table([("led", "", 34), ("id", "#", 50), ("st", "STATUS", 100), ("req", "REQUIREMENT", 380),
+                    ("ev", "EVIDENCE (QUOTE FROM DRAFT)", 420)],
+                   [("●", r.get("id"), r.get("status", "?"), clip(req.get(r.get("id"), ""), 70),
+                     clip(r.get("evidence") or "—", 80)) for r in rows], tags)
+        if rows:
+            self.set_text(self._counts(rows) + "\nFLAG / MISSING → ◀ BACK TO DRAFT.  ESCALATE rows go to a person.  "
+                          "APPROVE hands the proposal to human sign-off.")
+        else:
+            self.set_text("Not run yet. Needs an approved matrix (Stage 2) and draft (Stage 4). Press ▶ RUN.")
+
+    @staticmethod
+    def _counts(rows):
+        c = {}
+        for r in rows:
+            k = str(r.get("status", "?")).upper()
+            c[k] = c.get(k, 0) + 1
+        return "  ·  ".join(f"{k} {v}" for k, v in c.items())
+
+    def show_detail(self):
+        sel = self.tree.selection()
+        if not sel:
+            return
+        i = int(sel[0])
+        v = self.view
+        if v == 2:
+            r = self.session.matrix[i]
+            out = f"{r['id']}  {r.get('requirement', '')}\n\nSource: {r.get('source', '—')}"
+        elif v == 3:
+            r = self.session.map_rows[i]
+            gaps = "\n".join(f"  • {g}" for g in r.get("gaps") or []) or "  none"
+            out = (f"{r.get('required_section')}  [{r.get('status')}]\n\nRequires: {r.get('what_it_requires', '')}\n"
+                   f"Library blocks: {', '.join(r.get('library_blocks') or []) or '—'}\n"
+                   f"Custom work: {r.get('custom_work_needed', '')}\nGaps:\n{gaps}")
+        elif v == 5:
+            r = self.session.forms[i]
+            out = f"{r['item']}\n\n{r['why']}"
+        elif v == 6:
+            r = self.session.check[i]
+            req = {x["id"]: x.get("requirement", "") for x in self.session.matrix}.get(r.get("id"), "")
+            miss = ", ".join(r.get("missing_elements") or []) or "—"
+            out = (f"{r.get('id')}  [{r.get('status')}]  {req}\n\nEvidence: “{r.get('evidence') or ''}”\n"
+                   f"Missing: {miss}\nFix: {r.get('fix', '')}\n{r.get('note') or ''}")
+        else:
+            return
+        self.set_text(out)
+
+    def _refresh_rail(self):
+        for n, (row, led, lab) in self.rail_rows.items():
+            state = self.session.approved.get(n)
+            if state:
+                col = LED_COLOURS[STAGE_LED[state]]
+            elif n == self.unlocked and n <= 6:
+                col = AMBER if self.blink or not self.busy else FAINT
+            else:
+                col = FAINT
+            led.delete("all")
+            led.create_oval(3, 3, 15, 15, fill=col, outline="")
+            bg = FAINT if n == self.view else PANEL
+            fg = AMBER if n <= self.unlocked else DIM
+            for wdg in (row, led, lab):
+                wdg.configure(bg=bg)
+            lab.configure(fg=fg)
+
+    def _refresh_buttons(self):
+        v, ss, idle = self.view, self.session, not self.busy
+        model = STAGES[v - 1].app is not None
+        has = {1: bool(ss.rfp_text), 2: bool(ss.matrix), 3: bool(ss.map_rows), 4: True, 5: True, 6: bool(ss.check)}[v]
+        can_run = model and idle and (bool(ss.rfp_text) if v in (2, 3) else bool(ss.matrix and ss.draft))
+        self._en("run", can_run and not has)
+        self._en("revise", can_run and has)
+        self._en("approve", idle and has and v <= self.unlocked)
+        self._en("edit", idle and v in (2, 3) and has)
+        self._en("escalate", idle and v <= self.unlocked)
+        self._en("back", idle and v == 6 and has)
+        mode = "REPLAY" if self.replay else "LIVE"
+        self.status.configure(text=f"{mode}  ·  {ss.rfp_name or 'no RFP'}" + ("  ·  working…" if self.busy else ""))
+
+    def _en(self, key, on):
+        self.btn[key].configure(state="normal" if on else "disabled")
+
+    # ------------------------------------------------------------ actions
+
+    def goto(self, n: int):
+        if n <= self.unlocked:
+            self._grab_draft()
+            self.view = n
+            self.render()
+
+    def _grab_draft(self):
+        if self.view == 4:
+            self.session.draft = self.text.get("1.0", "end").strip()
+
+    def ask_rfp(self):
+        p = filedialog.askopenfilename(title="Open RFP", filetypes=[("RFP", "*.pdf *.docx *.txt *.md"), ("All", "*")])
+        if p:
+            self.load_rfp(Path(p))
+
+    def load_rfp(self, path: Path):
+        try:
+            text = read_document(path)
+        except Exception as e:
+            messagebox.showerror("Could not read RFP", str(e))
+            return
+        if self.replay:
+            self.new_session(quiet=True)
+        self.session.rfp_name, self.session.rfp_text = path.name, text
+        self.session.record(1, "input", file=path.name, chars=len(text))
+        self.log(f"Loaded {path.name}: {len(text):,} characters.")
+        self.view = 1
+        self.render()
+
+    def ask_draft(self):
+        p = filedialog.askopenfilename(title="Open draft", filetypes=[("Draft", "*.docx *.txt *.md"), ("All", "*")])
+        if p:
+            try:
+                self.session.draft = read_document(Path(p))
+            except Exception as e:
+                messagebox.showerror("Could not read draft", str(e))
+                return
+            self.session.record(4, "input", file=Path(p).name, chars=len(self.session.draft))
+            self.log(f"Loaded draft {Path(p).name}.")
+            if self.unlocked >= 4:
+                self.view = 4
+            self.render()
+
+    def ask_replay(self):
+        p = filedialog.askopenfilename(title="Replay run log", initialdir=str(user_dir() / "runs"),
+                                       filetypes=[("Run log", "*.json")])
+        if p:
+            self.open_replay(Path(p))
+
+    def open_replay(self, path: Path):
+        try:
+            self.replay = Replay(path)
+        except Exception as e:
+            messagebox.showerror("Not a run log", str(e))
+            return
+        self.session = self.replay.session()
+        self.view = self.unlocked = 1
+        stages = sorted({e["stage"] for e in self.replay.log["events"] if e["kind"] == "result"})
+        self.log(f"REPLAY {path.name}: recorded results for stages {stages}. No network calls, no tokens.")
+        self.render()
+
+    def new_session(self, quiet=False):
+        self.replay = None
+        self.session = Session()
+        self.view = self.unlocked = 1
+        if not quiet:
+            self.log("New live session.")
+        self.render()
+
+    def run_stage(self, revise=False):
+        if self.busy:
+            return
+        n = self.view
+        self._grab_draft()
+        self.busy = True
+        self.log(f"Stage {n} {'re-running' if revise else 'running'}" + (" (replay)" if self.replay else " on Dify…"))
+        self.render()
+
+        def work():
+            try:
+                self.q.put(("ok", n, call_stage(n, self.session, self.cfg, self.replay)))
+            except Exception as e:  # noqa: BLE001 - show any failure in the console
+                self.q.put(("err", n, e))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _poll(self):
+        try:
+            while True:
+                kind, n, payload = self.q.get_nowait()
+                self.busy = False
+                if kind == "ok":
+                    self.session.apply(n, payload["outputs"])
+                    self.session.record(n, "result", outputs=payload["outputs"], elapsed=payload["elapsed"],
+                                        tokens=payload["tokens"], replayed=payload["replayed"])
+                    secs = f"{payload['elapsed']:.0f}s" if payload.get("elapsed") else "?s"
+                    self.log(f"Stage {n} done: {secs}, {payload.get('tokens') or '?'} tokens"
+                             + (" (recorded)" if payload["replayed"] else ""))
+                else:
+                    msg = str(payload)
+                    hint = "  Free-tier quota? Try replay mode." if "429" in msg or "limit" in msg.lower() else ""
+                    self.log(f"Stage {n} FAILED: {clip(msg, 220)}{hint}")
+                self.render()
+        except queue.Empty:
+            pass
+        self.root.after(100, self._poll)
+
+    def revise(self):
+        self.session.record(self.view, "decision", decision="REVISE")
+        self.run_stage(revise=True)
+
+    def approve(self):
+        n = self.view
+        self._grab_draft()
+        if n == 4 and not self.session.draft:
+            messagebox.showwarning("No draft", "Paste or load a draft first.")
+            return
+        self.session.approved[n] = "APPROVE"
+        self.session.record(n, "decision", decision="APPROVE")
+        self.log(f"Stage {n} approved.")
+        if n == 6:
+            esc = sum(1 for r in self.session.check if str(r.get("status")).upper() == "ESCALATE")
+            messagebox.showinfo("Ready for human sign-off",
+                                f"Compliance check approved. {esc} item(s) are escalated to a person "
+                                "(pricing, signatures, forms, submission). Nothing is submitted automatically.")
+            self.render()
+            return
+        self.unlocked = max(self.unlocked, n + 1)
+        self.view = n + 1
+        self.render()
+
+    def escalate(self):
+        n = self.view
+        self.session.approved[n] = "ESCALATE"
+        self.session.record(n, "decision", decision="ESCALATE")
+        self.log(f"Stage {n} escalated to a person. Pipeline paused here; APPROVE once it is resolved.")
+        self.render()
+
+    def back_to_draft(self):
+        fixes = [f"{r.get('id')} [{r.get('status')}]: {r.get('fix')}" for r in self.session.check
+                 if str(r.get("status")).upper() in ("FLAG", "MISSING")]
+        self.session.record(6, "decision", decision="BACK_TO_DRAFT", fixes=fixes)
+        for k in (4, 6):
+            self.session.approved.pop(k, None)
+        self.session.check = []
+        self.unlocked = 4
+        self.view = 4
+        self.log("Back to draft. Fix list:")
+        for f in fixes:
+            self.log("   " + clip(f, 160))
+        self.render()
+
+    def edit(self):
+        n = self.view
+        rows = self.session.matrix if n == 2 else self.session.map_rows
+        win = tk.Toplevel(self.root, bg=BG)
+        win.title(f"EDIT stage {n} rows (JSON)")
+        win.geometry("900x600")
+        txt = tk.Text(win, bg=BG, fg=TEXT, insertbackground=AMBER, font=self.f_body, relief="flat", padx=10, pady=8)
+        txt.pack(fill="both", expand=True, padx=10, pady=10)
+        txt.insert("1.0", json.dumps(rows, indent=2))
+
+        def save():
+            try:
+                new = json.loads(txt.get("1.0", "end"))
+                assert isinstance(new, list)
+            except Exception as e:  # noqa: BLE001
+                messagebox.showerror("Not valid", f"Needs a JSON list of rows.\n{e}", parent=win)
+                return
+            if n == 2:
+                self.session.matrix = new
+            else:
+                self.session.map_rows = new
+                self.session.forms = forms_checklist(new)
+            self.session.record(n, "decision", decision="EDIT", rows=new)
+            self.log(f"Stage {n} edited by hand ({len(new)} rows).")
+            win.destroy()
+            self.render()
+
+        self._button(win, "SAVE", save).pack(pady=(0, 10))
+
+    def settings_check(self):
+        miss = missing_keys(self.cfg)
+        found = [k for k in ("DIFY_BASE_URL", "DIFY_STAGE2_KEY", "DIFY_STAGE3_HYBRID_KEY", "DIFY_STAGE6_KEY")
+                 if self.cfg.get(k)]
+        messagebox.showinfo("Settings", "Found: " + (", ".join(found) or "none") + "\nMissing: " +
+                            (", ".join(miss) or "none") + f"\n\nbasilisk.ini goes in: {user_dir()}")
+
+    # ------------------------------------------------------------ animation
+
+    def _animate(self):
+        if self.busy:
+            self.angle += 0.25
+            self._draw_header()
+        self.root.after(60, self._animate)
+
+    def _blink(self):
+        self.blink = not self.blink
+        if self.busy:
+            self._refresh_rail()
+        self.root.after(500, self._blink)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Cobalt Basilisk RFP response deck")
+    ap.add_argument("--replay", help="replay a saved run log (no network)")
+    ap.add_argument("--rfp", help="preload an RFP file")
+    a = ap.parse_args(argv)
+    root = tk.Tk()
+    Deck(root, replay_path=a.replay, rfp_path=a.rfp)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()

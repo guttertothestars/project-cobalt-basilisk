@@ -9,7 +9,7 @@
 | Team (Group 6) | Alexandre Baracat, Walker Wilkson, Percy Rodriguez, Ramin Ganzaev |
 | Repo | `guttertothestars/project-cobalt-basilisk` (private, personal GitHub) |
 | Claude project | "Uni - AI for Biz Applications" (holds a snapshot of this file) |
-| Key dates | Milestone 2 (update/prototype check): **~Nov 15, 2026 (assumed; confirm on Blackboard)** · Presentation: **Dec 8, 2026** (10 min + 3 Q&A) · Final report: **Dec 15, 2026** |
+| Key dates | Milestone 2: a progress reminder only, **nothing to turn in** (confirmed 2026-11-16) · Presentation: **Dec 8, 2026** (10 min + 3 Q&A) · Final report: **Dec 15, 2026** |
 | License | MIT |
 | Audience | **Teammates, the professor, and submission only.** Real-firm adoption is a report recommendation, not a deliverable. |
 
@@ -160,20 +160,20 @@ Walker builds v0 and hands it to the team to pick apart. Team's first jobs: answ
 - **2026-11-16:** **Stage 6 compliance agent designed** (`docs/stage6-design.md`, prompt `stage6_check_v1.md`): per-requirement PASS/FLAG/MISSING/ESCALATE with a word-for-word quote from the draft as evidence, and `GUARDRAIL:` notes for prices, signatures, and uncited certifications. Requirements go **8 per Groq call** (was 4 in the first draft) so a full RFP check fits the 200K/day token cap. No retrieval in v0 (uncited firm facts are FLAGged). Test fixture with planted defects and an expected-result table: `eval/fixtures/stage6-roswell-{requirements.json,draft.txt}`. Code nodes tested locally. **Built and published as `basilisk-stage6`** (key `DIFY_STAGE6_KEY`; export `dify/basilisk-stage6.ifpkg` checked: no secrets, wiring matches the design). Harness now takes `--input NAME=FILE` for multi-input apps, and `score` has a Stage 6 table (status match vs `eval/fixtures/stage6-roswell.expected.json`, quotes found word for word in the draft, guardrail notes, agreement across runs). **Not yet run against the model** (Groq daily cap). `sections-v2` Stage 3 re-test: Groq daily cap still used up at 03:35 UTC; a background retry loop is running.
 - **2026-11-16 (exports):** Stage 6 re-exported with temperature 0.2. **Removed `dify/basilisk-stage3.ifpkg`** (the all-Gemini Stage 3 app): its prompts were out of date and it runs Gemini inside the loop, which the token budget rules out. **`basilisk-stage3-hybrid` is the Stage 3 app to share.** Its export is stale (missing map rules 9-10 and the new Sections prompt; Top K is actually 10). Re-export once after the sections-v2 test and the Top K 5 / reasoning-low change. Baseline, Stage 2 and Stage 2 Groq exports are current. Teammate onboarding waits for that re-export plus a setup checklist in `dify/README.md`.
 - **2026-11-16 04:25 UTC:** Groq still capped (198,079/200K used). Groq's daily limit is a rolling 24 h window, so Sunday's heavy use frees up gradually through Monday afternoon and evening (Eastern); it should be fully clear by about 10:30 PM ET Monday. Retry loop stopped. **Run order when quota returns (cheapest first):** (1) Stage 6 smoke, 1 run, about 5K tokens; (2) `sections-v2` Stage 3, 3 runs, about 45K; (3) Walker sets Top K 5 + reasoning low, then 1 `topk5` run.
+- **2026-11-16 (GUI v0):** tkinter deck built: `src/cobalt_basilisk/gui.py` (amber-phosphor look, cassette reels that spin while a stage runs, `[n/6]` tape counter, stage rail with LEDs, LED-coloured result tables plus a detail pane, gates RUN / APPROVE / REVISE / EDIT (JSON) / ESCALATE / BACK TO DRAFT, log console) over `src/cobalt_basilisk/pipeline.py` (no-GUI part: stage definitions, `.env` / `basilisk.ini` config, Dify calls, parsing, JSON run log written after every event to the user data folder, **replay mode**). Stage 4 = load or paste a draft (drafting app not built); Stage 5 = forms checklist built from Stage 3's ESCALATE rows and NOT ON FILE gaps (no model call). Launch: `PYTHONPATH=src python3 -m cobalt_basilisk [--replay LOG] [--rfp FILE]`, or `pip install -e .` then `basilisk`. Added `pyproject.toml`. Tested by driving all 6 stages in replay with screenshots (dev log: real Stage 3 run plus hand-made Stage 2/6 outputs; **not committed**). Headless tests in `tests/test_pipeline.py`. **No real demo replay log yet:** record one live once Groq resets (it becomes the presentation fallback). Not yet: `.xlsx` / `.docx` export, settings screen, PyInstaller.
 
 ## Next steps
 
-1. Walker: invite teammates (`gh api -X PUT repos/guttertothestars/project-cobalt-basilisk/collaborators/<user>`); confirm the Milestone 2 date.
+1. Walker: invite teammates (`gh api -X PUT repos/guttertothestars/project-cobalt-basilisk/collaborators/<user>`).
 2. ~~Repo housekeeping~~ (done 2026-11-14).
 3. ~~Pick 6 RFPs~~ (approved). Done: PDFs committed. Optional: swap in Collin's staffing-study RFP if its PDF is obtainable; no registrar-review RFP found.
 4. ~~Dify Cloud: providers, baseline app, Stage 2 app, Python check, DSL export~~ (done 2026-11-15). Note: GitHub Models was retired 2026-07-30, so only Gemini is configured; a second model family is still TBD for the comparison.
 5. ~~Meridian firm pack + loader + Dify knowledge base~~ (done 2026-11-15). Team still to review the pack for plausibility.
 6. Stage 3 retrieval app (built as `basilisk-stage3-hybrid`; **new Sections prompt published (both nodes on Groq); next: re-run `--config sections-v2` on roswell-7 (3 runs) once Groq quota resets, then score; Walker: set Top K 5 and Reasoning Effort low on the Groq nodes, then a one-run smoke check as `topk5`, then re-export `basilisk-stage3-hybrid`**) → Stage 6 compliance agent app (**built and published; next: one smoke run once Groq resets:** `python scripts/run_eval.py run --app stage6 --name stage6-roswell --config stage6-v1 --input requirements=eval/fixtures/stage6-roswell-requirements.json --input draft=eval/fixtures/stage6-roswell-draft.txt`, then `score`; optional: temperature 0.7 → 0.2) → CLI eval harness.
-7. tkinter GUI + replay mode → PyInstaller + GitHub Actions release workflow.
+7. ~~tkinter GUI + replay mode~~ (v0 done 2026-11-16). Next: record a real live run as the demo replay log (commit under `eval/replays/`); `.xlsx` matrix and `.docx` export; then PyInstaller + GitHub Actions release workflow.
 8. Export DSL to `dify/` → teammates import into their own Cloud workspaces with their own keys → hand v0 to team; assign answer keys.
 
 ## Open items
 
-- Confirm the Milestone 2 due date on Blackboard.
 - Optional: ask Prof. Chung whether publishing the repo under MIT is fine.
 - Verify current Dify API field names and free-tier limits during the build.
