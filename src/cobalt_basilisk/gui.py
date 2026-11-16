@@ -44,6 +44,38 @@ LED_COLOURS = {"ok": "#7dff7a", "warn": "#ffb000", "bad": "#ff6b5e", "human": "#
 STAGE_LED = {"APPROVE": "ok", "ESCALATE": "human"}
 
 
+def blend(fg: str, bg: str, t: float) -> str:
+    """Mix colour fg into bg by t (0 = bg, 1 = fg). Tk has no alpha, so glows are painted in blended rings."""
+    a = [int(fg[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(bg[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(y + (x - y) * t):02x}" for x, y in zip(a, b))
+
+
+def draw_led(c: tk.Canvas, cx: float, cy: float, r: float, colour: str, bg: str, on: bool = True):
+    """A lit LED: soft halo, dark bezel, coloured lens, hot centre, glint. Off: a dark lens in its bezel."""
+    if on:
+        for k, t in ((2.3, 0.10), (1.8, 0.22), (1.4, 0.40)):
+            c.create_oval(cx - r * k, cy - r * k, cx + r * k, cy + r * k, fill=blend(colour, bg, t), outline="")
+    c.create_oval(cx - r - 1.5, cy - r - 1.5, cx + r + 1.5, cy + r + 1.5, fill="#000000", outline="")
+    lens = colour if on else blend(colour, "#000000", 0.18)
+    c.create_oval(cx - r, cy - r, cx + r, cy + r, fill=lens, outline="")
+    if on:
+        h = r * 0.55
+        c.create_oval(cx - h, cy - h, cx + h, cy + h, fill=blend("#ffffff", colour, 0.35), outline="")
+    g = max(1.2, r * 0.32)
+    gx, gy = cx - r * 0.42, cy - r * 0.42
+    c.create_oval(gx - g, gy - g, gx + g, gy + g, fill=blend("#ffffff", lens, 0.75 if on else 0.15), outline="")
+
+
+def glow_text(c: tk.Canvas, x, y, text, font, colour, bg, anchor="center", spread=3):
+    """Phosphor bloom: dim copies of the text in rings around it, brightest closest, then the text itself."""
+    for d in range(spread, 0, -1):
+        col = blend(colour, bg, 0.06 + 0.16 * (spread - d) / max(1, spread - 1))
+        for dx, dy in ((d, 0), (-d, 0), (0, d), (0, -d), (d, d), (-d, -d), (d, -d), (-d, d)):
+            c.create_text(x + dx, y + dy, text=text, fill=col, font=font, anchor=anchor)
+    return c.create_text(x, y, text=text, fill=colour, font=font, anchor=anchor)
+
+
 class Key(tk.Canvas):
     """A cassette-deck transport key: drawn glyph, plain word underneath, bevel that inverts when pressed or held."""
 
@@ -88,7 +120,7 @@ class Key(tk.Canvas):
         self.create_line(w - 2, 1, w - 2, h - 2, 1, h - 2, fill=lo, width=2)  # bottom-right edge
         col = (self.accent if self.enabled else OFF)
         if self.held:
-            self.create_oval(w - 13, 6, w - 7, 12, fill=self.accent, outline="")  # lit key LED
+            draw_led(self, w - 11, 11, 3, self.accent, face)  # lit key LED
         d = 1 if down else 0
         self._glyph(w // 2 + d, 22 + d, col)
         self.create_text(w // 2 + d, h - 13 + d, text=self.word, fill=MUTED if self.enabled else OFF,
@@ -150,10 +182,10 @@ class Deck:
         self.f_title = (self.font, 15, "bold")
         self.f_counter = (self.font, 26, "bold")
 
-        root.title("COBALT BASILISK // RFP RESPONSE DECK")
+        root.title("PROJECT COBALT BASILISK // RFP RESPONSE DECK")
         root.configure(bg=BG)
         root.geometry("1280x820")
-        root.minsize(1100, 660)
+        root.minsize(1220, 660)
         self._style()
         self._menu()
         self._header()
@@ -241,7 +273,16 @@ class Deck:
                               cx + (r - 5) * math.cos(a), cy + (r - 5) * math.sin(a), fill=AMBER, width=3)
         # title
         tx = x0 + 208
-        c.create_text(tx, 32, text="COBALT BASILISK", fill=AMBER, font=(self.font, 22, "bold"), anchor="w")
+        tfont = (self.font, 21, "bold")
+        title = glow_text(c, tx, 32, "PROJECT COBALT BASILISK", tfont, AMBER, PANEL, anchor="w")
+        # tilted BETA stamp after the title (code name: still in beta)
+        bx = c.bbox(title)[2] + 34
+        ang = math.radians(8)
+        pts = []
+        for px, py in ((-24, -9), (24, -9), (24, 9), (-24, 9)):
+            pts += [bx + px * math.cos(ang) + py * math.sin(ang), 30 - px * math.sin(ang) + py * math.cos(ang)]
+        c.create_polygon(pts, outline=RULE, fill="", width=2)
+        c.create_text(bx, 30, text="BETA", fill=RULE, font=(self.font, 10, "bold"), angle=8)
         c.create_text(tx + 2, 58, text="RFP RESPONSE DECK  ·  MERIDIAN (FICTIONAL FIRM)",
                       fill=MUTED, font=self.f_bold, anchor="w")
         # cassette label (J-card strip) for the loaded RFP
@@ -283,29 +324,29 @@ class Deck:
         # stage counter
         n = min(self.view, 6)
         c.create_rectangle(w - 210, 26, w - 20, 86, fill=BG, outline=DIM, width=2)
-        c.create_text(w - 115, 56, text=f"[ {n} / 6 ]", fill=AMBER, font=self.f_counter)
+        glow_text(c, w - 115, 56, f"[ {n} / 6 ]", self.f_counter, AMBER, BG, spread=2)
         c.create_text(w - 115, 104, text="▶ RUNNING" if self.busy else "STAGE", fill=AMBER if self.busy else MUTED,
                       font=(self.font, 8, "bold"))
 
     def _odometer(self, x, y, value):
-        """Six mechanical digit wheels. Each wheel rolls only while every wheel to its right passes 9 -> 0."""
-        c, dw, dh = self.hdr, 30, 40
+        """Six mechanical digit wheels, each its own small canvas so a rolling digit is clipped at the window.
+        A wheel rolls only while every wheel to its right passes 9 -> 0."""
+        dw, dh = 30, 40
+        if not hasattr(self, "wheels"):
+            self.wheels = [tk.Canvas(self.hdr, width=dw - 4, height=dh, bg=BG, highlightthickness=1,
+                                     highlightbackground=DIM) for _ in range(6)]
         v = max(0.0, value)
-        for i in range(6):                       # i = 0 is the rightmost wheel
+        f = (self.font, 18, "bold")
+        for i, wc in enumerate(self.wheels):        # i = 0 is the rightmost wheel
             p = 10 ** i
             digit = int(v // p) % 10
             roll = (v % 1) if i == 0 else max(0.0, (v % p) - (p - 1))
-            bx = x + (5 - i) * dw
-            c.create_rectangle(bx, y, bx + dw - 4, y + dh, fill=BG, outline=DIM)
-            cy = y + dh / 2 - roll * dh
-            c.create_text(bx + (dw - 4) / 2, cy, text=str(digit), fill=TEXT, font=(self.font, 18, "bold"))
-            if roll > 0:
-                c.create_text(bx + (dw - 4) / 2, cy + dh, text=str((digit + 1) % 10), fill=TEXT,
-                              font=(self.font, 18, "bold"))
-        # masks above/below the window hide digits that have rolled out, then a glint line across the middle
-        c.create_rectangle(x - 2, y - 24, x + 6 * dw, y - 1, fill=PANEL, outline="")
-        c.create_rectangle(x - 2, y + dh + 1, x + 6 * dw, y + dh + 9, fill=PANEL, outline="")
-        c.create_line(x, y + dh / 2, x + 6 * dw - 4, y + dh / 2, fill="#000000")
+            wc.delete("all")
+            cy = dh / 2 - roll * dh
+            wc.create_text((dw - 4) / 2 + 1, cy, text=str(digit), fill=TEXT, font=f)
+            wc.create_text((dw - 4) / 2 + 1, cy + dh, text=str((digit + 1) % 10), fill=TEXT, font=f)
+            wc.create_line(0, dh / 2, dw, dh / 2, fill="#000000")      # the drum seam
+            self.hdr.create_window(x + (5 - i) * dw, y, window=wc, anchor="nw")
 
     def _body(self):
         body = tk.Frame(self.root, bg=BG)
@@ -319,8 +360,8 @@ class Deck:
         for s in STAGES:
             row = tk.Frame(rail, bg=PANEL, cursor="hand2")
             row.pack(fill="x", padx=8, pady=2)
-            led = tk.Canvas(row, width=18, height=18, bg=PANEL, highlightthickness=0)
-            led.pack(side="left", padx=(6, 8), pady=6)
+            led = tk.Canvas(row, width=28, height=28, bg=PANEL, highlightthickness=0)
+            led.pack(side="left", padx=(2, 4), pady=1)
             lab = tk.Label(row, text=f"{s.n:02d} {s.name}", bg=PANEL, fg=OFF, font=self.f_bold, anchor="w")
             lab.pack(side="left", fill="x", expand=True)
             for wdg in (row, led, lab):
@@ -331,8 +372,8 @@ class Deck:
         for i, (k, lab) in enumerate((("ok", "READY / PASS"), ("warn", "PARTIAL / FLAG"),
                                       ("bad", "CUSTOM / MISSING"), ("human", "ESCALATE → a person"))):
             x, y = 18, 10 + i * 21
-            legend.create_oval(x, y - 5, x + 10, y + 5, fill=LED_COLOURS[k], outline="")
-            legend.create_text(x + 16, y, text=lab, fill=MUTED, font=(self.font, 9, "bold"), anchor="w")
+            draw_led(legend, x + 5, y, 4, LED_COLOURS[k], PANEL)
+            legend.create_text(x + 18, y, text=lab, fill=MUTED, font=(self.font, 9, "bold"), anchor="w")
 
         # main panel
         main = tk.Frame(body, bg=BG)
@@ -560,11 +601,13 @@ class Deck:
                 col = AMBER if self.blink or not self.busy else FAINT
             else:
                 col = FAINT
-            led.delete("all")
-            led.create_oval(3, 3, 15, 15, fill=col, outline="")
             bg = FAINT if n == self.view else PANEL
+            led.delete("all")
+            led.configure(bg=bg)
+            lit = col != FAINT
+            draw_led(led, 14, 14, 6, col if lit else AMBER, bg, on=lit)
             fg = AMBER if n <= self.unlocked else OFF
-            for wdg in (row, led, lab):
+            for wdg in (row, lab):
                 wdg.configure(bg=bg)
             lab.configure(fg=fg)
 
@@ -790,7 +833,7 @@ class Deck:
                   and f.name not in ("README.md", "PROVENANCE.md")] if pack.exists() else []
         home = str(Path.home())
         runs = str(user_dir() / "runs").replace(home, "~")
-        lines = [(f"BASILISK SYSTEMS  RFP RESPONSE DECK  v{VERSION}", "title"),
+        lines = [(f"PROJECT COBALT BASILISK  ·  RFP RESPONSE DECK  v{VERSION} (BETA)", "title"),
                  ("GROUP 6 · ISTM 6227 · MIT LICENSE", "dim"), ("", "dim"),
                  row("PYTHON / TK", f"{platform.python_version()} / {tk.TkVersion}"),
                  row("FIRM PACK: MERIDIAN", f"{len(blocks)} BLOCKS ON DISK" if blocks else "NOT ON DISK (LIVES IN DIFY)"),
@@ -857,10 +900,12 @@ class Deck:
         redraw = False
         target = float(self.tape_total)
         if self.tape_shown != target:
-            if self.calm.get() or abs(target - self.tape_shown) < 0.5:
+            diff = target - self.tape_shown
+            if self.calm.get() or abs(diff) <= 1.0:
                 self.tape_shown = target
-            else:  # ease toward the new total; ~1.5 s for any jump, slowing as it lands like a real counter
-                self.tape_shown += (target - self.tape_shown) * 0.15 + (1.0 if target > self.tape_shown else -1.0)
+            else:  # ease toward the new total (~1.5 s), never stepping past it (overshoot made it twitch forever)
+                step = diff * 0.15 + (1.0 if diff > 0 else -1.0)
+                self.tape_shown = target if abs(step) >= abs(diff) else self.tape_shown + step
             redraw = True
         if self.busy and not self.calm.get():
             self.angle += 0.25
