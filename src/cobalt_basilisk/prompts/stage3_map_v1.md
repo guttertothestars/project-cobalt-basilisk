@@ -23,6 +23,8 @@ Rules:
    - ESCALATE: the section is pricing or cost, a signature or certification, a form, or submission. A human handles it. Do not draft it.
 5. Files under templates/, plus style.md and guardrails.yaml, are structure or policy guidance, not firm content. Do not list them as library blocks.
 6. Only recommend references that an excerpt marks reference_available: true.
+7. If ANY excerpt says something is "not on file" (for example a travel policy, a certification, a fax number), and it is relevant to this section, you MUST list it in "gaps" as "NOT ON FILE: <what>". Do this even if the section is otherwise covered. Never describe an item an excerpt says is not on file as if it exists (for example, do not say "use the travel policy" when none is on file).
+8. A pricing or cost section is ALWAYS ESCALATE, never PARTIAL. Do not total, estimate, or draft costs. In custom_work_needed say that a person must prepare the price.
 
 Return JSON only, no commentary:
 
