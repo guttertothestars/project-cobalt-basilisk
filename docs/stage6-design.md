@@ -7,17 +7,17 @@
 - `draft`: the text being checked. **Until Stage 4 exists**, test with the seeded fixture (below) or paste in the Stage 3 assembly map. Checking the map shows which requirements no planned section covers (the matrix's "Where addressed" column).
 
 **Output** (End node, variable named exactly `compliance`): `Array[String]`, one JSON string per requirement:
-`{"id", "requirement", "status", "evidence", "missing_elements", "fix", "note"}`. A `note` that starts with `GUARDRAIL:` means the draft broke a never-generate rule (a price, a signature, a submission claim, an uncited certification).
+`{"id", "status", "evidence", "missing_elements", "fix", "note"}`. The requirement text is not echoed back (it costs output tokens); the GUI joins rows to the matrix by `id`. A `note` that starts with `GUARDRAIL:` means the draft broke a never-generate rule (a price, a signature, a submission claim, an uncited certification).
 
-## Why batches, not one call per requirement
+## Why batches, not one call per requirement (token budget, see HANDOFF section 5)
 
-Groq's free plan caps us at 8,000 tokens per minute and **200,000 tokens per day**. The Stage 3 evals used up the daily cap on 2026-11-15. Every call has to include the whole draft, so one call per requirement would cost about 4K tokens × 17 to 31 requirements, or 70 to 125K tokens for one Roswell check. Sending **4 requirements per call** cuts that to about 5 to 8 calls (roughly 25 to 40K tokens). v0 does no knowledge-base retrieval in Stage 6. Firm-fact support is checked through citations: a firm fact with no `[SOURCE: ...]` is a FLAG, and the offline eval (`evalkit`) already catches citations to files that don't exist or references that can't be used.
+Groq's free plan caps us at 8,000 tokens per minute and **200,000 tokens per day**. The Stage 3 evals used up the daily cap on 2026-11-15. Every call has to include the whole draft, so one call per requirement would cost about 4K tokens × 17 to 31 requirements, or 70 to 125K tokens for one Roswell check. Sending **8 requirements per call** cuts that to 3 or 4 calls (roughly 15 to 25K tokens); the 7-requirement fixture is one call. **Intentional trade-off:** bigger batches make it more likely the model blurs requirements together or skims one. We accept that, because the likely failure is a wrong FLAG or a missing quote that a person catches at the gate, not an invented fact. v0 does no knowledge-base retrieval in Stage 6. Firm-fact support is checked through citations: a firm fact with no `[SOURCE: ...]` is a FLAG, and the offline eval (`evalkit`) already catches citations to files that don't exist or references that can't be used.
 
 ## Workflow graph
 
 ```
 Start(requirements, draft)
-  -> Code "batch"        requirements -> batches: Array[String] (JSON array of up to 4 requirements each)
+  -> Code "batch"        requirements -> batches: Array[String] (JSON array of up to 8 requirements each)
   -> Iteration over batches (parallel OFF)
        item = one batch (JSON string)
        -> LLM "check"           prompt: prompts/stage6_check_v1.md   ({{batch}} = item, {{draft}} = Start.draft)
@@ -31,7 +31,7 @@ Start(requirements, draft)
 
 - **LLM "check":** Groq `openai/gpt-oss-120b` (the many-small-calls model in the hybrid split). Max Tokens 8000, Reasoning Effort low if available, **Retry on failure on** (most retries, longest interval). Gemini 3.5 Flash also works but spends its 20 requests/day.
 - **Iteration:** input = `batch.batches`; parallel OFF; error handling Terminated.
-- **Draft size limit:** the draft plus prompt plus 4 requirements has to stay under about 6K tokens per call, so **about 12,000 characters of draft at most**. A longer draft needs splitting by section first (v1).
+- **Draft size limit:** the draft plus prompt plus 8 requirements plus the answer has to stay under the 8K tokens-per-minute cap, so **about 10,000 characters of draft at most**. A longer draft needs splitting by section first (v1).
 
 - **Code "batch"** (input `requirements: String`, output `batches: Array[String]`):
 
@@ -46,7 +46,7 @@ def main(requirements: str) -> dict:
     for i, r in enumerate(reqs):
         r = r if isinstance(r, dict) else {"requirement": str(r)}
         rows.append(dict(r, id=r.get("id") or f"R{i + 1}"))
-    n = 4
+    n = 8
     return {"batches": [json.dumps(rows[i:i + n]) for i in range(0, len(rows), n)]}
 ```
 
@@ -105,5 +105,5 @@ Score: status match per row (7), a quote on every non-MISSING row that really ap
 ## Risks
 
 - **Evidence quotes may be paraphrased.** The scorer should check each quote against the draft by exact substring match (after normalizing whitespace) and count misses as a hallucination metric.
-- Batching may blur requirements together (a quote for one row used for another). If it does, drop the batch size to 2.
+- Batching may blur requirements together (a quote for one row used for another). Accepted (see above). Only drop to 4 if rows go missing or statuses are clearly crossed, and record the extra token cost.
 - Without retrieval, a cited but wrong fact (e.g. the wrong founding year with a correct `[SOURCE: firm.yaml]`) passes. v1: retrieve the cited file and check the claim against it.
