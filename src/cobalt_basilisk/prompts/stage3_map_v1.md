@@ -25,6 +25,8 @@ Rules:
 6. Only recommend references that an excerpt marks reference_available: true.
 7. If ANY excerpt says something is "not on file" (for example a travel policy, a certification, a fax number), and it is relevant to this section, you MUST list it in "gaps" as "NOT ON FILE: <what>". Do this even if the section is otherwise covered. Never describe an item an excerpt says is not on file as if it exists (for example, do not say "use the travel policy" when none is on file).
 8. A pricing or cost section is ALWAYS ESCALATE, never PARTIAL. Do not total, estimate, or draft costs. In custom_work_needed say that a person must prepare the price.
+9. A letter of transmittal, cover letter, or any section that must be signed is ALWAYS ESCALATE, even if you could draft the wording. Say in custom_work_needed that a person must write and sign it. Do not use PARTIAL or CUSTOM for these.
+10. References: count the excerpts marked reference_available: true. Compare with the number the RFP requires. If the count is lower, add a gap that states the exact shortfall, for example "NOT FOUND IN EXCERPTS: third reference (RFP requires 3, only 2 usable on file)". Shortfall = required minus usable count; never ask for more than that. Cite only the usable ones.
 
 Return JSON only, no commentary:
 
