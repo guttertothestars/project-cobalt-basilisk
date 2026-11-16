@@ -27,9 +27,11 @@ BG = "#0d0a05"
 PANEL = "#17110a"
 AMBER = "#ffb000"
 TEXT = "#ffcf66"
-DIM = "#8a5f00"
-FAINT = "#3a2906"
-LED_COLOURS = {"ok": "#7dff7a", "warn": "#ffb000", "bad": "#ff4d3d", "human": "#4fd8ff", "off": FAINT}
+DIM = "#8a5f00"      # borders and rules only; too dark for text (3.5:1)
+MUTED = "#c9973a"    # secondary text, 7.5:1 on BG
+OFF = "#8c6a30"      # disabled buttons / locked stages, 4:1 on BG
+FAINT = "#3a2906"    # fills: selected row, LED off
+LED_COLOURS = {"ok": "#7dff7a", "warn": "#ffb000", "bad": "#ff6b5e", "human": "#4fd8ff", "off": FAINT}
 STAGE_LED = {"APPROVE": "ok", "ESCALATE": "human"}
 
 
@@ -142,7 +144,7 @@ class Deck:
         # title
         c.create_text(x0 + 205, 34, text="COBALT BASILISK", fill=AMBER, font=(self.font, 22, "bold"), anchor="w")
         sub = "RFP RESPONSE DECK  ·  MERIDIAN ENROLLMENT PARTNERS (FICTIONAL)"
-        c.create_text(x0 + 207, 66, text=sub, fill=DIM, font=self.f_bold, anchor="w")
+        c.create_text(x0 + 207, 66, text=sub, fill=MUTED, font=self.f_bold, anchor="w")
         # mode badge
         mode = "REPLAY" if self.replay else "LIVE"
         col = LED_COLOURS["human"] if self.replay else LED_COLOURS["ok"]
@@ -162,32 +164,32 @@ class Deck:
         rail = tk.Frame(body, bg=PANEL, width=230)
         rail.pack(side="left", fill="y")
         rail.pack_propagate(False)
-        tk.Label(rail, text="STAGES", bg=PANEL, fg=DIM, font=self.f_bold, anchor="w").pack(fill="x", padx=14, pady=(14, 6))
+        tk.Label(rail, text="STAGES", bg=PANEL, fg=MUTED, font=self.f_bold, anchor="w").pack(fill="x", padx=14, pady=(14, 6))
         self.rail_rows = {}
         for s in STAGES:
             row = tk.Frame(rail, bg=PANEL, cursor="hand2")
             row.pack(fill="x", padx=8, pady=2)
             led = tk.Canvas(row, width=18, height=18, bg=PANEL, highlightthickness=0)
             led.pack(side="left", padx=(6, 8), pady=6)
-            lab = tk.Label(row, text=f"{s.n:02d} {s.name}", bg=PANEL, fg=DIM, font=self.f_bold, anchor="w")
+            lab = tk.Label(row, text=f"{s.n:02d} {s.name}", bg=PANEL, fg=OFF, font=self.f_bold, anchor="w")
             lab.pack(side="left", fill="x", expand=True)
             for wdg in (row, led, lab):
                 wdg.bind("<Button-1>", lambda e, n=s.n: self.goto(n))
             self.rail_rows[s.n] = (row, led, lab)
-        legend = tk.Canvas(rail, height=80, width=210, bg=PANEL, highlightthickness=0)
+        legend = tk.Canvas(rail, height=88, width=210, bg=PANEL, highlightthickness=0)
         legend.pack(side="bottom", pady=8)
         for i, (k, lab) in enumerate((("ok", "READY / PASS"), ("warn", "PARTIAL / FLAG"),
                                       ("bad", "CUSTOM / MISSING"), ("human", "ESCALATE → a person"))):
-            x, y = 18, 10 + i * 19
+            x, y = 18, 10 + i * 21
             legend.create_oval(x, y - 5, x + 10, y + 5, fill=LED_COLOURS[k], outline="")
-            legend.create_text(x + 16, y, text=lab, fill=DIM, font=(self.font, 8, "bold"), anchor="w")
+            legend.create_text(x + 16, y, text=lab, fill=MUTED, font=(self.font, 9, "bold"), anchor="w")
 
         # main panel
         main = tk.Frame(body, bg=BG)
         main.pack(side="left", fill="both", expand=True, padx=16, pady=12)
         self.title_lbl = tk.Label(main, bg=BG, fg=AMBER, font=self.f_title, anchor="w")
         self.title_lbl.pack(fill="x")
-        self.blurb_lbl = tk.Label(main, bg=BG, fg=DIM, font=self.f_body, anchor="w", justify="left")
+        self.blurb_lbl = tk.Label(main, bg=BG, fg=MUTED, font=self.f_body, anchor="w", justify="left")
         self.blurb_lbl.pack(fill="x", pady=(0, 8))
         self.tools = tk.Frame(main, bg=BG)
         self.tools.pack(fill="x", pady=(0, 6))
@@ -226,15 +228,15 @@ class Deck:
             b = self._button(gates, label, cmd)
             b.pack(side="left", padx=(0, 8))
             self.btn[key] = b
-        self.status = tk.Label(gates, bg=PANEL, fg=DIM, font=self.f_body, anchor="e")
+        self.status = tk.Label(gates, bg=PANEL, fg=MUTED, font=self.f_body, anchor="e")
         self.status.pack(side="right")
-        self.console = tk.Text(foot, height=5, bg=BG, fg=DIM, font=(self.font, 9), relief="flat",
+        self.console = tk.Text(foot, height=5, bg=BG, fg=MUTED, font=(self.font, 10), relief="flat",
                                highlightthickness=0, padx=10, pady=4, state="disabled")
         self.console.pack(fill="x", padx=12, pady=(0, 10))
 
     def _button(self, parent, label, cmd):
         return tk.Button(parent, text=label, command=cmd, bg=PANEL, fg=AMBER, activebackground=AMBER,
-                         activeforeground=BG, disabledforeground=FAINT, font=self.f_bold, relief="flat", bd=0,
+                         activeforeground=BG, disabledforeground=OFF, font=self.f_bold, relief="flat", bd=0,
                          highlightthickness=1, highlightbackground=DIM, padx=14, pady=6, cursor="hand2")
 
     # ------------------------------------------------------------ helpers
@@ -405,7 +407,7 @@ class Deck:
             led.delete("all")
             led.create_oval(3, 3, 15, 15, fill=col, outline="")
             bg = FAINT if n == self.view else PANEL
-            fg = AMBER if n <= self.unlocked else DIM
+            fg = AMBER if n <= self.unlocked else OFF
             for wdg in (row, led, lab):
                 wdg.configure(bg=bg)
             lab.configure(fg=fg)
