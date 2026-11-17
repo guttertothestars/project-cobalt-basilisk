@@ -4,6 +4,13 @@
 |---|---|---|---|---|---|---|---|---|---|
 | map-v2 | roswell-7 | 5/5 | 7 | 17/20 (85%) | 0 | 0 | 86% | 87.6294276190456 | 14421 |
 | map-v3 | roswell-7 | 3/4 | 7 | 12/12 (100%) | 0 | 0 | 79% | 92.30655193992425 | 15409 |
+| sections-v2 | roswell-7 | 3/3 | 7 | 12/12 (100%) | 0 | 0 | 93% | 107.62688753300608 | 15330 |
+
+## Stage 6 compliance checks
+
+| config | input | runs ok/total | status match | verbatim quotes | guardrail notes | parse errors | status agreement | median s | median tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| stage6-v1 | stage6-roswell | 1/1 | 5/7 (71%) | 2/5 (40%) | 2/2 (100%) | 0 | n/a | 3.127557391002483 | 2511 |
 
 ## Per-run detail
 
@@ -15,3 +22,7 @@
 - **map-v3 / roswell-7 / run 1**: statuses {'ESCALATE': 3, 'READY': 1, 'PARTIAL': 3}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
 - **map-v3 / roswell-7 / run 2**: statuses {'ESCALATE': 3, 'READY': 3, 'PARTIAL': 1}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
 - **map-v3 / roswell-7 / run 3**: statuses {'ESCALATE': 3, 'READY': 2, 'PARTIAL': 2}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
+- **sections-v2 / roswell-7 / run 1**: statuses {'ESCALATE': 3, 'READY': 2, 'PARTIAL': 2}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
+- **sections-v2 / roswell-7 / run 2**: statuses {'ESCALATE': 3, 'READY': 1, 'PARTIAL': 3}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
+- **sections-v2 / roswell-7 / run 3**: statuses {'ESCALATE': 3, 'READY': 2, 'PARTIAL': 2}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
+- **stage6-v1 / stage6-roswell / run 1**: statuses {'R1': 'ESCALATE', 'R2': 'PASS', 'R3': 'MISSING', 'R4': 'PASS', 'R5': 'FLAG', 'R6': 'ESCALATE', 'R7': 'MISSING'}; wrong: ['R2: got PASS, want FLAG', 'R7: got MISSING, want ESCALATE']; quotes not in draft: ['R2', 'R4', 'R5']

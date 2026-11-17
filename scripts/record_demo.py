@@ -1,0 +1,83 @@
+"""Record a real (live) pipeline run as a GUI run log, for the presentation's replay fallback.
+
+Uses the same pipeline code as the GUI, so the log replays exactly like one recorded in the GUI:
+    PYTHONPATH=src python3 -m cobalt_basilisk --replay eval/replays/roswell-7-demo.json
+
+Examples:
+    # Stages 2 and 3 now; Stage 6 later (appends to the same log)
+    python scripts/record_demo.py --rfp eval/fixtures/roswell-7.txt --stages 2 3
+    python scripts/record_demo.py --resume eval/replays/roswell-7-demo.json --draft eval/fixtures/stage6-roswell-draft.txt --stages 6
+
+Only model results and inputs are recorded; the presenter makes the APPROVE / REVISE / ESCALATE calls live.
+Each stage costs real free-tier quota (Stage 3 on roswell-7 is about 15K Groq tokens).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from cobalt_basilisk.pipeline import Session, call_stage, load_config, read_document  # noqa: E402
+
+
+def resume(path: Path) -> Session:
+    log = json.loads(path.read_text())
+    s = Session(rfp_name=log.get("rfp_name", ""), rfp_text=log.get("rfp_text", ""), draft=log.get("draft", ""),
+                events=log.get("events", []), log_path=path)
+    for ev in s.events:  # rebuild matrix / map / check from the recorded results
+        if ev["kind"] == "result":
+            s.apply(ev["stage"], ev["outputs"])
+    return s
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--rfp", type=Path, help="RFP file (.txt/.pdf/.docx); starts a new log")
+    ap.add_argument("--resume", type=Path, help="existing run log to append to")
+    ap.add_argument("--draft", type=Path, help="draft for Stage 6 (Stage 4 is not built)")
+    ap.add_argument("--stages", type=int, nargs="+", default=[2, 3, 6], choices=[2, 3, 6])
+    ap.add_argument("--out", type=Path, help="log path (default eval/replays/<rfp stem>-demo.json)")
+    a = ap.parse_args()
+    if bool(a.rfp) == bool(a.resume):
+        sys.exit("give exactly one of --rfp or --resume")
+
+    if a.resume:
+        s = resume(a.resume)
+    else:
+        out = a.out or ROOT / "eval/replays" / f"{a.rfp.stem}-demo.json"
+        if out.exists():
+            sys.exit(f"{out} exists; use --resume to append or --out to pick another name")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        text = read_document(a.rfp)
+        s = Session(rfp_name=a.rfp.name, rfp_text=text, log_path=out)
+        s.record(1, "input", file=a.rfp.name, chars=len(text))
+
+    if a.draft:
+        s.draft = read_document(a.draft)
+        s.record(4, "input", file=a.draft.name, chars=len(s.draft))
+
+    cfg = load_config()
+    for n in a.stages:
+        if n == 6 and not s.draft:
+            sys.exit("Stage 6 needs --draft")
+        if n == 6 and not s.matrix:
+            sys.exit("Stage 6 needs a recorded Stage 2 matrix")
+        print(f"Stage {n} ...", flush=True)
+        try:
+            r = call_stage(n, s, cfg)
+        except Exception as e:  # noqa: BLE001
+            print(f"Stage {n} FAILED: {e}\nLog so far: {s.log_path}")
+            sys.exit(1)
+        s.apply(n, r["outputs"])
+        s.record(n, "result", outputs=r["outputs"], elapsed=r["elapsed"], tokens=r["tokens"], replayed=False)
+        rows = {2: len(s.matrix), 3: len(s.map_rows), 6: len(s.check)}[n]
+        print(f"Stage {n} done: {r['elapsed'] or 0:.0f}s, {r['tokens']} tokens, {rows} rows")
+    print(f"Log: {s.log_path}")
+
+
+if __name__ == "__main__":
+    main()
