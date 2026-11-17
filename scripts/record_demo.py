@@ -4,7 +4,9 @@ Uses the same pipeline code as the GUI, so the log replays exactly like one reco
     PYTHONPATH=src python3 -m cobalt_basilisk --replay eval/replays/roswell-7-demo.json
 
 Examples:
-    # Stages 2 and 3 now; Stage 6 later (appends to the same log)
+    # The whole pipeline: matrix, map, Stage 4 draft (built from the map), compliance check
+    python scripts/record_demo.py --rfp eval/fixtures/roswell-7.txt --stages 2 3 4 6
+    # Or in pieces (appends to the same log); --draft checks a given draft instead of drafting one
     python scripts/record_demo.py --rfp eval/fixtures/roswell-7.txt --stages 2 3
     python scripts/record_demo.py --resume eval/replays/roswell-7-demo.json --draft eval/fixtures/stage6-roswell-draft.txt --stages 6
 
@@ -38,8 +40,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rfp", type=Path, help="RFP file (.txt/.pdf/.docx); starts a new log")
     ap.add_argument("--resume", type=Path, help="existing run log to append to")
-    ap.add_argument("--draft", type=Path, help="draft for Stage 6 (Stage 4 is not built)")
-    ap.add_argument("--stages", type=int, nargs="+", default=[2, 3, 6], choices=[2, 3, 6])
+    ap.add_argument("--draft", type=Path, help="a ready-made draft for Stage 6 (instead of running Stage 4)")
+    ap.add_argument("--stages", type=int, nargs="+", default=[2, 3, 4, 6], choices=[2, 3, 4, 6])
     ap.add_argument("--out", type=Path, help="log path (default eval/replays/<rfp stem>-demo.json)")
     a = ap.parse_args()
     if bool(a.rfp) == bool(a.resume):
@@ -62,19 +64,21 @@ def main() -> None:
 
     cfg = load_config()
     for n in a.stages:
+        if n == 4 and not s.map_rows:
+            sys.exit("Stage 4 needs a recorded Stage 3 map")
         if n == 6 and not s.draft:
-            sys.exit("Stage 6 needs --draft")
+            sys.exit("Stage 6 needs a draft: run Stage 4 or pass --draft")
         if n == 6 and not s.matrix:
             sys.exit("Stage 6 needs a recorded Stage 2 matrix")
         print(f"Stage {n} ...", flush=True)
         try:
-            r = call_stage(n, s, cfg)
+            r = call_stage(n, s, cfg, progress=lambda m: print("   " + m, flush=True))
         except Exception as e:  # noqa: BLE001
             print(f"Stage {n} FAILED: {e}\nLog so far: {s.log_path}")
             sys.exit(1)
         s.apply(n, r["outputs"])
         s.record(n, "result", outputs=r["outputs"], elapsed=r["elapsed"], tokens=r["tokens"], replayed=False)
-        rows = {2: len(s.matrix), 3: len(s.map_rows), 6: len(s.check)}[n]
+        rows = {2: len(s.matrix), 3: len(s.map_rows), 4: len(s.drafted), 6: len(s.check)}[n]
         print(f"Stage {n} done: {r['elapsed'] or 0:.0f}s, {r['tokens']} tokens, {rows} rows")
     print(f"Log: {s.log_path}")
 

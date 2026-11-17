@@ -21,7 +21,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from .pipeline import LED, STAGES, Replay, Session, call_stage, forms_checklist, load_config, missing_keys, \
-    read_document, user_dir
+    needs_model, read_document, user_dir
 
 # ---------------------------------------------------------------- palette
 
@@ -528,7 +528,8 @@ class Deck:
         self.tools_for([("LOAD DRAFT FILE…", self.ask_draft)])
         self.set_text(self.session.draft or "", editable=True)
         if not self.session.draft:
-            self.blurb_lbl.configure(text=STAGES[3].blurb + "  Paste it below or load a file, then APPROVE.")
+            self.blurb_lbl.configure(text=STAGES[3].blurb + "  ▶ RUN to build it from the approved map, "
+                                          "or paste / load a draft. Then APPROVE.")
 
     def _render_5(self):
         self.layout("table")
@@ -614,9 +615,12 @@ class Deck:
     def _refresh_buttons(self):
         v, ss, idle = self.view, self.session, not self.busy
         model = STAGES[v - 1].app is not None
-        has = {1: bool(ss.rfp_text), 2: bool(ss.matrix), 3: bool(ss.map_rows), 4: True, 5: True, 6: bool(ss.check)}[v]
-        can_run = model and idle and (bool(ss.rfp_text) if v in (2, 3) else bool(ss.matrix and ss.draft))
-        self._en("run", can_run and not has or (self.busy and self.held_key == "run"))
+        has = {1: bool(ss.rfp_text), 2: bool(ss.matrix), 3: bool(ss.map_rows), 4: bool(ss.draft), 5: True,
+               6: bool(ss.check)}[v]
+        ready = {2: bool(ss.rfp_text), 3: bool(ss.rfp_text), 4: bool(ss.map_rows), 6: bool(ss.matrix and ss.draft)}
+        can_run = model and idle and ready.get(v, False)
+        pending4 = v == 4 and any(needs_model(r) and i not in ss.drafted for i, r in enumerate(ss.map_rows))
+        self._en("run", can_run and (not has or pending4) or (self.busy and self.held_key == "run"))
         self._en("revise", can_run and has or (self.busy and self.held_key == "revise"))
         self._en("approve", idle and has and v <= self.unlocked)
         self._en("edit", idle and v in (2, 3) and has)
@@ -713,7 +717,8 @@ class Deck:
 
         def work():
             try:
-                self.q.put(("ok", n, call_stage(n, self.session, self.cfg, self.replay)))
+                self.q.put(("ok", n, call_stage(n, self.session, self.cfg, self.replay, revise=revise,
+                                                progress=lambda m: self.q.put(("log", n, m)))))
             except Exception as e:  # noqa: BLE001 - show any failure in the console
                 self.q.put(("err", n, e))
 
@@ -723,6 +728,9 @@ class Deck:
         try:
             while True:
                 kind, n, payload = self.q.get_nowait()
+                if kind == "log":  # progress from a multi-call stage (4, 6); still working
+                    self.log(f"Stage {n}: {payload}")
+                    continue
                 self.busy = False
                 self.held_key = None
                 if kind == "ok":
@@ -776,6 +784,7 @@ class Deck:
         fixes = [f"{r.get('id')} [{r.get('status')}]: {r.get('fix')}" for r in self.session.check
                  if str(r.get("status")).upper() in ("FLAG", "MISSING")]
         self.session.record(6, "decision", decision="BACK_TO_DRAFT", fixes=fixes)
+        self.session.fixes = fixes  # sent to Stage 4 as reviewer notes on the next RUN / REVISE
         for k in (4, 6):
             self.session.approved.pop(k, None)
         self.session.check = []
@@ -839,7 +848,7 @@ class Deck:
                  row("FIRM PACK: MERIDIAN", f"{len(blocks)} BLOCKS ON DISK" if blocks else "NOT ON DISK (LIVES IN DIFY)"),
                  row("DIFY LINK", "CONFIGURED" if self.cfg.get("DIFY_BASE_URL") else "NOT CONFIGURED",
                      bool(self.cfg.get("DIFY_BASE_URL")))]
-        for n, name in ((2, "MATRIX"), (3, "MAP"), (6, "CHECK")):
+        for n, name in ((2, "MATRIX"), (3, "MAP"), (4, "DRAFT"), (6, "CHECK")):
             env = f"DIFY_{STAGES[n - 1].app}_KEY"
             lines.append(row(f"STAGE {n} {name} KEY", "FOUND" if self.cfg.get(env) else "NOT FOUND", bool(self.cfg.get(env))))
         lines += [row("RUN LOG", runs),

@@ -4,7 +4,7 @@ A model-neutral RFP response assistant for consulting firms. It reads an RFP, bu
 
 ISTM 6227 (GenAI with Business Applications), Fall 2026, Group 6.
 
-> **Status:** skeleton only. See [HANDOFF.md](HANDOFF.md) for the decision record, status, and next steps.
+> **Status:** v0, all six stages wired (Stage 4 drafting new on 2026-11-17). **Teammates: start with [dify/README.md](dify/README.md) (setup).** [HANDOFF.md](HANDOFF.md) has the decision record, status, and next steps.
 
 ## Layout
 
@@ -23,7 +23,7 @@ Orchestration, retrieval, and model switching run on Dify. The Python side is a 
 
 ## Make it your own
 
-Copy `firm-packs/meridian/` to `firm-packs/<your-firm>/`, replace the files with your content, and load it into a Dify knowledge base with the firm-pack loader (coming in v0). No code changes needed.
+Copy `firm-packs/meridian/` to `firm-packs/<your-firm>/`, replace the files with your content, and load it into a Dify knowledge base with `scripts/load_firm_pack.py`, and point the GUI at it with `BASILISK_FIRM_PACK` in `.env`. No code changes needed.
 
 ## License
 

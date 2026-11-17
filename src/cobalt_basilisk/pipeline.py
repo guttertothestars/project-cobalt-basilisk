@@ -10,12 +10,13 @@ import datetime as dt
 import json
 import os
 import platform
+import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import evalkit
-from .dify_client import extract_json, run_workflow
+from .dify_client import DifyError, extract_json, run_workflow
 
 # ---------------------------------------------------------------- stages
 
@@ -33,7 +34,7 @@ STAGES = [
     Stage(1, "INTAKE", "Load the RFP", None, "Load a text, PDF or Word RFP. Check the extracted text looks complete."),
     Stage(2, "MATRIX", "Compliance matrix", "STAGE2", "Extract every requirement the firm must meet."),
     Stage(3, "MAP", "Assembly map", "STAGE3_HYBRID", "Map each required section to library blocks; flag gaps."),
-    Stage(4, "DRAFT", "Draft", None, "Stage 4 drafting is not built yet: load or paste the draft to check."),
+    Stage(4, "DRAFT", "Draft", "STAGE4", "Library text reused as written; the model drafts only the sections that need it."),
     Stage(5, "FORMS", "Forms and sign-offs", None, "Everything a person must complete, sign or price (from the map)."),
     Stage(6, "CHECK", "Compliance check", "STAGE6", "Check the draft against every requirement: PASS / FLAG / MISSING / ESCALATE."),
 ]
@@ -64,12 +65,13 @@ def user_dir() -> Path:
 
 
 INI_KEYS = {"base_url": "DIFY_BASE_URL", "stage2_key": "DIFY_STAGE2_KEY",
-            "stage3_key": "DIFY_STAGE3_HYBRID_KEY", "stage6_key": "DIFY_STAGE6_KEY"}
+            "stage3_key": "DIFY_STAGE3_HYBRID_KEY", "stage4_key": "DIFY_STAGE4_KEY", "stage6_key": "DIFY_STAGE6_KEY"}
 
 
 def load_config(env_file: Path | None = None, ini_file: Path | None = None) -> dict:
     """Settings from (lowest to highest priority): .env in the repo/cwd, basilisk.ini in the user folder, real env vars.
-    basilisk.ini format:  [dify]  base_url = ...  stage2_key = app-...  stage3_key = app-...  stage6_key = app-..."""
+    basilisk.ini format:  [dify]  base_url = ...  stage2_key = app-...  stage3_key = app-...  stage4_key = app-...
+    stage6_key = app-..."""
     cfg: dict[str, str] = {}
     for p in [env_file] if env_file else [Path.cwd() / ".env", Path(__file__).resolve().parents[2] / ".env"]:
         if p and p.exists():
@@ -89,7 +91,7 @@ def load_config(env_file: Path | None = None, ini_file: Path | None = None) -> d
                 if cp.get("dify", k, fallback="").strip():
                     cfg[env] = cp.get("dify", k).strip()
     for k, v in os.environ.items():
-        if k.startswith("DIFY_") and v:
+        if k.startswith(("DIFY_", "BASILISK_")) and v:
             cfg[k] = v
     return cfg
 
@@ -158,6 +160,168 @@ def forms_checklist(map_rows: list[dict]) -> list[dict]:
                 items.append({"item": f"{sec}: {g}", "why": "not on file; a person must supply or decide", "status": "FLAG"})
     return items
 
+# ---------------------------------------------------------------- Stage 4: assemble + draft (docs/stage4-design.md)
+
+FIRM_PACK = Path(__file__).resolve().parents[2] / "firm-packs" / "meridian"
+SOURCES_CAP, REQS_CAP, NOTES_CAP, SECTION_CAP = 12000, 4000, 1500, 1500
+STAGE4_MAX_DEFAULT = 4
+STOP = {"provide", "include", "including", "submit", "describe", "proposal", "proposals", "offeror", "should",
+        "shall", "their", "there", "project", "projects", "services", "which", "these", "those", "within", "about", "other", "required", "firm's"}
+
+
+def firm_pack(cfg: dict | None = None) -> Path:
+    return Path((cfg or {}).get("BASILISK_FIRM_PACK") or FIRM_PACK)
+
+
+def pack_file(pack: Path, rel: str) -> Path | None:
+    """A cited file inside the pack, or None (missing, or a path that escapes the pack)."""
+    p = (pack / str(rel).strip()).resolve()
+    return p if p.is_file() and pack.resolve() in p.parents else None
+
+
+def block_body(text: str) -> str:
+    """Library file as draft text: no YAML frontmatter, no SYNTHETIC stamp, headings demoted under the section."""
+    text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)
+    lines = [ln for ln in text.splitlines() if not ln.startswith("> SYNTHETIC")]
+    return "\n".join(("##" + ln) if ln.startswith("#") else ln for ln in lines).strip()
+
+
+def _status(row: dict) -> str:
+    return str(row.get("status", "")).upper()
+
+
+def needs_model(row: dict) -> bool:
+    """READY rows built only from prose blocks are pasted as written; everything else non-ESCALATE is drafted."""
+    st, blocks = _status(row), row.get("library_blocks") or []
+    if st == "ESCALATE":
+        return False
+    if st in ("PARTIAL", "CUSTOM"):
+        return True
+    return not blocks or any(not str(b).endswith(".md") for b in blocks)
+
+
+def stage4_plan(map_rows: list[dict], drafted: dict[int, str], cap: int, redraft: bool) -> list[int]:
+    """Row indexes to send to the model this RUN, in RFP order, at most `cap`."""
+    todo = [i for i, r in enumerate(map_rows) if needs_model(r) and (redraft or i not in drafted)]
+    return todo[:cap]
+
+
+def _words(s: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z][a-z']{4,}", s.lower()) if w not in STOP}
+
+
+def section_inputs(row: dict, matrix: list[dict], pack: Path, notes: list[str]) -> dict:
+    """The four Stage 4 app inputs for one map row (all strings, each capped)."""
+    sec = {k: row.get(k) for k in ("required_section", "what_it_requires", "status", "custom_work_needed", "gaps")}
+    files = ["firm.yaml"] + [b for b in row.get("library_blocks") or [] if b != "firm.yaml"]
+    parts, used = [], 0
+    for rel in files:
+        p = pack_file(pack, rel)
+        if p is None:
+            continue
+        chunk = f"SOURCE: {rel}\n{p.read_text(errors='replace').strip()}\n"
+        if used + len(chunk) > SOURCES_CAP:
+            break
+        parts.append(chunk)
+        used += len(chunk)
+    want = _words(f"{row.get('required_section', '')} {row.get('what_it_requires', '')}")
+    reqs = [{"id": r.get("id"), "requirement": r.get("requirement")} for r in matrix
+            if want & _words(str(r.get("requirement", "")))] or \
+           [{"id": r.get("id"), "requirement": r.get("requirement")} for r in matrix]
+    return {"section": json.dumps(sec)[:SECTION_CAP], "sources": "\n".join(parts),
+            "requirements": json.dumps(reqs)[:REQS_CAP], "notes": "\n".join(notes)[:NOTES_CAP]}
+
+
+def assemble_draft(map_rows: list[dict], drafted: dict[int, str], pack: Path) -> str:
+    """The whole draft, one '## ' section per map row, in RFP order."""
+    out = []
+    for i, r in enumerate(map_rows):
+        st, todo = _status(r), str(r.get("custom_work_needed") or "").strip()
+        todo = "" if todo.lower().rstrip(".") in ("none", "n/a", "") else todo
+        body: list[str] = []
+        if st == "ESCALATE":
+            body.append(f"[[ESCALATE: {todo or 'a person must prepare this section'}]]")
+        elif i in drafted:
+            body.append(drafted[i].strip())
+        else:
+            for rel in r.get("library_blocks") or []:
+                p = pack_file(pack, rel)
+                if p is not None and p.suffix == ".md":
+                    body.append(f"{block_body(p.read_text(errors='replace'))}\n\n[SOURCE: {rel}]")
+            if needs_model(r):
+                body.append(f"[[TO DRAFT: {todo or r.get('what_it_requires') or 'section text'}]]")
+        if st == "ESCALATE" or i not in drafted:
+            body += [f"- {g}" for g in r.get("gaps") or []]
+        out.append(f"## {r.get('required_section') or f'Section {i + 1}'}\n\n" + "\n\n".join(b for b in body if b))
+    return "\n\n".join(out) + "\n"
+
+
+def clean_text(text: str) -> str:
+    text = str(text or "").split("</think>")[-1].strip()
+    return re.sub(r"^```(?:markdown|md)?\s*|\s*```$", "", text).strip()
+
+# ---------------------------------------------------------------- Stage 6: split long drafts, merge per requirement
+
+STAGE6_CHUNK = 9000
+RANK = {"PASS": 3, "FLAG": 2, "MISSING": 1}
+
+
+def split_draft(draft: str, limit: int = STAGE6_CHUNK) -> list[str]:
+    """Chunks of whole '## ' sections up to `limit` chars (an oversized section is cut at paragraph breaks)."""
+    if len(draft) <= limit:
+        return [draft]
+    pieces: list[str] = []
+    for sec in re.split(r"(?m)^(?=## )", draft):
+        while len(sec) > limit:
+            cut = sec.rfind("\n\n", 0, limit)
+            cut = cut if cut > 0 else limit
+            pieces.append(sec[:cut])
+            sec = sec[cut:]
+        pieces.append(sec)
+    chunks, cur = [], ""
+    for p in pieces:
+        if cur and len(cur) + len(p) > limit:
+            chunks.append(cur)
+            cur = ""
+        cur += p
+    if cur.strip():
+        chunks.append(cur)
+    return chunks
+
+
+def merge_checks(per_chunk: list[list[dict]]) -> list[dict]:
+    """One row per requirement: ESCALATE if any chunk escalates, else the best of PASS > FLAG > MISSING.
+    GUARDRAIL notes from every chunk are kept."""
+    best: dict[str, dict] = {}
+    order: list[str] = []
+    notes: dict[str, list[str]] = {}
+    extra: list[dict] = []
+    for rows in per_chunk:
+        for r in rows:
+            rid = r.get("id")
+            if rid is None or str(r.get("status", "")).upper() == "PARSE_ERROR":
+                extra.append(r)
+                continue
+            n = str(r.get("note") or "")
+            if n.upper().startswith("GUARDRAIL") and n not in notes.setdefault(rid, []):
+                notes[rid].append(n)
+            if rid not in best:
+                order.append(rid)
+                best[rid] = r
+                continue
+            old, new = str(best[rid].get("status", "")).upper(), str(r.get("status", "")).upper()
+            if old == "ESCALATE":
+                continue
+            if new == "ESCALATE" or RANK.get(new, 0) > RANK.get(old, 0):
+                best[rid] = r
+    merged = []
+    for rid in order:
+        r = dict(best[rid])
+        if notes.get(rid):
+            r["note"] = " | ".join(notes[rid])
+        merged.append(r)
+    return merged + extra
+
 # ---------------------------------------------------------------- session + run log
 
 
@@ -169,6 +333,8 @@ class Session:
     matrix: list[dict] = field(default_factory=list)
     map_rows: list[dict] = field(default_factory=list)
     draft: str = ""
+    drafted: dict[int, str] = field(default_factory=dict)  # Stage 4: map row index -> model-drafted text
+    fixes: list[str] = field(default_factory=list)  # Stage 6 fix list after BACK TO DRAFT (sent to Stage 4 as notes)
     forms: list[dict] = field(default_factory=list)
     check: list[dict] = field(default_factory=list)
     approved: dict[int, str] = field(default_factory=dict)  # stage -> APPROVE | ESCALATE
@@ -205,6 +371,10 @@ class Session:
         elif stage == 3:
             self.map_rows = parse_map(outputs)
             self.forms = forms_checklist(self.map_rows)
+        elif stage == 4:
+            for sec in outputs.get("sections") or []:
+                self.drafted[int(sec["index"])] = sec["text"]
+            self.draft = outputs.get("draft", self.draft)
         elif stage == 6:
             self.check = parse_check(outputs)
 
@@ -216,9 +386,66 @@ class Session:
         raise ValueError(f"stage {stage} has no model call")
 
 
-def call_stage(stage: int, session: Session, cfg: dict, replay: "Replay | None" = None) -> dict:
+def _run_paced(key: str, inputs: dict, cfg: dict, progress=None) -> dict:
+    """One Dify call; if Groq's per-minute cap outlasts Dify's own retries, wait a minute and try once more."""
+    try:
+        return run_workflow(key, inputs, base_url=cfg["DIFY_BASE_URL"], timeout=900, retries=1)
+    except DifyError as e:
+        msg = str(e).lower()
+        if "429" not in msg and "rate limit" not in msg:
+            raise
+        if "per day" in msg or "tpd" in msg:
+            raise DifyError("TAPE FULL: Groq's daily token cap is used up. Try replay mode, or wait. " + str(e)[:200])
+        if progress:
+            progress("Rate limited (tokens per minute); waiting 60 s, then one retry.")
+        time.sleep(60)
+        return run_workflow(key, inputs, base_url=cfg["DIFY_BASE_URL"], timeout=900, retries=1)
+
+
+def _stage4(session: Session, key: str, cfg: dict, revise: bool, progress) -> dict:
+    pack = firm_pack(cfg)
+    cap = int(cfg.get("BASILISK_STAGE4_MAX") or STAGE4_MAX_DEFAULT)
+    todo = stage4_plan(session.map_rows, session.drafted, cap, redraft=revise)
+    drafted, sections, elapsed, tokens = dict(session.drafted), [], 0.0, 0
+    for k, i in enumerate(todo, 1):
+        row = session.map_rows[i]
+        if progress:
+            progress(f"Drafting {k}/{len(todo)}: {row.get('required_section')}")
+        data = _run_paced(key, section_inputs(row, session.matrix, pack, session.fixes), cfg, progress)
+        text = clean_text((data.get("outputs") or {}).get("text"))
+        drafted[i] = text
+        sections.append({"index": i, "section": row.get("required_section"), "text": text})
+        elapsed += data.get("elapsed_time") or 0
+        tokens += data.get("total_tokens") or 0
+    left = [i for i, r in enumerate(session.map_rows) if needs_model(r) and i not in drafted]
+    if progress and left:
+        progress(f"{len(left)} section(s) left as [[TO DRAFT]] (cap {cap} per run); RUN again to draft them.")
+    outputs = {"draft": assemble_draft(session.map_rows, drafted, pack), "sections": sections}
+    return {"outputs": outputs, "elapsed": elapsed, "tokens": tokens, "replayed": False}
+
+
+def _stage6(session: Session, key: str, cfg: dict, progress) -> dict:
+    chunks = split_draft(session.draft)
+    reqs = session.stage_inputs(6)["requirements"]
+    per, elapsed, tokens = [], 0.0, 0
+    for k, chunk in enumerate(chunks, 1):
+        if progress and len(chunks) > 1:
+            progress(f"Checking part {k}/{len(chunks)} of the draft")
+        data = _run_paced(key, {"requirements": reqs, "draft": chunk}, cfg, progress)
+        rows, bad = evalkit.parse_compliance(data.get("outputs") or {})
+        per.append(rows + [{"id": None, "status": "PARSE_ERROR"}] * bad)
+        elapsed += data.get("elapsed_time") or 0
+        tokens += data.get("total_tokens") or 0
+    merged = per[0] if len(per) == 1 else merge_checks(per)
+    return {"outputs": {"compliance": [json.dumps(r) for r in merged], "chunks": len(chunks)},
+            "elapsed": elapsed, "tokens": tokens, "replayed": False}
+
+
+def call_stage(stage: int, session: Session, cfg: dict, replay: "Replay | None" = None,
+               revise: bool = False, progress=None) -> dict:
     """Run one model stage. Live: call Dify. Replay: return the next recorded result for that stage.
-    Returns {"outputs", "elapsed", "tokens", "replayed"}. Blocking: run it on a worker thread."""
+    Returns {"outputs", "elapsed", "tokens", "replayed"}. Blocking: run it on a worker thread.
+    Stage 4 makes one call per section to draft and Stage 6 one per draft chunk; `progress(msg)` reports each."""
     if replay is not None:
         ev = replay.next_result(stage)
         time.sleep(min(2.0, replay.delay))  # let the reels spin; replays are otherwise instant
@@ -227,6 +454,10 @@ def call_stage(stage: int, session: Session, cfg: dict, replay: "Replay | None" 
     key = cfg.get(f"DIFY_{st.app}_KEY")
     if not key or not cfg.get("DIFY_BASE_URL"):
         raise RuntimeError(f"No Dify key for stage {stage} (DIFY_{st.app}_KEY). Add it to .env or basilisk.ini.")
+    if stage == 4:
+        return _stage4(session, key, cfg, revise, progress)
+    if stage == 6:
+        return _stage6(session, key, cfg, progress)
     data = run_workflow(key, session.stage_inputs(stage), base_url=cfg["DIFY_BASE_URL"], timeout=900, retries=1)
     return {"outputs": data.get("outputs") or {}, "elapsed": data.get("elapsed_time"),
             "tokens": data.get("total_tokens"), "replayed": False}
