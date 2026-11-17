@@ -11,7 +11,7 @@ How to read the sources cited below:
 
 ## Where it goes in the report
 
-1. **§3 Architecture:** a short "Context engineering design" subsection with our own version of the slide's figure: same five pillars, each labelled with the Cobalt Basilisk component that implements it. Cite the slide.
+1. **§3 Architecture:** a short "Context engineering design" subsection with our own version of the slide's figure: same five pillars, each labelled with the Cobalt Basilisk component that implements it. Cite the slide. Data-flow and trust-boundary diagrams (Mermaid, as built): [`data-flow.md`](data-flow.md).
 2. **§4 / §5:** the detail for pillars 1–3 (prompts, RAG, metadata).
 3. **§6 / §8:** pillar 4 (validation and guardrails).
 4. **§7 Evaluation:** the payoff. A table showing which iteration added which pillar and what moved: *"each pillar is a hypothesis; the eval harness tested it."*
