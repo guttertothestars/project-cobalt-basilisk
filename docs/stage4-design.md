@@ -36,6 +36,12 @@
 
 **LLM:** Groq `openai/gpt-oss-120b`, Reasoning Effort low, temperature 0.2, Max Tokens 2,000, retry on failure 10 x 5 s. The whole request has to stay under Groq's free 8,000 tokens per minute: about 1K prompt + up to 3K sources + 1K requirements + 2K output. Gemini also works but spends its 20 requests per day.
 
+## Claim check (added 2026-11-17)
+
+A second LLM node checks every drafted section against the same sources the drafter had: "list every statement the sources do not support" (`stage4_claimcheck_v1.md`, Groq gpt-oss-120b, reasoning effort **medium**, temperature 0, Max Tokens 3,000). Unsupported statements are appended to the section as `[[CHECK: "claim" (why)]]`; Stage 5 lists them for a person (FROM = CLAIM CHECK). Graph: `Start -> IF/ELSE (draft_text empty?) -> [yes] LLM Draft -> Code Clean -> Variable Aggregator <- [no] ; Aggregator -> LLM Claim Check -> Code Parse -> End(text, unsupported)`. Filling the optional `draft_text` input skips drafting and only checks that text (check-only mode, used by `scripts/test_claimcheck.py`).
+
+**Why a separate node, not a Stage 6 step:** Stage 6 v2 was given the sources and a claim-check step and caught 0 of 5 known inventions; this node caught 5 of 5 with no false alarms on clean sections (2026-11-17). One job per call, and enough reasoning for it. Cost: about 3K tokens per drafted section.
+
 ## GUI and pipeline
 
 - Stage 4 is now a model stage (key `DIFY_STAGE4_KEY`). RUN needs an approved map. The assembled draft appears in the editable text pane; the person can still edit it, paste over it, or load a file (LOAD DRAFT FILE stays).

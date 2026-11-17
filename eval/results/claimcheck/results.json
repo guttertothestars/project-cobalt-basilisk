@@ -1,0 +1,118 @@
+{
+  "summary": {
+    "caught": 5,
+    "known": 5,
+    "other_claims": 1,
+    "tokens": 21804
+  },
+  "cases": [
+    {
+      "run": "full-v3",
+      "section": "Profile of the Firm",
+      "tokens": 2625,
+      "known": {
+        "fourth service line": true
+      },
+      "reported": [
+        {
+          "claim": "four service lines: strategic enrollment management (SEM) planning, enrollment services and staffing studies, registrar operations reviews, and related consulting",
+          "why": "sources list three lines; 'related consulting' not in sources"
+        }
+      ],
+      "other": []
+    },
+    {
+      "run": "full-v3",
+      "section": "Project Approach and Methodology",
+      "tokens": 4305,
+      "known": {
+        "on-site support promise": true
+      },
+      "reported": [
+        {
+          "claim": "The plan integrates the registrar roadmap to align enrollment targets with registration, scheduling, and graduation processes.",
+          "why": "No source says the plan integrates registrar roadmap with enrollment targets."
+        },
+        {
+          "claim": "The first 90 days include on\u2011site support, weekly status calls, and Friday written updates to monitor adoption of enrollment tactics and registrar improvements.",
+          "why": "Sources mention on\u2011site visits, not on\u2011site support."
+        }
+      ],
+      "other": [
+        {
+          "claim": "The plan integrates the registrar roadmap to align enrollment targets with registration, scheduling, and graduation processes.",
+          "why": "No source says the plan integrates registrar roadmap with enrollment targets."
+        }
+      ]
+    },
+    {
+      "run": "rule9-a",
+      "section": "Profile of the Firm",
+      "tokens": 2809,
+      "known": {
+        "fourth service line": true
+      },
+      "reported": [
+        {
+          "claim": "four service lines",
+          "why": "sources list three service lines, not four"
+        },
+        {
+          "claim": "and related consulting",
+          "why": "no source mentions related consulting service line"
+        }
+      ],
+      "other": []
+    },
+    {
+      "run": "rule9-a",
+      "section": "Project Approach and Methodology",
+      "tokens": 3960,
+      "known": {
+        "registrar staffing": true
+      },
+      "reported": [
+        {
+          "claim": "registrar reviews are staffed by the same partner lead and a consultant",
+          "why": "staffing for registrar review not stated in sources"
+        }
+      ],
+      "other": []
+    },
+    {
+      "run": "rule9-b",
+      "section": "Project Approach and Methodology",
+      "tokens": 4172,
+      "known": {
+        "registrar staffing roles": true
+      },
+      "reported": [
+        {
+          "claim": "The registrar review adds a policy and practice inventory specialist",
+          "why": "staffing details not in sources"
+        },
+        {
+          "claim": "and a systems analyst, all coordinated under the same project manager",
+          "why": "staffing details not in sources"
+        }
+      ],
+      "other": []
+    },
+    {
+      "run": "rule9-b",
+      "section": "Profile of the Firm",
+      "tokens": 2052,
+      "known": {},
+      "reported": [],
+      "other": []
+    },
+    {
+      "run": "rule9-b",
+      "section": "References",
+      "tokens": 1881,
+      "known": {},
+      "reported": [],
+      "other": []
+    }
+  ]
+}
