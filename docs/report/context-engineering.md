@@ -81,6 +81,8 @@ Supporting material, not a 1-to-1 mapping. Slide 21 names four evaluation dimens
 
 ## Honest limits to state
 
+**Framing (brainstorm, 2026-11-17):** this is a course prototype, not an enterprise-grade product ready to sell or audit, and the report can say so plainly. The gaps above then read as scope, not failure: the prototype shows *which* pillar fixes *which* failure on a small fixture; a production build would add the missing measurement (answer keys, injection and stale-fact tests, repeated runs on the full test set) and the operational pieces (dashboards, library-upkeep loop, no-training model tier). That fits HANDOFF §8 (path to production) and the report's §9.
+
 - Small test set (6 RFPs), free-tier models, few runs, so differences are indicative, not statistically significant. **Stronger than that so far:** every scored iteration ran on one 7-section excerpt of one RFP, with n = 1 to 5.
 - Pillar contributions overlap; this is not a clean ablation unless one was actually run. **None was run.** Rows 5-7 and 13-14 are the closest.
 - Feedback-loop value in production (users correcting outputs over months) is argued, not measured.
