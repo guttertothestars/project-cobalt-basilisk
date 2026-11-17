@@ -150,7 +150,8 @@ def parse_check(outputs: dict) -> list[dict]:
 
 LOGISTICS = re.compile(r"\b(deadline|due date|no later than|copies|copy|deliver\w*|sealed|envelope|notar\w*|affidavit\w*|"
                        r"certif\w*|signed|signature\w*|insurance|bond|w-9|addend\w*|forms?)\b", re.I)
-MARKER = re.compile(r"\[\[(ESCALATE|TO DRAFT):\s*(.*?)\]\]|\[NOT ON FILE:\s*(.*?)\]", re.S)
+# Models sometimes pad the brackets ("[ NOT ON FILE: x ]"), so allow spaces inside them.
+MARKER = re.compile(r"\[\[\s*(ESCALATE|TO DRAFT)\s*:\s*(.*?)\s*\]\]|\[\s*NOT ON FILE\s*:\s*(.*?)\s*\]", re.S | re.I)
 
 
 def _stems(s: str) -> set[str]:
@@ -190,6 +191,7 @@ def forms_checklist(map_rows: list[dict], draft: str = "", matrix: list[dict] | 
         if head.lower() in escalated:
             continue  # the whole section is already on the list
         for kind, text, nof in MARKER.findall(block):
+            kind = kind.upper()
             text = " ".join((text or nof).split())
             if nof:
                 if not _covered(text, seen):

@@ -90,6 +90,12 @@ def test_forms_checklist_merges_map_draft_and_rfp_without_duplicates():
     ]  # R1 is covered by the transmittal row; R2 is not a forms/logistics requirement
 
 
+def test_forms_checklist_reads_padded_markers():
+    draft = "## Approach\n\nText [ NOT ON FILE: registrar staffing ] and [[ ESCALATE : confirm visits ]]\n"
+    items = P.forms_checklist([{"required_section": "Approach", "status": "PARTIAL", "gaps": []}], draft, [])
+    assert [i["item"] for i in items] == ["Approach: NOT ON FILE: registrar staffing", "Approach: confirm visits"]
+
+
 def test_session_refreshes_forms_when_draft_arrives():
     s = P.Session(map_rows=[{"required_section": "References", "status": "PARTIAL", "gaps": []}])
     s.refresh_forms()

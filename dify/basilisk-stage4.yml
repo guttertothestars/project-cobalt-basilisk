@@ -260,6 +260,13 @@ workflow:
             8. Answer the requirements in the order the RFP lists them. Be complete
             but brief: at most 350 words.
 
+            9. Lists and promises: when you use a list from the sources (service lines,
+            deliverables, phases, staff, credentials, clients), copy it exactly. Never
+            add an item, never write "and related ..." or "and more", and never change
+            how many items there are. Do not promise anything the sources do not state
+            (for example, on-site support, extra visits, faster timelines, guarantees).
+            If you are unsure whether a source says it, leave it out.
+
 
             Return only the section body in Markdown. No heading, no preamble, no
             closing remarks, no code fences.
