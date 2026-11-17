@@ -56,6 +56,18 @@ All rows: roswell-7 fixture unless noted. "Gaps flagged" = planted-gap flag rate
 - Rows 13 and 14 ran on the **same three saved drafts with the same five known inventions**, so the 0/5 vs 5/5 contrast is the closest thing to a controlled test in the repo. But it also changed reasoning effort (low → medium) and temperature (0.2 → 0) along with the task framing.
 - Discrepancy to check before citing: the d1abe12 Stage 3 export already shows `reasoning_effort: low`, while HANDOFF records setting Map reasoning low on 2026-11-17.
 
+## Related: slide 21 "Evaluation and Continuous Improvement"
+
+Supporting material, not a 1-to-1 mapping. Slide 21 names four evaluation dimensions plus "human review with automatic scoring, feeding into dashboards". What we already have for each, from the repo:
+
+| Slide 21 dimension | What we measured or built | Not yet |
+|---|---|---|
+| **Accuracy & Relevance** | Planted-gap flag rate 85% → 100% (rows 5-7); Stage 6 status match 5/7 on the seeded fixture; hand checks of every live draft. Relevance slip: Stage 3 keeps citing the registrar methodology for an SEM RFP (sourced but off-topic; HANDOFF 2026-11-17, Next steps 4a) | Recall/precision vs answer keys |
+| **Faithfulness** | The project's strongest story: baseline fabricated a whole firm → 0 bad citations in 11 scored Stage 3 runs → prompt rules reduced but did not stop embellishment (rows 11-12) → dedicated claim check caught 5/5 where the bolted-on Stage 6 step caught 0/5 (rows 13-14) | Repeat runs of the claim check (n = 1 per case) |
+| **Tone & Style** | Stage 4 prompt rule 6 (house style, inline) and rule 7 (numbers as digits; fixed "two thousand thirteen" / "forty-one %", HANDOFF 2026-11-17). `firm-packs/meridian/style.md` exists but no stage sends it to the model | Any scored style check |
+| **Performance** | Median latency and tokens per config in `summary.md` (Stage 3 ~88-108 s, ~14-15K tokens on roswell-7); per-stage budget table with measured vs estimated cells (HANDOFF §5); free-tier walls (Gemini 20 requests/day, Groq 8K tokens/min and 200K/day) | Full-RFP latency for the pipeline |
+| **Human review + automatic scoring → dashboards** | Automatic: `scripts/run_eval.py score` → `summary.md` (the scoreboard). Human: hand checks of each draft; GUI gates (APPROVE / REVISE / ESCALATE). Monitoring on screen: GUI tape odometer and LED meter of tokens used vs Groq's 200K/day cap | A running production dashboard (not built; §9 recommendation) |
+
 ## What the repo cannot support yet (leave out of the report or measure first)
 
 - Requirement recall and precision (no answer keys; HANDOFF Next steps 2).
