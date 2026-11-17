@@ -20,7 +20,7 @@ import tkinter.font as tkfont
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from .pipeline import LED, STAGES, Replay, Session, call_stage, forms_checklist, load_config, missing_keys, \
+from .pipeline import LED, STAGES, Replay, Session, call_stage, load_config, missing_keys, \
     needs_model, read_document, user_dir
 
 # ---------------------------------------------------------------- palette
@@ -534,12 +534,15 @@ class Deck:
     def _render_5(self):
         self.layout("table")
         self.tools_for([])
+        self.session.refresh_forms()  # the draft may have been edited by hand since Stage 4
         rows = self.session.forms
-        self.table([("led", "", 34), ("item", "ITEM FOR A PERSON", 520), ("why", "WHY", 480)],
-                   [("●", clip(r["item"], 90), clip(r["why"], 90)) for r in rows],
+        self.table([("led", "", 34), ("item", "ITEM FOR A PERSON", 500), ("why", "WHY", 400), ("src", "FROM", 100)],
+                   [("●", clip(r["item"], 90), clip(r["why"], 80), r.get("source", "")) for r in rows],
                    [LED.get(r["status"], "warn") for r in rows])
-        self.set_text("Stub: built from the assembly map, no model call. Pricing, signatures and submission are "
-                      "never automated." if rows else "Nothing yet: run and approve Stage 3 first.")
+        n_esc = sum(1 for r in rows if r["status"] == "ESCALATE")
+        self.set_text(f"{len(rows)} items for a person ({n_esc} ESCALATE). Built locally from the map, the draft "
+                      "and the RFP's requirements; no model call. Pricing, signatures and submission are never "
+                      "automated." if rows else "Nothing yet: run and approve Stage 3 first.")
 
     def _render_6(self):
         self.layout("table")
@@ -582,7 +585,7 @@ class Deck:
                    f"Custom work: {r.get('custom_work_needed', '')}\nGaps:\n{gaps}")
         elif v == 5:
             r = self.session.forms[i]
-            out = f"{r['item']}\n\n{r['why']}"
+            out = f"[{r['status']}]  from {r.get('source', '?')}\n\n{r['item']}\n\n{r['why']}"
         elif v == 6:
             r = self.session.check[i]
             req = {x["id"]: x.get("requirement", "") for x in self.session.matrix}.get(r.get("id"), "")
@@ -816,7 +819,7 @@ class Deck:
                 self.session.matrix = new
             else:
                 self.session.map_rows = new
-                self.session.forms = forms_checklist(new)
+                self.session.refresh_forms()
             self.session.record(n, "decision", decision="EDIT", rows=new)
             self.log(f"Stage {n} edited by hand ({len(new)} rows).")
             win.destroy()

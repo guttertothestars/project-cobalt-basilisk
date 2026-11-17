@@ -35,7 +35,7 @@ STAGES = [
     Stage(2, "MATRIX", "Compliance matrix", "STAGE2", "Extract every requirement the firm must meet."),
     Stage(3, "MAP", "Assembly map", "STAGE3_HYBRID", "Map each required section to library blocks; flag gaps."),
     Stage(4, "DRAFT", "Draft", "STAGE4", "Library text reused as written; the model drafts only the sections that need it."),
-    Stage(5, "FORMS", "Forms and sign-offs", None, "Everything a person must complete, sign or price (from the map)."),
+    Stage(5, "FORMS", "Forms and sign-offs", None, "Everything a person must complete, sign, price or supply: from the map, the draft and the RFP."),
     Stage(6, "CHECK", "Compliance check", "STAGE6", "Check the draft against every requirement: PASS / FLAG / MISSING / ESCALATE."),
 ]
 
@@ -148,16 +148,65 @@ def parse_check(outputs: dict) -> list[dict]:
     return rows + [{"id": "?", "status": "PARSE_ERROR", "fix": "a batch came back unreadable; re-run"}] * bad
 
 
-def forms_checklist(map_rows: list[dict]) -> list[dict]:
-    """Stage 5 stub: what a person must do, from the assembly map (no model call)."""
-    items = []
+LOGISTICS = re.compile(r"\b(deadline|due date|no later than|copies|copy|deliver\w*|sealed|envelope|notar\w*|affidavit\w*|"
+                       r"certif\w*|signed|signature\w*|insurance|bond|w-9|addend\w*|forms?)\b", re.I)
+MARKER = re.compile(r"\[\[(ESCALATE|TO DRAFT):\s*(.*?)\]\]|\[NOT ON FILE:\s*(.*?)\]", re.S)
+
+
+def _stems(s: str) -> set[str]:
+    return {w.rstrip("s") for w in re.findall(r"[a-z]{4,}", str(s).lower())} - {"with", "that", "this", "from", "must"}
+
+
+def _covered(text: str, seen: list[str]) -> bool:
+    """True if `text` is about something already listed: every key word of a listed item appears in it, or vice versa."""
+    t = _stems(text)
+    return any(k and (k <= t or (t and t <= k)) for k in (_stems(x) for x in seen))
+
+
+def forms_checklist(map_rows: list[dict], draft: str = "", matrix: list[dict] | None = None) -> list[dict]:
+    """Stage 5: everything a person must do before submission. Local, no model call. Three sources, de-duplicated:
+    MAP (Stage 3 ESCALATE rows and NOT ON FILE gaps), DRAFT (Stage 4 [[ESCALATE]] / [[TO DRAFT]] / [NOT ON FILE]
+    markers in sections the map did not already escalate), RFP (matrix requirements about forms, signatures,
+    certifications, insurance or submission logistics that nothing above covers)."""
+    items: list[dict] = []
+    seen: list[str] = []  # what each item is about, for de-duplication
+
+    def add(item, why, status, source, about):
+        items.append({"item": item, "why": why, "status": status, "source": source})
+        seen.append(about)
+
+    escalated = set()
     for r in map_rows:
         sec = r.get("required_section", "?")
         if str(r.get("status", "")).upper() == "ESCALATE":
-            items.append({"item": sec, "why": r.get("custom_work_needed") or "escalated", "status": "ESCALATE"})
+            escalated.add(sec.strip().lower())
+            add(sec, r.get("custom_work_needed") or "escalated", "ESCALATE", "MAP", sec)
         for g in r.get("gaps") or []:
             if "NOT ON FILE" in str(g).upper():
-                items.append({"item": f"{sec}: {g}", "why": "not on file; a person must supply or decide", "status": "FLAG"})
+                add(f"{sec}: {g}", "not on file; a person must supply or decide", "FLAG", "MAP", str(g))
+
+    for block in re.split(r"(?m)^(?=## )", draft or ""):
+        head = block.splitlines()[0][3:].strip() if block.startswith("## ") else ""
+        if head.lower() in escalated:
+            continue  # the whole section is already on the list
+        for kind, text, nof in MARKER.findall(block):
+            text = " ".join((text or nof).split())
+            if nof:
+                if not _covered(text, seen):
+                    add(f"{head}: NOT ON FILE: {text}" if head else f"NOT ON FILE: {text}",
+                        "not on file; a person must supply or decide", "FLAG", "DRAFT", text)
+            elif kind == "ESCALATE":
+                add(f"{head}: {text}" if head else text, "the draft leaves this to a person", "ESCALATE", "DRAFT",
+                    f"{head} {text}")
+            else:
+                add(f"{head}: write this section" if head else "Write a section", text or "not drafted yet",
+                    "FLAG", "DRAFT", head or text)
+
+    for r in matrix or []:
+        req = str(r.get("requirement", ""))
+        if LOGISTICS.search(req) and not _covered(req, seen + list(escalated)):
+            add(f"{r.get('id', '?')}: {req}", "RFP requirement about forms, signatures or submission; a person "
+                "must handle it", "ESCALATE", f"RFP {r.get('id', '')}".strip(), req)
     return items
 
 # ---------------------------------------------------------------- Stage 4: assemble + draft (docs/stage4-design.md)
@@ -391,13 +440,18 @@ class Session:
             self.matrix = parse_matrix(outputs)
         elif stage == 3:
             self.map_rows = parse_map(outputs)
-            self.forms = forms_checklist(self.map_rows)
+            self.refresh_forms()
         elif stage == 4:
             for sec in outputs.get("sections") or []:
                 self.drafted[int(sec["index"])] = sec["text"]
             self.draft = outputs.get("draft", self.draft)
+            self.refresh_forms()
         elif stage == 6:
             self.check = parse_check(outputs)
+
+    def refresh_forms(self) -> None:
+        """Stage 5 is local: rebuild it from the map, the current draft and the matrix whenever any of them change."""
+        self.forms = forms_checklist(self.map_rows, self.draft, self.matrix)
 
     def stage_inputs(self, stage: int) -> dict:
         if stage in (2, 3):

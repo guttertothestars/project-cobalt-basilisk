@@ -63,6 +63,41 @@ def test_references_get_every_usable_reference_and_exact_count():
     assert "northgate" not in other["sources"] and other["notes"] == ""
 
 
+def test_forms_checklist_merges_map_draft_and_rfp_without_duplicates():
+    rows = [{"required_section": "Letter of Transmittal", "status": "ESCALATE", "custom_work_needed": "sign it",
+             "gaps": []},
+            {"required_section": "Cost", "status": "ESCALATE", "custom_work_needed": "price it",
+             "gaps": ["NOT ON FILE: travel policy"]},
+            {"required_section": "References", "status": "PARTIAL", "gaps": []},
+            {"required_section": "Personnel", "status": "PARTIAL", "gaps": []}]
+    draft = ("## Letter of Transmittal\n\n[[ESCALATE: sign it]]\n\n"
+             "## Cost\n\n[[ESCALATE: price it]]\n\n- NOT ON FILE: travel policy\n\n"
+             "## References\n\nLarkspur [SOURCE: x]. [[ESCALATE: Provide one more client reference]]\n\n"
+             "## Personnel\n\n[[TO DRAFT: résumés for each person]] [NOT ON FILE: travel policy] [NOT ON FILE: fax]\n")
+    matrix = [{"id": "R1", "requirement": "Submit a Letter of Transmittal signed by an authorized representative."},
+              {"id": "R2", "requirement": "Describe the firm's experience."},
+              {"id": "R8", "requirement": "Proposals are due no later than 2:00 PM; submit five copies."}]
+    items = P.forms_checklist(rows, draft, matrix)
+    got = [(i["source"], i["status"], i["item"]) for i in items]
+    assert got == [
+        ("MAP", "ESCALATE", "Letter of Transmittal"),
+        ("MAP", "ESCALATE", "Cost"),
+        ("MAP", "FLAG", "Cost: NOT ON FILE: travel policy"),
+        ("DRAFT", "ESCALATE", "References: Provide one more client reference"),
+        ("DRAFT", "FLAG", "Personnel: write this section"),
+        ("DRAFT", "FLAG", "Personnel: NOT ON FILE: fax"),          # travel policy already listed from the map
+        ("RFP R8", "ESCALATE", "R8: Proposals are due no later than 2:00 PM; submit five copies."),
+    ]  # R1 is covered by the transmittal row; R2 is not a forms/logistics requirement
+
+
+def test_session_refreshes_forms_when_draft_arrives():
+    s = P.Session(map_rows=[{"required_section": "References", "status": "PARTIAL", "gaps": []}])
+    s.refresh_forms()
+    assert s.forms == []
+    s.apply(4, {"draft": "## References\n\n[[ESCALATE: one more reference]]\n", "sections": []})
+    assert [i["source"] for i in s.forms] == ["DRAFT"]
+
+
 def test_clean_text_strips_think_and_fences():
     assert P.clean_text("<think>hmm</think>\n```markdown\nBody\n```") == "Body"
 
