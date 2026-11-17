@@ -107,3 +107,7 @@ Score: status match per row (7), a quote on every non-MISSING row that really ap
 - **Evidence quotes may be paraphrased.** The scorer should check each quote against the draft by exact substring match (after normalizing whitespace) and count misses as a hallucination metric.
 - Batching may blur requirements together (a quote for one row used for another). Accepted (see above). Only drop to 4 if rows go missing or statuses are clearly crossed, and record the extra token cost.
 - Without retrieval, a cited but wrong fact (e.g. the wrong founding year with a correct `[SOURCE: firm.yaml]`) passes. v1: retrieve the cited file and check the claim against it.
+
+## v2 source check (tested 2026-11-17: did not work)
+
+`stage6_check_v2.md` adds a `sources` input (the files cited by each chunk's model-drafted sections) and a step asking the checker to mark cited sentences that add facts as `UNSUPPORTED:`. On three saved drafts with five known inventions it caught **none**, although Dify demonstrably passed the sources (prompt tokens rose by the size of the source text). The per-requirement framing wins and the claim check is skipped. The pipeline therefore sends sources only when `BASILISK_STAGE6_SOURCES=1`; otherwise `sources` is empty and v2 behaves like v1. Next attempt: a separate, single-purpose claim-check call per drafted section (HANDOFF next steps, item d2).

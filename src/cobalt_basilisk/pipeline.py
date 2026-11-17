@@ -535,8 +535,11 @@ def _stage4(session: Session, key: str, cfg: dict, revise: bool, progress) -> di
 
 def _stage6(session: Session, key: str, cfg: dict, progress) -> dict:
     pack = firm_pack(cfg)
+    # Source check is off by default: tested 2026-11-17, the checker ignored it (0 of 5 known inventions caught)
+    # at twice the tokens. BASILISK_STAGE6_SOURCES=1 turns it back on.
+    use_sources = str(cfg.get("BASILISK_STAGE6_SOURCES", "")).lower() in ("1", "true", "yes", "on")
     drafted = {str(session.map_rows[i].get("required_section", "")).strip().lower()
-               for i in session.drafted if i < len(session.map_rows)}
+               for i in session.drafted if i < len(session.map_rows)} if use_sources else set()
     chunks = split_draft(session.draft, STAGE6_CHUNK_SOURCES if drafted else STAGE6_CHUNK)
     reqs = session.stage_inputs(6)["requirements"]
     per, elapsed, tokens, n_src = [], 0.0, 0, 0
