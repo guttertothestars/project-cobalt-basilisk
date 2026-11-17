@@ -44,7 +44,7 @@ def test_assembly_reuses_library_and_marks_placeholders():
 
 def test_section_inputs_only_send_pack_files_and_matching_requirements():
     inp = P.section_inputs(ROWS[3], MATRIX, PACK, ["R1 [FLAG]: add a third reference"])
-    assert set(inp) == {"section", "sources", "requirements", "notes"}
+    assert set(inp) == {"section", "sources", "requirements", "notes", "draft_text"} and inp["draft_text"] == ""
     assert "SOURCE: firm.yaml" in inp["sources"] and "SOURCE: case-studies/larkspur-valley-sem-plan.md" in inp["sources"]
     assert ".env" not in inp["sources"]  # paths escaping the pack are ignored
     assert [r["id"] for r in json.loads(inp["requirements"])] == ["R1"]
@@ -144,6 +144,16 @@ def test_merge_checks_unsupported_demotes_pass():
     b = [{"id": "R2", "status": "PASS", "note": "GUARDRAIL: x | UNSUPPORTED: four service lines (firm.yaml)"}]
     m = P.merge_checks([a, b])[0]
     assert m["status"] == "FLAG" and m["note"] == "GUARDRAIL: x | UNSUPPORTED: four service lines (firm.yaml)"
+
+
+def test_claim_check_markers_reach_stage5():
+    items = P.parse_unsupported('[{"claim": "four service lines", "why": "firm.yaml lists three"}, {"claim": " "}]')
+    assert items == [{"claim": "four service lines", "why": "firm.yaml lists three"}]
+    assert P.parse_unsupported("not json")[0]["claim"].startswith("(claim check output unreadable")
+    draft = "## Profile\n\nWe offer four service lines [SOURCE: firm.yaml].\n\n" + P.check_markers(items) + "\n"
+    forms = P.forms_checklist([{"required_section": "Profile", "status": "READY", "gaps": []}], draft, [])
+    assert [(f["source"], f["status"]) for f in forms] == [("CLAIM CHECK", "FLAG")]
+    assert "four service lines" in forms[0]["item"] and "firm.yaml lists three" in forms[0]["item"]
 
 
 def test_stage4_result_replays():

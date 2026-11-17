@@ -151,7 +151,7 @@ def parse_check(outputs: dict) -> list[dict]:
 LOGISTICS = re.compile(r"\b(deadline|due date|no later than|copies|copy|deliver\w*|sealed|envelope|notar\w*|affidavit\w*|"
                        r"certif\w*|signed|signature\w*|insurance|bond|w-9|addend\w*|forms?)\b", re.I)
 # Models sometimes pad the brackets ("[ NOT ON FILE: x ]"), so allow spaces inside them.
-MARKER = re.compile(r"\[\[\s*(ESCALATE|TO DRAFT)\s*:\s*(.*?)\s*\]\]|\[\s*NOT ON FILE\s*:\s*(.*?)\s*\]", re.S | re.I)
+MARKER = re.compile(r"\[\[\s*(ESCALATE|TO DRAFT|CHECK)\s*:\s*(.*?)\s*\]\]|\[\s*NOT ON FILE\s*:\s*(.*?)\s*\]", re.S | re.I)
 
 
 def _stems(s: str) -> set[str]:
@@ -197,6 +197,9 @@ def forms_checklist(map_rows: list[dict], draft: str = "", matrix: list[dict] | 
                 if not _covered(text, seen):
                     add(f"{head}: NOT ON FILE: {text}" if head else f"NOT ON FILE: {text}",
                         "not on file; a person must supply or decide", "FLAG", "DRAFT", text)
+            elif kind == "CHECK":
+                add(f"{head}: check {text}" if head else f"Check {text}", "the claim check found no source for this; "
+                    "confirm it or remove it", "FLAG", "CLAIM CHECK", f"{head} {text}")
             elif kind == "ESCALATE":
                 add(f"{head}: {text}" if head else text, "the draft leaves this to a person", "ESCALATE", "DRAFT",
                     f"{head} {text}")
@@ -301,7 +304,22 @@ def section_inputs(row: dict, matrix: list[dict], pack: Path, notes: list[str]) 
             if want & _words(str(r.get("requirement", "")))] or \
            [{"id": r.get("id"), "requirement": r.get("requirement")} for r in matrix]
     return {"section": json.dumps(sec)[:SECTION_CAP], "sources": "\n".join(parts),
-            "requirements": json.dumps(reqs)[:REQS_CAP], "notes": "\n".join(notes)[:NOTES_CAP]}
+            "requirements": json.dumps(reqs)[:REQS_CAP], "notes": "\n".join(notes)[:NOTES_CAP], "draft_text": ""}
+
+
+def parse_unsupported(raw) -> list[dict]:
+    """Claim-check output (JSON string from the Stage 4 app's Parse node) -> [{"claim", "why"}]."""
+    try:
+        items = json.loads(raw) if isinstance(raw, str) else (raw or [])
+    except Exception:
+        return [{"claim": "(claim check output unreadable)", "why": "re-run the section"}]
+    return [{"claim": " ".join(str(i.get("claim", "")).split()), "why": " ".join(str(i.get("why", "")).split())}
+            for i in items if isinstance(i, dict) and str(i.get("claim", "")).strip()]
+
+
+def check_markers(items: list[dict]) -> str:
+    """[[CHECK: ...]] lines appended to a drafted section; Stage 5 lists them for a person."""
+    return "\n\n".join(f"[[CHECK: \"{i['claim']}\" ({i['why'] or 'not in sources'})]]" for i in items)
 
 
 def assemble_draft(map_rows: list[dict], drafted: dict[int, str], pack: Path) -> str:
@@ -495,10 +513,32 @@ class Session:
         raise ValueError(f"stage {stage} has no model call")
 
 
-def _run_paced(key: str, inputs: dict, cfg: dict, progress=None) -> dict:
-    """One Dify call; if Groq's per-minute cap outlasts Dify's own retries, wait a minute and try once more."""
+_RECENT: list[tuple[float, int]] = []  # (time, tokens) of our recent Dify calls, for per-minute pacing
+TPM_BUDGET = 7000  # stay under Groq's free 8,000 tokens per minute
+
+
+def _pace(expect: int, progress=None) -> None:
+    """Wait until our last minute of calls plus the next one fits under TPM_BUDGET."""
+    while True:
+        now = time.time()
+        _RECENT[:] = [(t, n) for t, n in _RECENT if now - t < 60]
+        used = sum(n for _, n in _RECENT)
+        if not _RECENT or used + expect <= TPM_BUDGET:
+            return
+        wait = 61 - (now - _RECENT[0][0])
+        if progress:
+            progress(f"Pacing for Groq's per-minute cap: waiting {wait:.0f} s")
+        time.sleep(max(1.0, wait))
+
+
+def _run_paced(key: str, inputs: dict, cfg: dict, progress=None, expect: int = 3000) -> dict:
+    """One Dify call, paced under Groq's per-minute cap; if the cap still trips past Dify's own retries,
+    wait a minute and try once more."""
+    _pace(expect, progress)
     try:
-        return run_workflow(key, inputs, base_url=cfg["DIFY_BASE_URL"], timeout=900, retries=1)
+        data = run_workflow(key, inputs, base_url=cfg["DIFY_BASE_URL"], timeout=900, retries=1)
+        _RECENT.append((time.time(), int(data.get("total_tokens") or expect)))
+        return data
     except DifyError as e:
         msg = str(e).lower()
         if "429" not in msg and "rate limit" not in msg:
@@ -520,10 +560,17 @@ def _stage4(session: Session, key: str, cfg: dict, revise: bool, progress) -> di
         row = session.map_rows[i]
         if progress:
             progress(f"Drafting {k}/{len(todo)}: {row.get('required_section')}")
-        data = _run_paced(key, section_inputs(row, session.matrix, pack, session.fixes), cfg, progress)
-        text = clean_text((data.get("outputs") or {}).get("text"))
+        data = _run_paced(key, section_inputs(row, session.matrix, pack, session.fixes), cfg, progress, expect=6000)
+        out = data.get("outputs") or {}
+        text = clean_text(out.get("text"))
+        unsupported = parse_unsupported(out.get("unsupported")) if "unsupported" in out else []
+        if unsupported:
+            text = f"{text}\n\n{check_markers(unsupported)}"
+            if progress:
+                progress(f"   claim check: {len(unsupported)} statement(s) not in the sources -> [[CHECK]]")
         drafted[i] = text
-        sections.append({"index": i, "section": row.get("required_section"), "text": text})
+        sections.append({"index": i, "section": row.get("required_section"), "text": text,
+                         "unsupported": unsupported})
         elapsed += data.get("elapsed_time") or 0
         tokens += data.get("total_tokens") or 0
     left = [i for i, r in enumerate(session.map_rows) if needs_model(r) and i not in drafted]
