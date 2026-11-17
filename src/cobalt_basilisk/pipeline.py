@@ -334,8 +334,37 @@ def clean_text(text: str) -> str:
 
 # ---------------------------------------------------------------- Stage 6: split long drafts, merge per requirement
 
-STAGE6_CHUNK = 9000
+STAGE6_CHUNK = 9000          # draft only (v1, or a draft with no model-drafted sections)
+STAGE6_CHUNK_SOURCES = 6000  # draft + its sources must fit Groq's 8K tokens per request
+SOURCES6_CAP = 8000
 RANK = {"PASS": 3, "FLAG": 2, "MISSING": 1}
+CITE = re.compile(r"SOURCE:\s*([^\];]+?)\s*(?=[\];])")
+
+
+def stage6_sources(chunk: str, drafted_headings: set[str], pack: Path) -> str:
+    """Text of the files cited inside the model-drafted sections of this chunk (Stage 6 v2 source check).
+    Pasted library sections are skipped: they are the source text itself."""
+    files: list[str] = []
+    for sec in re.split(r"(?m)^(?=## )", chunk):
+        head = sec.splitlines()[0][3:].strip().lower() if sec.startswith("## ") else ""
+        if head in drafted_headings:
+            for f in CITE.findall(sec):
+                if f not in files:
+                    files.append(f)
+    parts, used = [], 0
+    for rel in files:
+        p = pack_file(pack, rel)
+        if p is None:
+            continue
+        raw = p.read_text(errors="replace")
+        body = block_body(raw) if p.suffix == ".md" else "\n".join(
+            ln for ln in raw.splitlines() if ln.strip() and not ln.lstrip().startswith("#"))
+        part = f"SOURCE: {rel}\n{body.strip()}\n"
+        if used + len(part) > SOURCES6_CAP:
+            break
+        parts.append(part)
+        used += len(part)
+    return "\n".join(parts)
 
 
 def split_draft(draft: str, limit: int = STAGE6_CHUNK) -> list[str]:
@@ -363,7 +392,7 @@ def split_draft(draft: str, limit: int = STAGE6_CHUNK) -> list[str]:
 
 def merge_checks(per_chunk: list[list[dict]]) -> list[dict]:
     """One row per requirement: ESCALATE if any chunk escalates, else the best of PASS > FLAG > MISSING.
-    GUARDRAIL notes from every chunk are kept."""
+    GUARDRAIL and UNSUPPORTED notes from every chunk are kept; any UNSUPPORTED note demotes a PASS to FLAG."""
     best: dict[str, dict] = {}
     order: list[str] = []
     notes: dict[str, list[str]] = {}
@@ -375,8 +404,9 @@ def merge_checks(per_chunk: list[list[dict]]) -> list[dict]:
                 extra.append(r)
                 continue
             n = str(r.get("note") or "")
-            if n.upper().startswith("GUARDRAIL") and n not in notes.setdefault(rid, []):
-                notes[rid].append(n)
+            for part in (x.strip() for x in n.split(" | ")):
+                if part.upper().startswith(("GUARDRAIL", "UNSUPPORTED")) and part not in notes.setdefault(rid, []):
+                    notes[rid].append(part)
             if rid not in best:
                 order.append(rid)
                 best[rid] = r
@@ -391,6 +421,8 @@ def merge_checks(per_chunk: list[list[dict]]) -> list[dict]:
         r = dict(best[rid])
         if notes.get(rid):
             r["note"] = " | ".join(notes[rid])
+            if str(r.get("status", "")).upper() == "PASS" and any(x.upper().startswith("UNSUPPORTED") for x in notes[rid]):
+                r["status"] = "FLAG"
         merged.append(r)
     return merged + extra
 
@@ -502,19 +534,24 @@ def _stage4(session: Session, key: str, cfg: dict, revise: bool, progress) -> di
 
 
 def _stage6(session: Session, key: str, cfg: dict, progress) -> dict:
-    chunks = split_draft(session.draft)
+    pack = firm_pack(cfg)
+    drafted = {str(session.map_rows[i].get("required_section", "")).strip().lower()
+               for i in session.drafted if i < len(session.map_rows)}
+    chunks = split_draft(session.draft, STAGE6_CHUNK_SOURCES if drafted else STAGE6_CHUNK)
     reqs = session.stage_inputs(6)["requirements"]
-    per, elapsed, tokens = [], 0.0, 0
+    per, elapsed, tokens, n_src = [], 0.0, 0, 0
     for k, chunk in enumerate(chunks, 1):
         if progress and len(chunks) > 1:
             progress(f"Checking part {k}/{len(chunks)} of the draft")
-        data = _run_paced(key, {"requirements": reqs, "draft": chunk}, cfg, progress)
+        sources = stage6_sources(chunk, drafted, pack)
+        n_src += sources.count("SOURCE: ")
+        data = _run_paced(key, {"requirements": reqs, "draft": chunk, "sources": sources}, cfg, progress)
         rows, bad = evalkit.parse_compliance(data.get("outputs") or {})
         per.append(rows + [{"id": None, "status": "PARSE_ERROR"}] * bad)
         elapsed += data.get("elapsed_time") or 0
         tokens += data.get("total_tokens") or 0
-    merged = per[0] if len(per) == 1 else merge_checks(per)
-    return {"outputs": {"compliance": [json.dumps(r) for r in merged], "chunks": len(chunks)},
+    merged = merge_checks(per)
+    return {"outputs": {"compliance": [json.dumps(r) for r in merged], "chunks": len(chunks), "source_files": n_src},
             "elapsed": elapsed, "tokens": tokens, "replayed": False}
 
 

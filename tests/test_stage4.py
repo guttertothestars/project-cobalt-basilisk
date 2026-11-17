@@ -127,6 +127,25 @@ def test_merge_checks_escalate_wins_then_best_status():
     assert None in m  # parse errors are kept
 
 
+def test_stage6_sources_only_for_drafted_sections_and_deduplicated():
+    chunk = ("## Profile\n\nFounded 2013 [SOURCE: firm.yaml]. Ohio [SOURCE: firm.yaml; SOURCE: library/form-answers.md]\n\n"
+             "## Approach\n\nPasted text\n\n[SOURCE: library/methodology-sem-planning.md]\n\n"
+             "## References\n\nLarkspur [ SOURCE: case-studies/larkspur-valley-sem-plan.md ]\n")
+    src = P.stage6_sources(chunk, {"profile", "references"}, PACK)
+    import re
+    assert re.findall(r"(?m)^SOURCE: (.*)", src) == ["firm.yaml", "library/form-answers.md",
+                                                       "case-studies/larkspur-valley-sem-plan.md"]
+    assert "SYNTHETIC" not in src and "reference_available" not in src  # stamp and frontmatter stripped
+    assert P.stage6_sources(chunk, set(), PACK) == ""  # nothing drafted: v1 behaviour
+
+
+def test_merge_checks_unsupported_demotes_pass():
+    a = [{"id": "R2", "status": "PASS"}]
+    b = [{"id": "R2", "status": "PASS", "note": "GUARDRAIL: x | UNSUPPORTED: four service lines (firm.yaml)"}]
+    m = P.merge_checks([a, b])[0]
+    assert m["status"] == "FLAG" and m["note"] == "GUARDRAIL: x | UNSUPPORTED: four service lines (firm.yaml)"
+
+
 def test_stage4_result_replays():
     s = P.Session(map_rows=ROWS)
     s.apply(4, {"draft": "## X\n\nbody\n", "sections": [{"index": 2, "section": "Profile", "text": "T"}]})
