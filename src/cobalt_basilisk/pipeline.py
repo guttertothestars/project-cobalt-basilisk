@@ -210,10 +210,31 @@ def _words(s: str) -> set[str]:
     return {w for w in re.findall(r"[a-z][a-z']{4,}", s.lower()) if w not in STOP}
 
 
+def usable_references(pack: Path) -> list[str]:
+    """Case studies whose frontmatter says reference_available: true (pack-relative paths, sorted)."""
+    d = pack / "case-studies"
+    return sorted(f"case-studies/{f.name}" for f in d.glob("*.md")
+                  if re.search(r"(?m)^reference_available:\s*true\s*$", f.read_text(errors="replace"))) \
+        if d.is_dir() else []
+
+
+def is_references(row: dict) -> bool:
+    return "reference" in str(row.get("required_section", "")).lower()
+
+
 def section_inputs(row: dict, matrix: list[dict], pack: Path, notes: list[str]) -> dict:
-    """The four Stage 4 app inputs for one map row (all strings, each capped)."""
+    """The four Stage 4 app inputs for one map row (all strings, each capped).
+    References sections always get every usable reference from the pack, whatever Stage 3 retrieved, plus a note
+    with the exact count (retrieval often misses one, which made the draft overstate the shortfall)."""
     sec = {k: row.get(k) for k in ("required_section", "what_it_requires", "status", "custom_work_needed", "gaps")}
     files = ["firm.yaml"] + [b for b in row.get("library_blocks") or [] if b != "firm.yaml"]
+    notes = list(notes)
+    if is_references(row):
+        refs = usable_references(pack)
+        files += [r for r in refs if r not in files]
+        notes.insert(0, f"Usable references on file: {len(refs)} ({', '.join(refs) or 'none'}). This count is "
+                        "authoritative: if the section description or its gaps give a different shortfall, ignore "
+                        "them and compute the shortfall as (number the RFP requires) minus this count.")
     parts, used = [], 0
     for rel in files:
         p = pack_file(pack, rel)

@@ -52,6 +52,17 @@ def test_section_inputs_only_send_pack_files_and_matching_requirements():
     assert all(len(v) <= P.SOURCES_CAP for v in inp.values())
 
 
+def test_references_get_every_usable_reference_and_exact_count():
+    refs = P.usable_references(PACK)
+    assert refs == ["case-studies/larkspur-valley-sem-plan.md", "case-studies/northgate-staffing-study.md"]
+    inp = P.section_inputs(ROWS[3], MATRIX, PACK, [])  # map cited only Larkspur
+    assert "SOURCE: case-studies/northgate-staffing-study.md" in inp["sources"]
+    assert inp["sources"].count("SOURCE: case-studies/larkspur-valley-sem-plan.md") == 1
+    assert inp["notes"].startswith("Usable references on file: 2 ")
+    other = P.section_inputs(ROWS[1], MATRIX, PACK, [])
+    assert "northgate" not in other["sources"] and other["notes"] == ""
+
+
 def test_clean_text_strips_think_and_fences():
     assert P.clean_text("<think>hmm</think>\n```markdown\nBody\n```") == "Body"
 
