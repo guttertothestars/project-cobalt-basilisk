@@ -4,7 +4,45 @@ How an RFP moves through Cobalt Basilisk v0. Drawn from the code (`src/cobalt_ba
 
 GitHub renders the diagrams below. For slides, paste a block into <https://mermaid.live> and export SVG/PNG.
 
-## 1. Full pipeline
+## 1. How an RFP moves through (simple flowchart, for slides)
+
+Rectangles are steps; diamonds are decision points. Each diamond except the per-section split is a person pressing a button in the GUI.
+
+```mermaid
+flowchart TD
+    IN[/"RFP arrives"/] --> S1["1. Intake<br/>pull the text out of the file"]
+    S1 --> G1{"Text complete?"}
+    G1 -- "no: reload" --> S1
+    G1 -- "approve" --> S2["2. Requirements<br/>build the compliance matrix"]
+    S2 --> G2{"Matrix right?"}
+    G2 -- "revise" --> S2
+    G2 -- "approve" --> S3["3. Map<br/>match each required section<br/>to the firm library"]
+    S3 --> G3{"Map right?"}
+    G3 -- "revise" --> S3
+    G3 -- "approve" --> R{"What did the library<br/>have for this section?"}
+    R -- "READY" --> P["Reuse library text<br/>as written"]
+    R -- "PARTIAL / CUSTOM" --> D["4. Draft<br/>model writes the section<br/>from the cited files only"]
+    R -- "ESCALATE" --> X["Leave a placeholder<br/>for a person"]
+    D --> CC["Claim check<br/>mark any statement<br/>not in the files"]
+    P --> G4{"Draft right?"}
+    CC --> G4
+    X --> G4
+    G4 -- "revise" --> D
+    G4 -- "approve" --> S5["5. Forms checklist<br/>everything a person must<br/>sign, price or supply"]
+    S5 --> S6["6. Compliance check<br/>draft vs every requirement"]
+    S6 --> G6{"Anything FLAG<br/>or MISSING?"}
+    G6 -- "yes: back to draft<br/>with a fix list" --> D
+    G6 -- "no: approve" --> OUT{{"Person signs off<br/>pricing, signatures, submission"}}
+
+    classDef gate fill:#efe3f7,stroke:#6a1b9a,color:#000
+    classDef model fill:#e1ecfb,stroke:#1f5fa8,color:#000
+    class G1,G2,G3,G4,G6,OUT gate
+    class S2,S3,D,CC,S6 model
+```
+
+**Read it as:** blue = a model does the work, purple = a person decides, white = runs locally with no model. At any gate a person can also press **ESCALATE**, which pauses the run there until it is resolved; that is left off the drawing to keep it readable. Nothing is ever submitted automatically.
+
+## 2. Full pipeline (detailed, as built)
 
 ```mermaid
 flowchart TD
@@ -75,7 +113,7 @@ flowchart TD
 
 **Legend:** red = untrusted input (RFP text), green = trusted firm facts, yellow = runs locally with no model call, blue = Dify app (model call), purple = a person decides. Dotted lines feed the Stage 5 checklist and the run log.
 
-## 2. Trust boundary (one-slide version)
+## 3. Trust boundary (one-slide version)
 
 The RFP and the firm library never get the same role: RFP text tells the system *what is asked*; only the firm pack may supply *what we claim*.
 
@@ -94,7 +132,7 @@ flowchart LR
     classDef human fill:#efe3f7,stroke:#6a1b9a,color:#000
 ```
 
-## 3. Baseline, for contrast
+## 4. Baseline, for contrast
 
 ```mermaid
 flowchart LR
