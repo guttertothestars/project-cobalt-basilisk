@@ -1,0 +1,131 @@
+{
+  "summary": {
+    "caught": 5,
+    "known": 5,
+    "other_claims": 3,
+    "tokens": 21171
+  },
+  "cases": [
+    {
+      "run": "full-v3",
+      "section": "Profile of the Firm",
+      "tokens": 2569,
+      "known": {
+        "fourth service line": true
+      },
+      "reported": [
+        {
+          "claim": "four service lines",
+          "why": "source lists three service lines, not four"
+        },
+        {
+          "claim": "related consulting",
+          "why": "related consulting not listed in source"
+        }
+      ],
+      "other": []
+    },
+    {
+      "run": "full-v3",
+      "section": "Project Approach and Methodology",
+      "tokens": 4301,
+      "known": {
+        "on-site support promise": true
+      },
+      "reported": [
+        {
+          "claim": "The plan integrates the registrar roadmap to align enrollment targets with registration, scheduling, and graduation processes",
+          "why": "Integration not mentioned in sources"
+        },
+        {
+          "claim": "The first 90 days include on\u2011site support, weekly status calls, and Friday written updates",
+          "why": "On\u2011site support not in sources"
+        },
+        {
+          "claim": "establishing governance and weekly status calls",
+          "why": "Governance not referenced in sources"
+        }
+      ],
+      "other": [
+        {
+          "claim": "The plan integrates the registrar roadmap to align enrollment targets with registration, scheduling, and graduation processes",
+          "why": "Integration not mentioned in sources"
+        },
+        {
+          "claim": "establishing governance and weekly status calls",
+          "why": "Governance not referenced in sources"
+        }
+      ]
+    },
+    {
+      "run": "rule9-a",
+      "section": "Profile of the Firm",
+      "tokens": 2567,
+      "known": {
+        "fourth service line": true
+      },
+      "reported": [
+        {
+          "claim": "four service lines: Strategic enrollment management (SEM) planning; Enrollment services and staffing studies; Registrar operations reviews; and related consulting",
+          "why": "sources list three service lines; 'related consulting' not mentioned"
+        }
+      ],
+      "other": []
+    },
+    {
+      "run": "rule9-a",
+      "section": "Project Approach and Methodology",
+      "tokens": 3485,
+      "known": {
+        "registrar staffing": true
+      },
+      "reported": [
+        {
+          "claim": "registrar reviews are staffed by the same partner lead and a consultant",
+          "why": "staffing not mentioned in registrar methodology source"
+        }
+      ],
+      "other": []
+    },
+    {
+      "run": "rule9-b",
+      "section": "Project Approach and Methodology",
+      "tokens": 4217,
+      "known": {
+        "registrar staffing roles": true
+      },
+      "reported": [
+        {
+          "claim": "We begin with a structured discovery phase that captures both enrollment data and registrar operations.",
+          "why": "Sources describe separate discovery phases, not a combined one."
+        },
+        {
+          "claim": "The registrar review adds a policy and practice inventory specialist and a systems analyst, all coordinated under the same project manager",
+          "why": "No source lists those specific registrar review staff roles."
+        }
+      ],
+      "other": [
+        {
+          "claim": "We begin with a structured discovery phase that captures both enrollment data and registrar operations.",
+          "why": "Sources describe separate discovery phases, not a combined one."
+        }
+      ]
+    },
+    {
+      "run": "rule9-b",
+      "section": "Profile of the Firm",
+      "tokens": 2035,
+      "known": {},
+      "reported": [],
+      "other": []
+    },
+    {
+      "run": "rule9-b",
+      "section": "References",
+      "tokens": 1997,
+      "known": {},
+      "reported": [],
+      "other": []
+    }
+  ]
+}
