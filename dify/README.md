@@ -15,7 +15,7 @@ Everyone runs the pipeline in **their own** free Dify Cloud workspace with **the
 ```
 git clone git@github.com:guttertothestars/project-cobalt-basilisk.git && cd project-cobalt-basilisk
 python3 -m venv .venv && . .venv/bin/activate && pip install -e .
-basilisk --replay eval/replays/roswell-7-full.json
+basilisk --replay eval/replays/roswell-7-cc.json
 ```
 Linux may need `sudo apt install python3-tk`. Windows: `.venv\Scripts\activate`.
 

@@ -148,7 +148,7 @@ On full Roswell this produced an entirely fabricated firm (HANDOFF 2026-11-15).
 - **Stage 4 has no knowledge-base node.** The pipeline reads the files Stage 3 cited straight from disk and sends them in the call, so a teammate's import needs no KB re-link. The References section gets every case study marked `reference_available: true`, whatever Stage 3 retrieved.
 - **Pacing:** every Groq call goes through a 7K tokens-per-minute pacer (Groq's free cap is 8K).
 - **Stage 6 source sending is off by default** (`BASILISK_STAGE6_SOURCES=1` turns it on); with it on, model-drafted sections' cited files also go to Stage 6.
-- **Replay mode** feeds the same GUI from a saved run log instead of Dify; the demo uses `eval/replays/roswell-7-full.json`.
+- **Replay mode** feeds the same GUI from a saved run log instead of Dify; the demo uses `eval/replays/roswell-7-cc.json` (with claim-check markers).
 
 ## Designed but not built (not drawn)
 

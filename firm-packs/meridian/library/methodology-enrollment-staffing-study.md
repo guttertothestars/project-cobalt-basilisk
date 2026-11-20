@@ -1,6 +1,7 @@
 ---
 type: methodology
 tags: [staffing, organization, enrollment-services]
+rfp_terms: ["staffing study", "staffing analysis", "staffing levels", "staffing model", "organizational structure", "organizational review", "workload"]
 last_reviewed: 2026-09-15
 ---
 > SYNTHETIC – fictional firm

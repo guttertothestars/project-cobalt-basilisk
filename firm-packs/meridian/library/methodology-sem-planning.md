@@ -1,6 +1,7 @@
 ---
 type: methodology
 tags: [sem, strategic-enrollment-plan, planning]
+rfp_terms: ["strategic enrollment", "enrollment management", "enrollment plan", "SEM"]
 last_reviewed: 2026-09-15
 ---
 > SYNTHETIC – fictional firm

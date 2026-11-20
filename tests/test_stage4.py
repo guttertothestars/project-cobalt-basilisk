@@ -167,3 +167,31 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("ok", name)
+
+
+METHODS = ["library/methodology-sem-planning.md", "library/methodology-registrar-ops-review.md",
+           "library/methodology-enrollment-staffing-study.md"]
+SEM_RFP = "Address plan development and initial implementation of a strategic enrollment plan. Provide staff resumes."
+
+
+def test_offtopic_methods_keeps_only_the_rfps_service_line():
+    assert sorted(P.offtopic_methods(["firm.yaml"] + METHODS, PACK, SEM_RFP)) == sorted(METHODS[1:])
+    # nothing dropped: no RFP text, a single methodology, or an RFP that matches none of them
+    assert P.offtopic_methods(METHODS, PACK, "") == []
+    assert P.offtopic_methods(METHODS[1:2], PACK, SEM_RFP) == []
+    assert P.offtopic_methods(METHODS, PACK, "Provide janitorial services.") == []
+    # an RFP asking for two service lines keeps both
+    both = "Develop a strategic enrollment plan and conduct a staffing study of enrollment offices (staffing levels)."
+    assert P.offtopic_methods(METHODS, PACK, both) == ["library/methodology-registrar-ops-review.md"]
+
+
+def test_section_inputs_drops_offtopic_methods_with_a_note():
+    row = {"required_section": "Project Approach", "status": "PARTIAL", "what_it_requires": "plan development",
+           "library_blocks": METHODS, "custom_work_needed": "Integrate.", "gaps": []}
+    inp = P.section_inputs(row, MATRIX, PACK, [], SEM_RFP)
+    assert "SOURCE: library/methodology-sem-planning.md" in inp["sources"]
+    assert "registrar-ops-review" not in inp["sources"] and "staffing-study" not in inp["sources"]
+    assert "Not sent:" in inp["notes"] and "NOT ON FILE" in inp["notes"]
+    # without RFP text (the claim-check test rebuilding old inputs) every cited file is still sent
+    old = P.section_inputs(row, MATRIX, PACK, [])
+    assert all(f"SOURCE: {m}" in old["sources"] for m in METHODS) and "Not sent" not in old["notes"]

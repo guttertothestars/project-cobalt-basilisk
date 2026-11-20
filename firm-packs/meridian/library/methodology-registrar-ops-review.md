@@ -1,6 +1,7 @@
 ---
 type: methodology
 tags: [registrar, records, registration, operations]
+rfp_terms: ["registrar", "academic records", "degree audit", "transcript", "registration process"]
 last_reviewed: 2026-09-15
 ---
 > SYNTHETIC – fictional firm

@@ -276,13 +276,46 @@ def is_references(row: dict) -> bool:
     return "reference" in str(row.get("required_section", "")).lower()
 
 
-def section_inputs(row: dict, matrix: list[dict], pack: Path, notes: list[str]) -> dict:
+def _rfp_terms(text: str) -> list[str] | None:
+    """A methodology file's `rfp_terms: [...]` frontmatter list, or None if it has none."""
+    m = re.search(r"(?m)^rfp_terms:\s*\[(.*)\]\s*$", text)
+    return [t.strip().strip("\"'") for t in m.group(1).split(",") if t.strip()] if m else None
+
+
+def offtopic_methods(files: list[str], pack: Path, rfp_text: str) -> list[str]:
+    """Cited methodology files whose service line the RFP does not ask for (the ones to drop before drafting).
+    Each methodology lists the RFP phrases that signal its service line (`rfp_terms`); a file is kept when its
+    match count is at least half the best one. Nothing is dropped when the RFP matches no methodology, when only
+    one methodology is cited, or for files without `rfp_terms`. Stops one service line's methods being blended
+    into another's (the registrar and staffing-study blocks leaking into an SEM RFP caused most inventions)."""
+    if not rfp_text:
+        return []
+    low, scores = rfp_text.lower(), {}
+    for rel in files:
+        p = pack_file(pack, rel)
+        terms = _rfp_terms(p.read_text(errors="replace")) if p is not None else None
+        if terms is not None:
+            scores[rel] = sum(len(re.findall(rf"(?<![a-z]){re.escape(t.lower())}(?![a-z])", low)) for t in terms)
+    best = max(scores.values(), default=0)
+    if len(scores) < 2 or best == 0:
+        return []
+    return [rel for rel, s in scores.items() if s * 2 < best]
+
+
+def section_inputs(row: dict, matrix: list[dict], pack: Path, notes: list[str], rfp_text: str = "") -> dict:
     """The four Stage 4 app inputs for one map row (all strings, each capped).
     References sections always get every usable reference from the pack, whatever Stage 3 retrieved, plus a note
-    with the exact count (retrieval often misses one, which made the draft overstate the shortfall)."""
+    with the exact count (retrieval often misses one, which made the draft overstate the shortfall).
+    With `rfp_text`, cited methodologies for a service line the RFP does not ask for are dropped (offtopic_methods)."""
     sec = {k: row.get(k) for k in ("required_section", "what_it_requires", "status", "custom_work_needed", "gaps")}
     files = ["firm.yaml"] + [b for b in row.get("library_blocks") or [] if b != "firm.yaml"]
     notes = list(notes)
+    dropped = offtopic_methods(files, pack, rfp_text)
+    if dropped:
+        files = [f for f in files if f not in dropped]
+        notes.append(f"Not sent: {', '.join(dropped)} (a service line this RFP does not ask for). Describe only the "
+                     "methods in the sources given; where the RFP asks for work they do not cover, write "
+                     "[NOT ON FILE: ...] instead of describing it.")
     if is_references(row):
         refs = usable_references(pack)
         files += [r for r in refs if r not in files]
@@ -560,7 +593,8 @@ def _stage4(session: Session, key: str, cfg: dict, revise: bool, progress) -> di
         row = session.map_rows[i]
         if progress:
             progress(f"Drafting {k}/{len(todo)}: {row.get('required_section')}")
-        data = _run_paced(key, section_inputs(row, session.matrix, pack, session.fixes), cfg, progress, expect=6000)
+        inputs = section_inputs(row, session.matrix, pack, session.fixes, session.rfp_text)
+        data = _run_paced(key, inputs, cfg, progress, expect=6000)
         out = data.get("outputs") or {}
         text = clean_text(out.get("text"))
         unsupported = parse_unsupported(out.get("unsupported")) if "unsupported" in out else []
