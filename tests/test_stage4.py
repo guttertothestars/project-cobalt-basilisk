@@ -202,3 +202,15 @@ def test_parse_unsupported_ignores_bare_markers():
                       {"claim": "[[ESCALATE: third reference]].", "why": "x"},
                       {"claim": "contact details held by Meridian", "why": "source does not say so"}])
     assert [c["claim"] for c in P.parse_unsupported(raw)] == ["contact details held by Meridian"]
+
+
+def test_pasted_rows_skip_offtopic_methods_with_a_marker():
+    row = {"required_section": "Project Approach", "status": "READY", "what_it_requires": "plan development",
+           "library_blocks": METHODS[:1] + METHODS[2:], "custom_work_needed": "none", "gaps": []}
+    d = P.assemble_draft([row], {}, PACK, SEM_RFP)
+    assert "Strategic enrollment management" in d and "Workload baseline" not in d
+    assert '[NOT ON FILE: left out the "Enrollment services and staffing study" methodology' in d
+    items = P.forms_checklist([row], d)
+    assert any("staffing study" in i["item"] and i["source"] == "DRAFT" for i in items)
+    # without RFP text every cited block is pasted, as before
+    assert "Workload baseline" in P.assemble_draft([row], {}, PACK)

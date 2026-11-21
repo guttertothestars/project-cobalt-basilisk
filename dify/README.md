@@ -17,6 +17,7 @@ git clone git@github.com:guttertothestars/project-cobalt-basilisk.git && cd proj
 python3 -m venv .venv && . .venv/bin/activate && pip install -e .
 basilisk --replay eval/replays/roswell-7-cc.json
 ```
+That is the demo's "before" take (the claim check flags invented methodology claims as `[[CHECK]]`). The "after" take, with the service-line filter and Stage 4 rule 10, is `basilisk --replay eval/replays/roswell-7-rule10-a.json`.
 Linux may need `sudo apt install python3-tk`. Windows: `.venv\Scripts\activate`.
 
 **1. Model keys (free, no card).** Gemini: aistudio.google.com -> Get API key. Groq: console.groq.com -> API Keys.

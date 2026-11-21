@@ -357,8 +357,17 @@ def check_markers(items: list[dict]) -> str:
     return "\n\n".join(f"[[CHECK: \"{i['claim']}\" ({i['why'] or 'not in sources'})]]" for i in items)
 
 
-def assemble_draft(map_rows: list[dict], drafted: dict[int, str], pack: Path) -> str:
-    """The whole draft, one '## ' section per map row, in RFP order."""
+def _method_name(pack: Path, rel: str) -> str:
+    """A methodology file's title without the 'Methodology:' prefix (falls back to the file name)."""
+    p = pack_file(pack, rel)
+    m = re.search(r"(?m)^#\s+(?:Methodology:\s*)?(.+)$", p.read_text(errors="replace")) if p is not None else None
+    return m.group(1).strip() if m else Path(rel).stem
+
+
+def assemble_draft(map_rows: list[dict], drafted: dict[int, str], pack: Path, rfp_text: str = "") -> str:
+    """The whole draft, one '## ' section per map row, in RFP order.
+    With `rfp_text`, pasted (READY) rows also skip methodologies for a service line the RFP does not ask for
+    (offtopic_methods), and a [NOT ON FILE] line names each one so Stage 5 lists it for a person to decide."""
     out = []
     for i, r in enumerate(map_rows):
         st, todo = _status(r), str(r.get("custom_work_needed") or "").strip()
@@ -369,12 +378,18 @@ def assemble_draft(map_rows: list[dict], drafted: dict[int, str], pack: Path) ->
         elif i in drafted:
             body.append(drafted[i].strip())
         else:
+            dropped = offtopic_methods(r.get("library_blocks") or [], pack, rfp_text)
             for rel in r.get("library_blocks") or []:
+                if rel in dropped:
+                    continue
                 p = pack_file(pack, rel)
                 if p is not None and p.suffix == ".md":
                     body.append(f"{block_body(p.read_text(errors='replace'))}\n\n[SOURCE: {rel}]")
             if needs_model(r):
                 body.append(f"[[TO DRAFT: {todo or r.get('what_it_requires') or 'section text'}]]")
+            body += [f"[NOT ON FILE: left out the \"{_method_name(pack, rel)}\" methodology (a service line this RFP "
+                     "does not ask for); a person must decide whether any part of this section needs it]"
+                     for rel in dropped]
         if st == "ESCALATE" or i not in drafted:
             body += [f"- {g}" for g in r.get("gaps") or []]
         out.append(f"## {r.get('required_section') or f'Section {i + 1}'}\n\n" + "\n\n".join(b for b in body if b))
@@ -612,7 +627,7 @@ def _stage4(session: Session, key: str, cfg: dict, revise: bool, progress) -> di
     left = [i for i, r in enumerate(session.map_rows) if needs_model(r) and i not in drafted]
     if progress and left:
         progress(f"{len(left)} section(s) left as [[TO DRAFT]] (cap {cap} per run); RUN again to draft them.")
-    outputs = {"draft": assemble_draft(session.map_rows, drafted, pack), "sections": sections}
+    outputs = {"draft": assemble_draft(session.map_rows, drafted, pack, session.rfp_text), "sections": sections}
     return {"outputs": outputs, "elapsed": elapsed, "tokens": tokens, "replayed": False}
 
 
