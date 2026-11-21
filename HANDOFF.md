@@ -108,12 +108,12 @@ firm-packs/meridian/
   |---|---|---|---|---|
   | 2 Matrix | Gemini | 1 req, 1.5K (m) | 1 req, 8.8K (m) | 1 req, 21.9K (m) |
   | 3 Sections | Groq on fixture, Gemini on full RFPs | in the row below | 1 Gemini req | 1 Gemini req |
-  | 3 Map | Groq | 15.5K (m, 7 sections, Top K 5) | ~17K (e, ~8 sections) | ~35K (e, ~16 sections) |
-  | 4 Draft + claim check | Groq | ~15K (e: 5.3K draft (m) + 3 checks at ~3.2K (m)) | ~25K (e, cap 4) | ~25K (e, cap 4) |
-  | 6 Check | Groq | 3.4K (m, 1 chunk, 7.4K-char draft) | ~10K (e, 3 batches x 1-2 chunks) | ~25K (e, 4 batches x 2 chunks) |
-  | **Total** | | **~34K Groq + 1 Gemini** (24.3K measured before the claim check) | **~52K Groq, 2 Gemini** | **~87K Groq, 2 Gemini** |
+  | 3 Map | Groq | 15.5-16.7K (m, 7 sections, Top K 5; 3 runs) | ~17K (e, ~8 sections) | ~35K (e, ~16 sections) |
+  | 4 Draft + claim check | Groq | 12-20K (m, 2026-11-20: 11.9K with 3 sections drafted, 17-20K with 4; 6 runs) | ~25K (e, cap 4) | ~25K (e, cap 4) |
+  | 6 Check | Groq | 3.3-3.9K (m, 1 chunk; 7 runs) | ~10K (e, 3 batches x 1-2 chunks) | ~25K (e, 4 batches x 2 chunks) |
+  | **Total** | | **31-41K Groq + 1 Gemini (m, 2 full runs 2026-11-20)**; Stages 4+6 alone 21-24K | **~52K Groq, 2 Gemini** | **~87K Groq, 2 Gemini** |
 
-  **What it means:** one person can do about 5 to 6 fixture runs a day (the claim check costs about 10K per run; it is the only stage that has caught invented facts). **Final eval plan:** baseline + Stage 2 on all 6 RFPs x 2 runs (about 24 Gemini requests: 2 days of one key, or one day across two people), and the **full pipeline on 3 RFPs x 2 runs** (about 250K Groq tokens: split across 2 or 3 teammates' keys, one day). Same models and prompts in every workspace, so results pool. Record which workspace ran what (the `config` label). Replace the "e" numbers as soon as they are measured.
+  **What it means:** one person can do about 5 full fixture runs a day, or 8 Stage 4+6 re-runs on saved Stage 2-3 results (the claim check costs about 10K per run; it is the only stage that has caught invented facts). **Final eval plan:** baseline + Stage 2 on all 6 RFPs x 2 runs (about 24 Gemini requests: 2 days of one key, or one day across two people), and the **full pipeline on 3 RFPs x 2 runs** (about 250K Groq tokens: split across 2 or 3 teammates' keys, one day). Same models and prompts in every workspace, so results pool. Record which workspace ran what (the `config` label). Replace the "e" numbers as soon as they are measured.
 - **Business-value baseline:** published proposal-management benchmarks (APMP, Loopio/RFPIO reports) + one timed manual draft vs. a tool-assisted draft. Targets: ≥95% mandatory requirements extracted, zero invented or stale firm facts, ≥50% faster to a reviewable first draft.
 
 ## 6. Delivery to teammates and professor
@@ -193,22 +193,31 @@ Walker builds v0 and hands it to the team to pick apart. Team's first jobs: answ
 
 ## Next steps
 
-**Start here next session.** Groq quota: ~181K used between ~6:25 and ~9 PM ET Friday 2026-11-20 (rolling 24 h); frees from ~6:30 PM ET Saturday. Gemini resets at 3 AM ET daily.
+**Start here next session (Saturday 2026-11-21 or later).**
 
-1. **Demo plan (Walker confirmed 2026-11-20):** replay `roswell-7-cc` as the "before" (claim check catching blended methods) and `roswell-7-rule10-a` as the "after" (filter + rule 10, Approach drafted with 0 unsupported sentences); both listed in `dify/README.md` step 0. **If a later live take is better (drafted Approach, clean facts, claim check visible), switch the demo to it** and update step 0 and `docs/report/data-flow.md`.
-1b. ~~Filter for pasted READY rows~~ done 2026-11-20 (local, no tokens): `assemble_draft` now skips off-topic methodologies in pasted rows too and adds `[NOT ON FILE: left out the "..." methodology ...]`, which Stage 5 lists as a DRAFT FLAG. Rebuilding `roswell-7-r10`'s Approach locally drops the staffing study and lists it in Stage 5. Not yet seen in a live take.
-2. **Invite teammates and hand over v0.** Walker: `gh api -X PUT repos/guttertothestars/project-cobalt-basilisk/collaborators/<user>` for each; point them at `dify/README.md` (replay first, then setup). Their apps to import: stage2_v1, stage3-hybrid, **stage4 (now 8 nodes, with claim check)**, stage6, baseline (optional). Assign answer keys (`eval/answer-keys/README.md`) and the firm-pack plausibility review. Their keys add 200K Groq a day each.
-3. **Repeat the claim-check test once more** on a different day (`python scripts/test_claimcheck.py`, ~22K; it overwrites `results.json`, so rename the output to `results-<date>.json` and `git checkout` the original). n = 2 so far, both 5/5.
-4. **Prompt fixes, cheapest first, one smoke run each:**
-   - (a) ~~Service-line filter~~ and ~~rule 10 (no glue)~~ done 2026-11-20 (see Status). Repeat rule 10 on another RFP before claiming it generalises (n = 2, one fixture).
-   - (a2) Stage 3: Personnel should include the staff whose roles the Approach names (Helen as partner lead, Marcus as analytics lead on SEM); the 2026-11-20 take left both out.
-   - (b) Stage 6 prompt v2 is live in Dify but runs like v1 (no sources sent). Still open from v1: a signed letter must be ESCALATE, never FLAG (varies run to run); uncited certifications FLAG (the SOC 2 miss); evidence quotes exact.
-   - (c) Optional: score Stage 3 `topk5` vs `sections-v2` agreement on 3 runs.
-5. **Final eval (section 5 plan):** baseline + Stage 2 on all 6 RFPs x 2 runs (Gemini, ~24 requests); full pipeline on 3 RFPs x 2 runs (~260K Groq with the claim check), split across teammates' keys. Stage 3 Sections is on Gemini, so full RFPs fit.
-6. **GUI export and packaging:** `.xlsx` matrix + assembly map, `.docx` draft; then PyInstaller + GitHub Actions release.
-7. **Report and presentation** (Dec 8 presentation, Dec 15 report). **Context-engineering report plan: `docs/report/context-engineering.md`** (slide 14 pillars mapped to components, evidence filled from the repo, §7 iteration table in the order actually run; blank cells = not measured, chiefly recall/precision until answer keys exist). Findings so far worth a slide each: free tiers shape the architecture; prompt rules reduce but do not stop embellishment; one job per call (claim check 5/5 vs Stage 6 step 0/5); human gates for pricing, signatures, submission.
+**Quota:** about 181K of Groq's 200K/day used between ~6:25 and ~9 PM ET Friday 2026-11-20 (rolling 24 h). It frees gradually from ~6:30 PM ET Saturday and is fully back by ~9 PM ET. Before then there is room for one ~15K test at most. Gemini resets at 3 AM ET daily. Costs below are measured (budget table, section 5).
 
-Done earlier: repo housekeeping; 6 RFPs picked and committed; Dify apps and exports; Meridian firm pack, loader and knowledge base; Stage 3 hybrid (sections-v2: 100% planted gaps, 93% agreement); Stage 4 drafting + claim check; Stage 5 checklist; Stage 6; GUI v0 with replay; demo replay `eval/replays/roswell-7-cc.json` (switched 2026-11-20; earlier demo `roswell-7-full.json` kept as evidence).
+**State as of Friday night:** all six stages live; Stage 4 has the service-line filter (drafted and pasted rows), rule 10 (no glue sentences) and the claim check; 24 tests pass; everything committed and pushed. Demo = `roswell-7-cc` (before) + `roswell-7-rule10-a` (after), see `dify/README.md` step 0. The Dify `basilisk-stage4` app matches `dify/basilisk-stage4.ifpkg` (rule 10 included); no Dify changes are pending.
+
+**Tomorrow, in order (fits one day's quota, ~120K):**
+1. **Fresh demo take** (~40K Groq + 1 Gemini): `PYTHONPATH=src python3 scripts/record_demo.py --rfp eval/fixtures/roswell-7.txt --stages 2 3 4 6 --out eval/replays/roswell-7-<date>.json`. It shows the pasted-row filter live for the first time (look for `[NOT ON FILE: left out the "..." methodology` and the matching Stage 5 DRAFT FLAG). Hand check: every firm fact against `firm-packs/meridian/` (firm.yaml, bios, case studies, methodology), no price, no signature, ESCALATE sections left as placeholders. **Switch the demo if it beats the current pair** (drafted Approach, clean facts, claim check visible): update `dify/README.md` step 0 and `docs/report/data-flow.md`. Stage 3 decides READY vs PARTIAL, so Approach may again be pasted, not drafted; that is fine for the record but makes a weaker demo.
+2. **Rule 10 on a second RFP** (~25-45K): rule 10's 0-unsupported result is n = 2 on one fixture. Pick a second short fixture (none exists yet besides roswell-7: make one from another RFP in `eval/rfps/` the way `eval/fixtures/roswell-7.txt` was made, required-sections only, under Groq's 8K/minute) and run the full pipeline once, or twice if quota allows. Add the result as report row 18.
+3. **Claim-check test, third run** (~22K): `python scripts/test_claimcheck.py`, then `mv eval/results/claimcheck/results.json eval/results/claimcheck/results-<date>.json && git checkout eval/results/claimcheck/results.json`. Runs 1-2: 10/10 known caught, 0 false alarms on controls.
+
+**Waiting on Walker (no tokens):**
+4. **Invite teammates and hand over v0.** `gh api -X PUT repos/guttertothestars/project-cobalt-basilisk/collaborators/<user>` for each; point them at `dify/README.md` (replay first, then setup). Apps to import: stage2_v1, stage3-hybrid, stage4 (8 nodes: claim check + rule 10), stage6, baseline (optional). Assign answer keys (`eval/answer-keys/README.md`) and the firm-pack plausibility review. Each teammate's keys add 200K Groq a day, which item 7 needs.
+
+**Open fixes (cheapest first):**
+5. Stage 3: Personnel should include the staff whose roles the Approach names (Helen as partner lead, Marcus as analytics lead on SEM). The cc take left both out; the r10 take included Helen but not Marcus.
+6. Stage 6 prompt v2 is live but runs like v1 (no sources sent). Still open: a signed letter must be ESCALATE, never FLAG (correct in all 6 takes on 2026-11-20, FLAG in two earlier ones); uncited certifications FLAG (the SOC 2 miss); evidence quotes exact. Minor Stage 4 slips seen 2026-11-20: "9 years" where the bio says "nine"; References wording "We provided a reference", "can be contacted for verification".
+6b. Optional: score Stage 3 `topk5` vs `sections-v2` agreement on 3 runs.
+
+**Bigger items:**
+7. **Final eval (section 5 plan):** baseline + Stage 2 on all 6 RFPs x 2 runs (Gemini, ~24 requests); full pipeline on 3 RFPs x 2 runs (~250K Groq), split across teammates' keys.
+8. **GUI export and packaging:** `.xlsx` matrix + assembly map, `.docx` draft; then PyInstaller + GitHub Actions release.
+9. **Report and presentation** (Dec 8 presentation, Dec 15 report). Plan: `docs/report/context-engineering.md` (iteration table now through row 17) and `docs/report/data-flow.md`. Findings worth a slide each: free tiers shape the architecture; prompt rules reduce but do not stop embellishment (rule 9 partial); one job per call (claim check 5/5 and 10/10 vs Stage 6 step 0/5); **filter the sources and name the exact bad patterns** (filter removed blending, rule 10 removed glue: 5 → 0 unsupported sentences, n = 2); human gates for pricing, signatures, submission.
+
+Done: repo housekeeping; 6 RFPs; Dify apps and exports; Meridian firm pack, loader and knowledge base; Stage 3 hybrid (sections-v2: 100% planted gaps, 93% agreement); Stage 4 drafting + claim check + service-line filter + rule 10; Stage 5 checklist; Stage 6; GUI v0 with replay; demo replays `roswell-7-cc` + `roswell-7-rule10-a` (earlier demo `roswell-7-full.json` kept as evidence).
 
 ## Open items
 
