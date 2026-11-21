@@ -346,8 +346,10 @@ def parse_unsupported(raw) -> list[dict]:
         items = json.loads(raw) if isinstance(raw, str) else (raw or [])
     except Exception:
         return [{"claim": "(claim check output unreadable)", "why": "re-run the section"}]
-    return [{"claim": " ".join(str(i.get("claim", "")).split()), "why": " ".join(str(i.get("why", "")).split())}
-            for i in items if isinstance(i, dict) and str(i.get("claim", "")).strip()]
+    out = [{"claim": " ".join(str(i.get("claim", "")).split()), "why": " ".join(str(i.get("why", "")).split())}
+           for i in items if isinstance(i, dict) and str(i.get("claim", "")).strip()]
+    # A claim that is only a gap/escalation marker is the drafter saying "not on file", not a claim: drop it
+    return [c for c in out if not MARKER.fullmatch(c["claim"].strip().rstrip("."))]
 
 
 def check_markers(items: list[dict]) -> str:

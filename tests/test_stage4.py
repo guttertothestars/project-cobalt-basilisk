@@ -195,3 +195,10 @@ def test_section_inputs_drops_offtopic_methods_with_a_note():
     # without RFP text (the claim-check test rebuilding old inputs) every cited file is still sent
     old = P.section_inputs(row, MATRIX, PACK, [])
     assert all(f"SOURCE: {m}" in old["sources"] for m in METHODS) and "Not sent" not in old["notes"]
+
+
+def test_parse_unsupported_ignores_bare_markers():
+    raw = json.dumps([{"claim": "[NOT ON FILE: internal process review]", "why": "not in sources"},
+                      {"claim": "[[ESCALATE: third reference]].", "why": "x"},
+                      {"claim": "contact details held by Meridian", "why": "source does not say so"}])
+    assert [c["claim"] for c in P.parse_unsupported(raw)] == ["contact details held by Meridian"]
