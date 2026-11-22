@@ -161,6 +161,10 @@ def _stems(s: str) -> set[str]:
 def _covered(text: str, seen: list[str]) -> bool:
     """True if `text` is about something already listed: every key word of a listed item appears in it, or vice versa."""
     t = _stems(text)
+    if not t:  # only short words (e.g. "Fax"): match the whole phrase instead
+        n = " ".join(re.findall(r"[a-z0-9]+", str(text).lower()))
+        return bool(n) and any(re.search(rf"\b{re.escape(n)}\b", " ".join(re.findall(r"[a-z0-9]+", str(x).lower())))
+                               for x in seen)
     return any(k and (k <= t or (t and t <= k)) for k in (_stems(x) for x in seen))
 
 
@@ -220,7 +224,8 @@ FIRM_PACK = Path(__file__).resolve().parents[2] / "firm-packs" / "meridian"
 SOURCES_CAP, REQS_CAP, NOTES_CAP, SECTION_CAP = 12000, 4000, 1500, 1500
 STAGE4_MAX_DEFAULT = 4
 STOP = {"provide", "include", "including", "submit", "describe", "proposal", "proposals", "offeror", "should",
-        "shall", "their", "there", "project", "projects", "services", "which", "these", "those", "within", "about", "other", "required", "firm's"}
+        "shall", "their", "there", "project", "projects", "services", "which", "these", "those", "within", "about", "other", "required", "firm's",
+        "performed", "perform", "address", "addressing", "detail", "details", "least", "similar"}
 
 
 def firm_pack(cfg: dict | None = None) -> Path:
@@ -340,16 +345,26 @@ def section_inputs(row: dict, matrix: list[dict], pack: Path, notes: list[str], 
             "requirements": json.dumps(reqs)[:REQS_CAP], "notes": "\n".join(notes)[:NOTES_CAP], "draft_text": ""}
 
 
-def parse_unsupported(raw) -> list[dict]:
-    """Claim-check output (JSON string from the Stage 4 app's Parse node) -> [{"claim", "why"}]."""
+def _is_gap_marker(claim: str, section_text: str = "") -> bool:
+    """True if a reported 'claim' is really the drafter's own gap/escalation marker: the marker alone, the marker
+    with a short label ("Resume: [NOT ON FILE: ...]"), or just the text inside a marker in the section."""
+    c = claim.strip().rstrip(".")
+    if MARKER.search(c) and len(MARKER.sub("", c).split()) <= 2:
+        return True
+    inner = {" ".join((t or n).split()).lower().rstrip(".") for _, t, n in MARKER.findall(section_text or "")}
+    return " ".join(c.split()).lower() in inner
+
+
+def parse_unsupported(raw, section_text: str = "") -> list[dict]:
+    """Claim-check output (JSON string from the Stage 4 app's Parse node) -> [{"claim", "why"}].
+    Drops 'claims' that are only the drafter's own [NOT ON FILE] / [[ESCALATE]] markers (_is_gap_marker)."""
     try:
         items = json.loads(raw) if isinstance(raw, str) else (raw or [])
     except Exception:
         return [{"claim": "(claim check output unreadable)", "why": "re-run the section"}]
     out = [{"claim": " ".join(str(i.get("claim", "")).split()), "why": " ".join(str(i.get("why", "")).split())}
            for i in items if isinstance(i, dict) and str(i.get("claim", "")).strip()]
-    # A claim that is only a gap/escalation marker is the drafter saying "not on file", not a claim: drop it
-    return [c for c in out if not MARKER.fullmatch(c["claim"].strip().rstrip("."))]
+    return [c for c in out if not _is_gap_marker(c["claim"], section_text)]
 
 
 def check_markers(items: list[dict]) -> str:
@@ -614,7 +629,7 @@ def _stage4(session: Session, key: str, cfg: dict, revise: bool, progress) -> di
         data = _run_paced(key, inputs, cfg, progress, expect=6000)
         out = data.get("outputs") or {}
         text = clean_text(out.get("text"))
-        unsupported = parse_unsupported(out.get("unsupported")) if "unsupported" in out else []
+        unsupported = parse_unsupported(out.get("unsupported"), text) if "unsupported" in out else []
         if unsupported:
             text = f"{text}\n\n{check_markers(unsupported)}"
             if progress:

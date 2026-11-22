@@ -214,3 +214,27 @@ def test_pasted_rows_skip_offtopic_methods_with_a_marker():
     assert any("staffing study" in i["item"] and i["source"] == "DRAFT" for i in items)
     # without RFP text every cited block is pasted, as before
     assert "Workload baseline" in P.assemble_draft([row], {}, PACK)
+
+
+def test_parse_unsupported_ignores_wrapped_markers_and_marker_text():
+    section = "Discovery ... [NOT ON FILE: internal process review]\nResume: [NOT ON FILE: full resume for A]"
+    raw = json.dumps([{"claim": "Resume: [NOT ON FILE: full resume for A]", "why": "no resume"},
+                      {"claim": "internal process review", "why": "not in sources"},
+                      {"claim": "We run focus groups [NOT ON FILE: survey tool] with every client", "why": "x"}])
+    assert [c["claim"] for c in P.parse_unsupported(raw, section)] == [
+        "We run focus groups [NOT ON FILE: survey tool] with every client"]
+
+
+def test_checklist_dedupes_short_word_gaps():
+    rows = [{"required_section": "Profile", "status": "READY", "library_blocks": [], "gaps": ["NOT ON FILE: Fax"]}]
+    items = P.forms_checklist(rows, "## Profile\n\nFax: [NOT ON FILE: Fax]\n")
+    assert len([i for i in items if "Fax" in i["item"]]) == 1
+
+
+def test_section_requirements_ignore_filler_verbs():
+    row = {"required_section": "Project Approach and Methodology", "status": "PARTIAL",
+           "what_it_requires": "Describe how data analysis and plan development will be performed.",
+           "library_blocks": [], "custom_work_needed": "x", "gaps": []}
+    matrix = [{"id": "R4", "requirement": "Detail the Project Approach and Methodology: data analysis, plan development."},
+              {"id": "R5", "requirement": "Provide at least three references for similar contracts performed within the last three years."}]
+    assert [r["id"] for r in json.loads(P.section_inputs(row, matrix, PACK, [])["requirements"])] == ["R4"]
