@@ -1,0 +1,178 @@
+{
+  "summary": {
+    "caught": 5,
+    "known": 5,
+    "other_claims": 9,
+    "tokens": 22223
+  },
+  "cases": [
+    {
+      "run": "full-v3",
+      "section": "Profile of the Firm",
+      "tokens": 2848,
+      "known": {
+        "fourth service line": true
+      },
+      "reported": [
+        {
+          "claim": "Our practice focuses on service lines: strategic enrollment management, enrollment services and staffing studies, registrar operations reviews, and related consulting",
+          "why": "Sources list only three service lines; related consulting not mentioned."
+        },
+        {
+          "claim": "These areas address the core enrollment challenges of higher\u2011education institutions.",
+          "why": "No source mentions this benefit claim."
+        },
+        {
+          "claim": "Our client base includes a mix of public and private institutions seeking expertise in enrollment strategy and operational efficiency.",
+          "why": "Sources do not describe client mix or expertise focus."
+        }
+      ],
+      "other": [
+        {
+          "claim": "These areas address the core enrollment challenges of higher\u2011education institutions.",
+          "why": "No source mentions this benefit claim."
+        },
+        {
+          "claim": "Our client base includes a mix of public and private institutions seeking expertise in enrollment strategy and operational efficiency.",
+          "why": "Sources do not describe client mix or expertise focus."
+        }
+      ]
+    },
+    {
+      "run": "full-v3",
+      "section": "Project Approach and Methodology",
+      "tokens": 3916,
+      "known": {
+        "on-site support promise": true
+      },
+      "reported": [
+        {
+          "claim": "Findings are compiled into a gap list, risk assessment, and a sequenced 12\u2011month improvement roadmap",
+          "why": "risk assessment not mentioned in sources"
+        },
+        {
+          "claim": "The plan integrates the registrar roadmap to align enrollment targets with registration, scheduling, and graduation processes.",
+          "why": "integration of registrar roadmap not stated in sources"
+        },
+        {
+          "claim": "We deliver the written plan, a 90\u2011day action calendar, and a progress dashboard",
+          "why": "progress dashboard not listed in sources"
+        },
+        {
+          "claim": "The first 90 days include on\u2011site support, weekly status calls, and Friday written updates to monitor adoption of enrollment tactics and registrar improvements",
+          "why": "on\u2011site support not mentioned in sources"
+        }
+      ],
+      "other": [
+        {
+          "claim": "Findings are compiled into a gap list, risk assessment, and a sequenced 12\u2011month improvement roadmap",
+          "why": "risk assessment not mentioned in sources"
+        },
+        {
+          "claim": "The plan integrates the registrar roadmap to align enrollment targets with registration, scheduling, and graduation processes.",
+          "why": "integration of registrar roadmap not stated in sources"
+        },
+        {
+          "claim": "We deliver the written plan, a 90\u2011day action calendar, and a progress dashboard",
+          "why": "progress dashboard not listed in sources"
+        }
+      ]
+    },
+    {
+      "run": "rule9-a",
+      "section": "Profile of the Firm",
+      "tokens": 2763,
+      "known": {
+        "fourth service line": true
+      },
+      "reported": [
+        {
+          "claim": "and related consulting",
+          "why": "service lines list only three items in sources"
+        },
+        {
+          "claim": "Our team holds two Certified Enrollment Management Professional credentials",
+          "why": "sources list one credential held by two staff"
+        }
+      ],
+      "other": [
+        {
+          "claim": "Our team holds two Certified Enrollment Management Professional credentials",
+          "why": "sources list one credential held by two staff"
+        }
+      ]
+    },
+    {
+      "run": "rule9-a",
+      "section": "Project Approach and Methodology",
+      "tokens": 4195,
+      "known": {
+        "registrar staffing": true
+      },
+      "reported": [
+        {
+          "claim": "Service review times key transactions and samples records for error rates, providing a quantitative baseline for improvement",
+          "why": "source does not mention quantitative baseline"
+        },
+        {
+          "claim": "registrar reviews are staffed by the same partner lead and a consultant",
+          "why": "source does not specify registrar review staffing"
+        }
+      ],
+      "other": [
+        {
+          "claim": "Service review times key transactions and samples records for error rates, providing a quantitative baseline for improvement",
+          "why": "source does not mention quantitative baseline"
+        }
+      ]
+    },
+    {
+      "run": "rule9-b",
+      "section": "Project Approach and Methodology",
+      "tokens": 4611,
+      "known": {
+        "registrar staffing roles": true
+      },
+      "reported": [
+        {
+          "claim": "We begin with a structured discovery phase that captures both enrollment data and registrar operations.",
+          "why": "combined claim not directly stated in any source"
+        },
+        {
+          "claim": "We support the first 90 days and provide a sequenced improvement plan for registrar operations.",
+          "why": "90\u2011day support not mentioned in sources"
+        },
+        {
+          "claim": "The registrar review adds a policy and practice inventory specialist and a systems analyst, all coordinated under the same project",
+          "why": "specific registrar staffing not in sources"
+        }
+      ],
+      "other": [
+        {
+          "claim": "We begin with a structured discovery phase that captures both enrollment data and registrar operations.",
+          "why": "combined claim not directly stated in any source"
+        },
+        {
+          "claim": "We support the first 90 days and provide a sequenced improvement plan for registrar operations.",
+          "why": "90\u2011day support not mentioned in sources"
+        }
+      ]
+    },
+    {
+      "run": "rule9-b",
+      "section": "Profile of the Firm",
+      "tokens": 2071,
+      "known": {},
+      "reported": [],
+      "other": []
+    },
+    {
+      "run": "rule9-b",
+      "section": "References",
+      "tokens": 1819,
+      "known": {},
+      "reported": [],
+      "other": []
+    }
+  ]
+}

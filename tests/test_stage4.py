@@ -176,9 +176,11 @@ SEM_RFP = "Address plan development and initial implementation of a strategic en
 
 def test_offtopic_methods_keeps_only_the_rfps_service_line():
     assert sorted(P.offtopic_methods(["firm.yaml"] + METHODS, PACK, SEM_RFP)) == sorted(METHODS[1:])
-    # nothing dropped: no RFP text, a single methodology, or an RFP that matches none of them
+    # nothing dropped: no RFP text, or an RFP that matches none of them
     assert P.offtopic_methods(METHODS, PACK, "") == []
-    assert P.offtopic_methods(METHODS[1:2], PACK, SEM_RFP) == []
+    # a section citing ONLY an off-topic methodology loses it too (compared with the best match in the whole pack)
+    assert P.offtopic_methods(METHODS[1:2], PACK, SEM_RFP) == METHODS[1:2]
+    assert P.offtopic_methods(METHODS[:1], PACK, SEM_RFP) == []
     assert P.offtopic_methods(METHODS, PACK, "Provide janitorial services.") == []
     # an RFP asking for two service lines keeps both
     both = "Develop a strategic enrollment plan and conduct a staffing study of enrollment offices (staffing levels)."
@@ -238,3 +240,11 @@ def test_section_requirements_ignore_filler_verbs():
     matrix = [{"id": "R4", "requirement": "Detail the Project Approach and Methodology: data analysis, plan development."},
               {"id": "R5", "requirement": "Provide at least three references for similar contracts performed within the last three years."}]
     assert [r["id"] for r in json.loads(P.section_inputs(row, matrix, PACK, [])["requirements"])] == ["R4"]
+
+
+def test_parse_unsupported_ignores_marker_table_rows_and_gap_admissions():
+    raw = json.dumps([
+        {"claim": "Discovery | [NOT ON FILE: start date] – [NOT ON FILE: end date]", "why": "no dates"},
+        {"claim": "Specific experience with land-grant institutions is not documented in the source files", "why": "x"},
+        {"claim": "We have no additional commitments that would limit capacity", "why": "no source"}])
+    assert [c["claim"] for c in P.parse_unsupported(raw)] == ["We have no additional commitments that would limit capacity"]

@@ -287,24 +287,33 @@ def _rfp_terms(text: str) -> list[str] | None:
     return [t.strip().strip("\"'") for t in m.group(1).split(",") if t.strip()] if m else None
 
 
-def offtopic_methods(files: list[str], pack: Path, rfp_text: str) -> list[str]:
-    """Cited methodology files whose service line the RFP does not ask for (the ones to drop before drafting).
-    Each methodology lists the RFP phrases that signal its service line (`rfp_terms`); a file is kept when its
-    match count is at least half the best one. Nothing is dropped when the RFP matches no methodology, when only
-    one methodology is cited, or for files without `rfp_terms`. Stops one service line's methods being blended
-    into another's (the registrar and staffing-study blocks leaking into an SEM RFP caused most inventions)."""
-    if not rfp_text:
-        return []
+def _method_scores(files, pack: Path, rfp_text: str) -> dict[str, int]:
+    """RFP-match score for each file that has `rfp_terms` (other files are left out)."""
     low, scores = rfp_text.lower(), {}
     for rel in files:
         p = pack_file(pack, rel)
         terms = _rfp_terms(p.read_text(errors="replace")) if p is not None else None
         if terms is not None:
             scores[rel] = sum(len(re.findall(rf"(?<![a-z]){re.escape(t.lower())}(?![a-z])", low)) for t in terms)
-    best = max(scores.values(), default=0)
-    if len(scores) < 2 or best == 0:
+    return scores
+
+
+def offtopic_methods(files: list[str], pack: Path, rfp_text: str) -> list[str]:
+    """Cited methodology files whose service line the RFP does not ask for (the ones to drop before drafting).
+    Each methodology lists the RFP phrases that signal its service line (`rfp_terms`); a cited file is kept when its
+    match count is at least half the best one **in the whole pack** (so a section citing only an off-topic
+    methodology loses it too). Nothing is dropped when the RFP matches no methodology, or for files without
+    `rfp_terms`. Stops one service line's methods being blended into another's (the registrar and staffing-study
+    blocks leaking into an SEM RFP caused most inventions)."""
+    if not rfp_text:
         return []
-    return [rel for rel, s in scores.items() if s * 2 < best]
+    cited = _method_scores(files, pack, rfp_text)
+    lib = pack / "library"
+    every = [f"library/{f.name}" for f in sorted(lib.glob("*.md"))] if lib.is_dir() else []
+    best = max(list(_method_scores(every, pack, rfp_text).values()) + list(cited.values()), default=0)
+    if best == 0:
+        return []
+    return [rel for rel, sc in cited.items() if sc * 2 < best]
 
 
 def section_inputs(row: dict, matrix: list[dict], pack: Path, notes: list[str], rfp_text: str = "") -> dict:
@@ -345,12 +354,18 @@ def section_inputs(row: dict, matrix: list[dict], pack: Path, notes: list[str], 
             "requirements": json.dumps(reqs)[:REQS_CAP], "notes": "\n".join(notes)[:NOTES_CAP], "draft_text": ""}
 
 
+NO_SOURCE = re.compile(r"\bnot (?:documented|described|provided|included|found|listed|stated)"
+                       r" in (?:the|our) source(?: file)?s?\b", re.I)
+
+
 def _is_gap_marker(claim: str, section_text: str = "") -> bool:
     """True if a reported 'claim' is really the drafter's own gap/escalation marker: the marker alone, the marker
     with a short label ("Resume: [NOT ON FILE: ...]"), or just the text inside a marker in the section."""
     c = claim.strip().rstrip(".")
-    if MARKER.search(c) and len(MARKER.sub("", c).split()) <= 2:
-        return True
+    if MARKER.search(c) and len(re.findall(r"[A-Za-z]{2,}", MARKER.sub("", c))) <= 5:
+        return True  # the marker with a short label or a table-row name around it
+    if NO_SOURCE.search(c):
+        return True  # "X is not documented in the source files": a true gap admission, not a firm claim
     inner = {" ".join((t or n).split()).lower().rstrip(".") for _, t, n in MARKER.findall(section_text or "")}
     return " ".join(c.split()).lower() in inner
 
