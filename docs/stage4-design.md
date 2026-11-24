@@ -45,7 +45,7 @@ A second LLM node checks every drafted section against the same sources the draf
 ## GUI and pipeline
 
 - Stage 4 is now a model stage (key `DIFY_STAGE4_KEY`). RUN needs an approved map. The assembled draft appears in the editable text pane; the person can still edit it, paste over it, or load a file (LOAD DRAFT FILE stays).
-- **Per-run cap:** at most `BASILISK_STAGE4_MAX` model-drafted sections (default 4) per RUN. Rows past the cap get `[[TO DRAFT]]`, and a second RUN does not redraft rows that already have text (REVISE redrafts everything).
+- **Per-run cap:** at most `BASILISK_STAGE4_MAX` model-drafted sections (default 6 since 2026-11-23; was 4, which left 1-2 sections of an 8-section RFP undrafted) per RUN. Rows past the cap get `[[TO DRAFT]]`, and a second RUN does not redraft rows that already have text (REVISE redrafts everything).
 - **Pacing:** calls run one after another. If Groq's per-minute cap trips past Dify's own retries, the GUI waits 60 s and tries that section once more.
 - **BACK TO DRAFT:** the Stage 6 fix list is passed as `notes` to every redrafted section.
 - The run log records Stage 4 as one result (`{"draft", "sections": [...]}`), so replay works as for other stages.

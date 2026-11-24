@@ -222,7 +222,7 @@ def forms_checklist(map_rows: list[dict], draft: str = "", matrix: list[dict] | 
 
 FIRM_PACK = Path(__file__).resolve().parents[2] / "firm-packs" / "meridian"
 SOURCES_CAP, REQS_CAP, NOTES_CAP, SECTION_CAP = 12000, 4000, 1500, 1500
-STAGE4_MAX_DEFAULT = 4
+STAGE4_MAX_DEFAULT = 6
 STOP = {"provide", "include", "including", "submit", "describe", "proposal", "proposals", "offeror", "should",
         "shall", "their", "there", "project", "projects", "services", "which", "these", "those", "within", "about", "other", "required", "firm's",
         "performed", "perform", "address", "addressing", "detail", "details", "least", "similar"}
