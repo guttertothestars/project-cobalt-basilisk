@@ -248,3 +248,16 @@ def test_parse_unsupported_ignores_marker_table_rows_and_gap_admissions():
         {"claim": "Specific experience with land-grant institutions is not documented in the source files", "why": "x"},
         {"claim": "We have no additional commitments that would limit capacity", "why": "no source"}])
     assert [c["claim"] for c in P.parse_unsupported(raw)] == ["We have no additional commitments that would limit capacity"]
+
+
+def test_parse_unsupported_ignores_gap_admission_wordings():
+    # uapb-8-d (2026-11-23): four true admissions the drafter wrote in its own words, plus two real inventions
+    raw = json.dumps([
+        {"claim": "the specific list of ongoing engagements is not documented in the provided files", "why": "x"},
+        {"claim": "The policy does not list an aggregate limit of $2,000,000; that information is not on file", "why": "x"},
+        {"claim": "Automobile liability coverage is not documented in the available insurance summary", "why": "x"},
+        {"claim": "Coverage that meets Arkansas statutory requirements is not shown in the source files", "why": "x"},
+        {"claim": "Our current client roster occupies a portion of that capacity", "why": "not in sources"},
+        {"claim": "Travel costs are not provided by the client", "why": "x"}])
+    assert [c["claim"] for c in P.parse_unsupported(raw)] == [
+        "Our current client roster occupies a portion of that capacity", "Travel costs are not provided by the client"]
