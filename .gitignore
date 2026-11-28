@@ -9,6 +9,7 @@ __pycache__/
 build/
 dist/
 *.spec
+!basilisk.spec
 # caches, run output
 .cache/
 eval/results/runs/

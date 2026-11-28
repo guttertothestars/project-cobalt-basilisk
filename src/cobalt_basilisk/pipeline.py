@@ -11,6 +11,7 @@ import json
 import os
 import platform
 import re
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -50,6 +51,18 @@ LED = {
 # ---------------------------------------------------------------- config
 
 
+def app_root() -> Path:
+    """Where bundled files live: the repo when run from source, the unpacked bundle when frozen by PyInstaller."""
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+    return Path(__file__).resolve().parents[2]
+
+
+def demo_dir() -> Path:
+    """Recorded demo takes shipped with the app (replay needs no keys and no network)."""
+    return app_root() / "eval" / "replays"
+
+
 def user_dir() -> Path:
     """Per-user folder for basilisk.ini and run logs (outside the repo)."""
     system = platform.system()
@@ -73,7 +86,7 @@ def load_config(env_file: Path | None = None, ini_file: Path | None = None) -> d
     basilisk.ini format:  [dify]  base_url = ...  stage2_key = app-...  stage3_key = app-...  stage4_key = app-...
     stage6_key = app-..."""
     cfg: dict[str, str] = {}
-    for p in [env_file] if env_file else [Path.cwd() / ".env", Path(__file__).resolve().parents[2] / ".env"]:
+    for p in [env_file] if env_file else [Path.cwd() / ".env", app_root() / ".env"]:
         if p and p.exists():
             for line in p.read_text().splitlines():
                 line = line.split("#", 1)[0].strip()
@@ -94,6 +107,26 @@ def load_config(env_file: Path | None = None, ini_file: Path | None = None) -> d
         if k.startswith(("DIFY_", "BASILISK_")) and v:
             cfg[k] = v
     return cfg
+
+
+def save_ini(values: dict[str, str], ini_file: Path | None = None) -> Path:
+    """Write basilisk.ini ([dify] section, INI_KEYS names) for users who should never open a text editor.
+    Blank values are dropped; anything else already in the file is kept."""
+    ini = ini_file or user_dir() / "basilisk.ini"
+    cp = configparser.ConfigParser()
+    if ini.exists():
+        cp.read(ini)
+    if not cp.has_section("dify"):
+        cp.add_section("dify")
+    for k in INI_KEYS:
+        v = (values.get(k) or "").strip()
+        if v:
+            cp.set("dify", k, v)
+        elif cp.has_option("dify", k):
+            cp.remove_option("dify", k)
+    with ini.open("w") as f:
+        cp.write(f)
+    return ini
 
 
 def missing_keys(cfg: dict) -> list[str]:
@@ -220,7 +253,7 @@ def forms_checklist(map_rows: list[dict], draft: str = "", matrix: list[dict] | 
 
 # ---------------------------------------------------------------- Stage 4: assemble + draft (docs/stage4-design.md)
 
-FIRM_PACK = Path(__file__).resolve().parents[2] / "firm-packs" / "meridian"
+FIRM_PACK = app_root() / "firm-packs" / "meridian"
 SOURCES_CAP, REQS_CAP, NOTES_CAP, SECTION_CAP = 12000, 4000, 1500, 1500
 STAGE4_MAX_DEFAULT = 6
 STOP = {"provide", "include", "including", "submit", "describe", "proposal", "proposals", "offeror", "should",

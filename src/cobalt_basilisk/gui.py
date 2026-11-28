@@ -20,8 +20,8 @@ import tkinter.font as tkfont
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from .pipeline import LED, STAGES, Replay, Session, call_stage, load_config, missing_keys, \
-    needs_model, read_document, user_dir
+from .pipeline import INI_KEYS, LED, STAGES, Replay, Session, call_stage, demo_dir, firm_pack, load_config, \
+    missing_keys, needs_model, read_document, save_ini, user_dir
 
 # ---------------------------------------------------------------- palette
 
@@ -199,7 +199,7 @@ class Deck:
         self.log("Deck ready. File > Open RFP to start, or File > Replay run log.")
         miss = missing_keys(self.cfg)
         if miss:
-            self.log("Live mode is missing: " + ", ".join(miss) + ". Replay still works.")
+            self.log("Live mode is missing: " + ", ".join(miss) + ". Add them under Help > Settings. Replay still works.")
         if replay_path:
             self.open_replay(Path(replay_path))
         elif rfp_path:
@@ -244,7 +244,7 @@ class Deck:
         vm.add_checkbutton(label="Reduce motion", variable=self.calm, command=self._draw_header)
         m.add_cascade(label="View", menu=vm)
         hm = tk.Menu(m, bg=PANEL, fg=TEXT, activebackground=AMBER, activeforeground=BG, tearoff=0)
-        hm.add_command(label="Settings check", command=self.settings_check)
+        hm.add_command(label="Settings (Dify link and keys)…", command=self.settings)
         m.add_cascade(label="Help", menu=hm)
         self.root.config(menu=m)
 
@@ -702,7 +702,9 @@ class Deck:
         self.log("EXPORTED " + " and ".join(str(f) for f in files))
 
     def ask_replay(self):
-        p = filedialog.askopenfilename(title="Replay run log", initialdir=str(user_dir() / "runs"),
+        runs = user_dir() / "runs"
+        start = runs if runs.exists() and any(runs.glob("*.json")) else demo_dir()
+        p = filedialog.askopenfilename(title="Replay run log (demo takes ship with the app)", initialdir=str(start),
                                        filetypes=[("Run log", "*.json")])
         if p:
             self.open_replay(Path(p))
@@ -848,12 +850,50 @@ class Deck:
 
         self._button(win, "SAVE", save).pack(pady=(0, 10))
 
-    def settings_check(self):
-        miss = missing_keys(self.cfg)
-        found = [k for k in ("DIFY_BASE_URL", "DIFY_STAGE2_KEY", "DIFY_STAGE3_HYBRID_KEY", "DIFY_STAGE6_KEY")
-                 if self.cfg.get(k)]
-        messagebox.showinfo("Settings", "Found: " + (", ".join(found) or "none") + "\nMissing: " +
-                            (", ".join(miss) or "none") + f"\n\nbasilisk.ini goes in: {user_dir()}")
+    SETTINGS_FIELDS = [("base_url", "Dify API base URL", "https://api.dify.ai/v1"),
+                       ("stage2_key", "Stage 2 app key (matrix)", "app-..."),
+                       ("stage3_key", "Stage 3 app key (map)", "app-..."),
+                       ("stage4_key", "Stage 4 app key (draft)", "app-..."),
+                       ("stage6_key", "Stage 6 app key (check)", "app-...")]
+
+    def settings(self):
+        """Paste the Dify link and app keys; saved to basilisk.ini in the user folder (never in the app)."""
+        win = tk.Toplevel(self.root, bg=BG)
+        win.title("SETTINGS")
+        win.transient(self.root)
+        tk.Label(win, text="Live runs need a Dify link and one key per stage. Replay needs none of this.",
+                 bg=BG, fg=TEXT, font=self.f_body).grid(row=0, column=0, columnspan=3, sticky="w", padx=12, pady=(12, 8))
+        entries: dict[str, tk.Entry] = {}
+        for i, (k, label, hint) in enumerate(self.SETTINGS_FIELDS, 1):
+            tk.Label(win, text=label, bg=BG, fg=TEXT, font=self.f_bold).grid(row=i, column=0, sticky="w", padx=12, pady=4)
+            e = tk.Entry(win, width=52, bg=PANEL, fg=TEXT, insertbackground=AMBER, font=self.f_body, relief="flat",
+                         show="" if k == "base_url" else "\u2022")
+            e.insert(0, self.cfg.get(INI_KEYS[k], ""))
+            e.grid(row=i, column=1, sticky="we", padx=(0, 6), pady=4)
+            tk.Label(win, text=hint, bg=BG, fg=TEXT, font=self.f_body).grid(row=i, column=2, sticky="w", padx=(0, 12))
+            entries[k] = e
+        show = tk.BooleanVar(value=False)
+
+        def toggle():
+            for k, e in entries.items():
+                if k != "base_url":
+                    e.config(show="" if show.get() else "\u2022")
+        tk.Checkbutton(win, text="Show keys", variable=show, command=toggle, bg=BG, fg=TEXT, selectcolor=PANEL,
+                       activebackground=BG, activeforeground=AMBER, font=self.f_body
+                       ).grid(row=len(entries) + 1, column=1, sticky="w")
+
+        def save():
+            ini = save_ini({k: e.get() for k, e in entries.items()})
+            self.cfg = load_config()
+            miss = missing_keys(self.cfg)
+            self.log(f"Settings saved to {ini}." + (f" Still missing: {', '.join(miss)}" if miss else " Live mode ready."))
+            win.destroy()
+            self.render()
+
+        row = len(entries) + 2
+        tk.Label(win, text=f"Saved to: {user_dir() / 'basilisk.ini'}", bg=BG, fg=TEXT, font=self.f_body
+                 ).grid(row=row, column=0, columnspan=3, sticky="w", padx=12, pady=(8, 0))
+        self._button(win, "SAVE", save).grid(row=row + 1, column=0, columnspan=3, pady=12)
 
     # ------------------------------------------------------------ boot
 
@@ -861,7 +901,7 @@ class Deck:
         """Real checks only (nothing here touches the network). (text, colour group)."""
         def row(label, value, ok=True):
             return (f"{label} {'.' * max(3, 34 - len(label))} {value}", "ok" if ok else "bad")
-        pack = Path(__file__).resolve().parents[2] / "firm-packs" / "meridian"
+        pack = firm_pack(self.cfg)
         blocks = [f for f in pack.rglob("*") if f.is_file() and f.suffix in (".md", ".yaml")
                   and f.name not in ("README.md", "PROVENANCE.md")] if pack.exists() else []
         home = str(Path.home())
@@ -954,12 +994,38 @@ class Deck:
         self.root.after(500, self._blink)
 
 
+def selftest() -> dict:
+    """What a packaged build can see, without opening a window (used by the release workflow)."""
+    from .export import export_session
+    from .pipeline import app_root
+    pack = firm_pack(load_config())
+    demos = sorted(p.name for p in demo_dir().glob("*.json"))
+    report = {"version": VERSION, "frozen": bool(getattr(sys, "frozen", False)), "app_root": str(app_root()),
+              "pack_files": sum(1 for f in pack.rglob("*") if f.is_file()) if pack.exists() else 0,
+              "demos": len(demos), "tk": tk.TkVersion}
+    if demos:  # one full export from a bundled take proves openpyxl + python-docx made it into the bundle
+        import tempfile
+        log = json.loads((demo_dir() / demos[0]).read_text())
+        s = Session(rfp_name=log.get("rfp_name", ""), draft=log.get("draft", ""), mode="replay")
+        for ev in log.get("events", []):
+            if ev.get("kind") == "result":
+                s.apply(ev["stage"], ev["outputs"])
+        with tempfile.TemporaryDirectory() as d:
+            report["export"] = [p.name for p in export_session(s, Path(d))]
+    report["ok"] = report["pack_files"] > 0 and report["demos"] > 0 and len(report.get("export", [])) == 2
+    return report
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Cobalt Basilisk RFP response deck")
     ap.add_argument("--replay", help="replay a saved run log (no network)")
     ap.add_argument("--rfp", help="preload an RFP file")
     ap.add_argument("--calm", action="store_true", help="reduced motion: no boot sequence, reels or rolling counter")
+    ap.add_argument("--selftest", metavar="OUT", help=argparse.SUPPRESS)  # packaging check: write a report, exit
     a = ap.parse_args(argv)
+    if a.selftest:
+        Path(a.selftest).write_text(json.dumps(selftest(), indent=2))
+        return
     root = tk.Tk()
     Deck(root, replay_path=a.replay, rfp_path=a.rfp, calm=a.calm)
     root.mainloop()

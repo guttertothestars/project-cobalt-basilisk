@@ -11,7 +11,7 @@ Before committing an export, check it has no secrets (`grep -i -E "app-[A-Za-z0-
 
 Everyone runs the pipeline in **their own** free Dify Cloud workspace with **their own** free model keys. Each person's keys have their own daily quota, so we can split eval runs between us (see the budget table in HANDOFF section 5).
 
-**0. Try it with no keys first (replay, no network, no tokens).**
+**0. Try it with no keys first (replay, no network, no tokens).** Non-developers: skip all of this and use the packaged app from Releases ([docs/QUICKSTART.md](../docs/QUICKSTART.md)). From source:
 ```
 git clone git@github.com:guttertothestars/project-cobalt-basilisk.git && cd project-cobalt-basilisk
 python3 -m venv .venv && . .venv/bin/activate && pip install -e .

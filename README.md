@@ -4,7 +4,7 @@ A model-neutral RFP response assistant for consulting firms. It reads an RFP, bu
 
 ISTM 6227 (GenAI with Business Applications), Fall 2026, Group 6.
 
-> **Status:** v0, all six stages wired (Stage 4 drafting new on 2026-11-17). **Teammates: start with [dify/README.md](dify/README.md) (setup).** [HANDOFF.md](HANDOFF.md) has the decision record, status, and next steps.
+> **Status:** v0, all six stages wired (Stage 4 drafting new on 2026-11-17). **Teammates: download the app from Releases and follow [docs/QUICKSTART.md](docs/QUICKSTART.md) (no programming needed).** Developers setting up their own Dify workspace: [dify/README.md](dify/README.md). Build the app yourself: `pip install -e . pyinstaller && pyinstaller --noconfirm basilisk.spec`; pushing a `v*` tag builds Windows, macOS and Linux releases (`.github/workflows/release.yml`). [HANDOFF.md](HANDOFF.md) has the decision record, status, and next steps.
 
 ## Layout
 
