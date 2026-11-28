@@ -209,7 +209,7 @@ Walker builds v0 and hands it to the team to pick apart. Team's first jobs: answ
 2. ~~Stage 4 rule 11~~ **Done 2026-11-28:** live in Dify; 2 smoke takes (E clean, F 2 capacity inventions + 2 Work Elements inventions, all caught). No further prompt fix planned for capacity: it is intermittent and the claim check catches it. Report it as the rules-vs-backstop finding.
 
 **Waiting on Walker (no tokens):**
-3. **Invite teammates and hand over v0.** `gh api -X PUT repos/guttertothestars/project-cobalt-basilisk/collaborators/<user>` for each; point them at `dify/README.md` (replay first, then setup). Apps to import: stage2_v1, stage3-hybrid, stage4 (8 nodes: claim check + rule 10), stage6, baseline (optional). Assign answer keys (`eval/answer-keys/README.md`) and the firm-pack plausibility review. Each teammate's keys add 200K Groq a day, which item 7 needs.
+3. **Hand over v0.** *Invites sent 2026-11-28 (Walker); teammates still need to accept and set up.* `gh api -X PUT repos/guttertothestars/project-cobalt-basilisk/collaborators/<user>` for each; point them at `dify/README.md` (replay first, then setup). Apps to import: stage2_v1, stage3-hybrid, stage4 (8 nodes: claim check + rule 10), stage6, baseline (optional). Assign answer keys (`eval/answer-keys/README.md`) and the firm-pack plausibility review. Each teammate's keys add 200K Groq a day, which item 7 needs.
 
 **Open fixes (cheapest first):**
 4b. Claim-check misses (small): unflagged embellishments in a cited sentence ("dedicated to client engagements"), assignments ("will act as partner lead"), and invented structure in tables. Note for the report; no fix planned.
