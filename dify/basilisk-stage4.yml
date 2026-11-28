@@ -376,6 +376,14 @@ workflow:
             write only [NOT ON FILE: <the work>] for it, never a sentence about what
             the sources lack, and do not stretch another step to cover it.
 
+            11. Capacity and commitments. Never state the firm''s capacity, availability,
+            workload, current client load or other commitments unless a source file
+            says it. Never write that facts "demonstrate" or "show" capacity, and
+            never promise to disclose, refine, confirm or update anything later. You
+            may list staff with the titles their bios give; do not say what role anyone
+            will play on this engagement unless a source says so. Where the RFP asks
+            for any of these, write [NOT ON FILE: <what is missing>].
+
 
             Return only the section body in Markdown. No heading, no preamble, no
             closing remarks, no code fences.
@@ -630,7 +638,7 @@ workflow:
       width: 242
       zIndex: 0
     viewport:
-      x: -444.0554323725055
-      y: -83.28603104212868
+      x: -355.0554323725057
+      y: -130.28603104212868
       zoom: 1.1086474501108645
   rag_pipeline_variables: []

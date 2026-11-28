@@ -354,7 +354,7 @@ def section_inputs(row: dict, matrix: list[dict], pack: Path, notes: list[str], 
             "requirements": json.dumps(reqs)[:REQS_CAP], "notes": "\n".join(notes)[:NOTES_CAP], "draft_text": ""}
 
 
-NO_SOURCE = re.compile(r"\bnot (?:documented|described|provided|included|found|listed|stated|shown|given|mentioned)"
+NO_SOURCE = re.compile(r"\bnot (?:documented|described|detailed|provided|included|found|listed|stated|shown|given|mentioned)"
                        r" in (?:the |our )?(?:provided |available |cited )?"
                        r"(?:source(?: file)?s?|files|documents|excerpts|(?:[\w-]+ )?summary)\b"
                        r"|\b(?:information|this|it) is not on file\b", re.I)

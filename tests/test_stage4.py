@@ -257,6 +257,7 @@ def test_parse_unsupported_ignores_gap_admission_wordings():
         {"claim": "The policy does not list an aggregate limit of $2,000,000; that information is not on file", "why": "x"},
         {"claim": "Automobile liability coverage is not documented in the available insurance summary", "why": "x"},
         {"claim": "Coverage that meets Arkansas statutory requirements is not shown in the source files", "why": "x"},
+        {"claim": "The KPI framework and selection process are not detailed in the available excerpts", "why": "x"},
         {"claim": "Our current client roster occupies a portion of that capacity", "why": "not in sources"},
         {"claim": "Travel costs are not provided by the client", "why": "x"}])
     assert [c["claim"] for c in P.parse_unsupported(raw)] == [
