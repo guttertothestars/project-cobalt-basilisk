@@ -204,7 +204,7 @@ Walker builds v0 and hands it to the team to pick apart. Team's first jobs: answ
 
 ## Next steps
 
-**Start here next session (Sunday 2026-11-29 or later).**
+**Start here next session (Sunday 2026-11-29 or later).** An overnight timer (`basilisk-overnight-eval`, 3:15 AM ET Sunday, `scripts/overnight_eval.sh`) should have finished the Gemini half of the final eval: check `eval/results/overnight-2026-11-29.log` (last line says how many of 24 runs are still to do). If any are left, rerun the script.
 
 **Quota:** ~85K Groq used ~4:40-4:55 PM ET Saturday 2026-11-28 (rolling 24 h); ~115K left until it frees from ~4:40 PM ET Sunday. Gemini: **daily quota used up** (final eval run 1); resets at 3 AM ET. Costs: a full roswell-7 run is 31-41K Groq; a full uapb-8 run is ~52K at cap 4, ~65K at cap 6; Stages 4+6 only on saved Stage 2-3 results is ~32K (cap 4) or ~43K (cap 6).
 
