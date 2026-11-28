@@ -235,6 +235,8 @@ class Deck:
         fm.add_command(label="New live session", command=self.new_session)
         fm.add_command(label="Show run-log folder", command=lambda: self.log(f"Run logs: {user_dir() / 'runs'}"))
         fm.add_separator()
+        fm.add_command(label="Export matrix + draft…", command=self.ask_export)
+        fm.add_separator()
         fm.add_command(label="Quit", command=self.root.destroy)
         m.add_cascade(label="File", menu=fm)
         vm = tk.Menu(m, bg=PANEL, fg=TEXT, activebackground=AMBER, activeforeground=BG, tearoff=0,
@@ -679,6 +681,25 @@ class Deck:
             if self.unlocked >= 4:
                 self.view = 4
             self.render()
+
+    def ask_export(self):
+        """Write the .xlsx tracker and .docx draft for whatever the session holds so far (live or replay)."""
+        self._grab_draft()  # keep hand edits made in the draft view
+        ss = self.session
+        if not (ss.matrix or ss.map_rows or ss.draft):
+            messagebox.showinfo("Nothing to export", "Run at least Stage 2 first.")
+            return
+        d = filedialog.askdirectory(title="Export to folder", initialdir=str(Path.home()))
+        if not d:
+            return
+        src = self.replay.path.name if self.replay else (ss.log_path.name if ss.log_path else "")
+        try:
+            from .export import export_session
+            files = export_session(ss, Path(d), source=src)
+        except Exception as e:  # noqa: BLE001  (show any failure; never crash the GUI)
+            messagebox.showerror("Export failed", str(e))
+            return
+        self.log("EXPORTED " + " and ".join(str(f) for f in files))
 
     def ask_replay(self):
         p = filedialog.askopenfilename(title="Replay run log", initialdir=str(user_dir() / "runs"),
