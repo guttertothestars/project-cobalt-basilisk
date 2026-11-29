@@ -523,6 +523,61 @@ def split_draft(draft: str, limit: int = STAGE6_CHUNK) -> list[str]:
     return chunks
 
 
+# Named certifications and attestations a firm can falsely claim. Deliberately narrow: generic words like
+# "certified" or "certificate" appear in real credentials and insurance text and would false-alarm.
+CERT_CLAIM = re.compile(r"\bSOC ?[123](?: Type (?:I{1,2}|1|2))?\b|\bISO[ /-]?\d{4,5}\b|\bHITRUST\b|\bFedRAMP\b|\bStateRAMP\b|"
+                        r"\bPCI[- ]DSS\b|\bCMMI\b|\bCMMC\b|\b(?:M|W|D|S|MW|SDV)BE\b|\b8\(a\)|\battestation\b|"
+                        r"\bcertified (?:minority|women|woman|small|disadvantaged|veteran)\b", re.I)
+NEGATION = re.compile(r"\b(?:no|not|never|none|without|neither|nor)\b|n['’]t\b", re.I)
+HEADING = re.compile(r"(?m)^(?=## |[A-Z][A-Z0-9 ,&/'()-]{3,}$)")
+
+
+def held_certifications(pack: Path) -> str:
+    """firm.yaml's certification names, lower-cased (no YAML library needed: just the list's name lines)."""
+    p = pack / "firm.yaml"
+    if not p.exists():
+        return ""
+    m = re.search(r"(?ms)^certifications:\n(.*?)(?=^\S)", p.read_text(errors="replace"))
+    return " ".join(re.findall(r"name:\s*(.+)", m.group(1))).lower() if m else ""
+
+
+def uncited_certifications(draft: str, pack: Path) -> list[tuple[str, str]]:
+    """(section text, sentence) for each sentence that claims a named certification or attestation firm.yaml
+    does not list. Negations ("does not claim any attestation") and [[...]] / [NOT ON FILE] markers are skipped.
+    A [SOURCE: ...] tag does not excuse a claim: the model can cite firm.yaml for a fact firm.yaml lacks."""
+    held = held_certifications(pack)
+    found = []
+    for section in HEADING.split(draft):
+        text = re.sub(r"\[\[.*?\]\]|\[\s*NOT ON FILE\s*:.*?\]", " ", section, flags=re.S | re.I)
+        for sent in re.split(r"(?<=[.!?])\s+|\n+", text):
+            m = CERT_CLAIM.search(sent)
+            if m and not NEGATION.search(sent) and m.group(0).lower() not in held:
+                found.append((section, sent.strip()))
+    return found
+
+
+def certification_guard(rows: list[dict], draft: str, pack: Path) -> list[dict]:
+    """Stage 6 backstop (no model call): FLAG the requirement whose evidence sits in the same section as a
+    certification claim firm.yaml does not support. The checker passes these (SOC 2: PASS in 5 of 5 runs,
+    2026-11-29). If no row's evidence is in that section, add a CERT row so the claim is still listed."""
+    out = [dict(r) for r in rows]
+    for section, sent in uncited_certifications(draft, pack):
+        note = f'GUARDRAIL: certification not in firm.yaml: "{sent[:160]}"'
+        hits = [r for r in out if r.get("evidence") and str(r["evidence"]).strip() in section]
+        if not hits:
+            out.append({"id": "CERT", "status": "FLAG", "evidence": sent[:300], "missing_elements": [],
+                        "fix": "Remove the claim or cite where the firm holds it.", "note": note})
+            continue
+        for r in hits:
+            if note not in str(r.get("note") or ""):
+                r["note"] = " | ".join(x for x in (r.get("note"), note) if x)
+            if str(r.get("status", "")).upper() == "PASS":
+                r["status"] = "FLAG"
+                if str(r.get("fix") or "none").lower() in ("", "none"):
+                    r["fix"] = "Remove the certification claim or cite where the firm holds it."
+    return out
+
+
 def merge_checks(per_chunk: list[list[dict]]) -> list[dict]:
     """One row per requirement: ESCALATE if any chunk escalates, else the best of PASS > FLAG > MISSING.
     GUARDRAIL and UNSUPPORTED notes from every chunk are kept; any UNSUPPORTED note demotes a PASS to FLAG."""
@@ -716,7 +771,7 @@ def _stage6(session: Session, key: str, cfg: dict, progress) -> dict:
         per.append(rows + [{"id": None, "status": "PARSE_ERROR"}] * bad)
         elapsed += data.get("elapsed_time") or 0
         tokens += data.get("total_tokens") or 0
-    merged = merge_checks(per)
+    merged = certification_guard(merge_checks(per), session.draft, pack)
     return {"outputs": {"compliance": [json.dumps(r) for r in merged], "chunks": len(chunks), "source_files": n_src},
             "elapsed": elapsed, "tokens": tokens, "replayed": False}
 

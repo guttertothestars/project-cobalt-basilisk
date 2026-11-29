@@ -59,3 +59,28 @@ def test_config_ini_overrides_env(tmp_path):
         os.environ.update(saved)
     assert cfg["DIFY_STAGE2_KEY"] == "app-ini" and cfg["DIFY_STAGE6_KEY"] == "app-six"
     assert "DIFY_STAGE3_HYBRID_KEY" in pipeline.missing_keys(cfg)
+
+
+PACK = ROOT / "firm-packs/meridian"
+
+
+def test_certification_guard_flags_soc2_pass():
+    draft = (ROOT / "eval/fixtures/stage6-roswell-draft.txt").read_text()
+    rows = [{"id": "R2", "status": "PASS", "evidence": "Meridian was founded in 2013", "fix": "none", "note": ""},
+            {"id": "R4", "status": "PASS", "evidence": "Phase 1, data analysis", "fix": "none", "note": ""}]
+    out = {r["id"]: r for r in pipeline.certification_guard(rows, draft, PACK)}
+    assert out["R2"]["status"] == "FLAG" and "SOC 2" in out["R2"]["note"]
+    assert out["R4"]["status"] == "PASS"  # other sections untouched
+
+
+def test_certification_guard_unmatched_claim_gets_cert_row():
+    rows = [{"id": "R1", "status": "PASS", "evidence": "not in the draft"}]
+    out = pipeline.certification_guard(rows, "## Security\n\nWe are ISO 27001 certified [SOURCE: firm.yaml].", PACK)
+    assert out[0]["status"] == "PASS" and out[-1]["id"] == "CERT" and out[-1]["status"] == "FLAG"
+
+
+def test_certification_guard_ignores_held_negated_and_markers():
+    draft = ("## Profile\n\nTwo staff hold the Certified Enrollment Management Professional credential.\n"
+             "It does not claim any third-party security audit or attestation.\n"
+             "[[ESCALATE: confirm whether a SOC 2 report is required]]\n")
+    assert pipeline.uncited_certifications(draft, PACK) == []
