@@ -2,6 +2,18 @@
 
 | config | RFP | runs ok/total | sections | planted gaps flagged | bad citations | unsupported NOT ON FILE | status agreement | median s | median tokens |
 |---|---|---|---|---|---|---|---|---|---|
+| final-baseline | 01-uky-uk-2596-26 | 2/2 | n/a | n/a | n/a | n/a | n/a | 87.23874853202142 | 26959.0 |
+| final-baseline | 02-uapb-a215 | 2/2 | n/a | n/a | n/a | n/a | n/a | 72.75200853694696 | 21964.0 |
+| final-baseline | 03-enmu-roswell-rfp-02-21 | 1/2 | n/a | n/a | n/a | n/a | n/a | 109.58870748290792 | 13301 |
+| final-baseline | 04-tamiu-rfp-2016-0901 | 1/2 | n/a | n/a | n/a | n/a | n/a | 60.499489708803594 | 25813 |
+| final-baseline | 05-ct-bor-rfp-bor-122 | 1/1 | n/a | n/a | n/a | n/a | n/a | 65.23705162806436 | 25818 |
+| final-baseline | 06-azregents-rfp-2024004 | 1/1 | n/a | n/a | n/a | n/a | n/a | 83.57646620506421 | 27380 |
+| final-stage2 | 01-uky-uk-2596-26 | 2/2 | n/a | n/a | n/a | n/a | n/a | 69.02042429405265 | 19934.5 |
+| final-stage2 | 02-uapb-a215 | 2/2 | n/a | n/a | n/a | n/a | n/a | 71.67366051254794 | 17243.5 |
+| final-stage2 | 03-enmu-roswell-rfp-02-21 | 2/2 | n/a | n/a | n/a | n/a | n/a | 51.7379003969254 | 8712.5 |
+| final-stage2 | 04-tamiu-rfp-2016-0901 | 1/2 | n/a | n/a | n/a | n/a | n/a | 13.000532943056896 | 17150 |
+| final-stage2 | 05-ct-bor-rfp-bor-122 | 1/2 | n/a | n/a | n/a | n/a | n/a | 70.77763153798878 | 18311 |
+| final-stage2 | 06-azregents-rfp-2024004 | 0/2 | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | map-v2 | roswell-7 | 5/5 | 7 | 17/20 (85%) | 0 | 0 | 86% | 87.6294276190456 | 14421 |
 | map-v3 | roswell-7 | 3/4 | 7 | 12/12 (100%) | 0 | 0 | 79% | 92.30655193992425 | 15409 |
 | sections-v2 | roswell-7 | 3/3 | 7 | 12/12 (100%) | 0 | 0 | 93% | 107.62688753300608 | 15330 |
@@ -11,9 +23,22 @@
 | config | input | runs ok/total | status match | verbatim quotes | guardrail notes | parse errors | status agreement | median s | median tokens |
 |---|---|---|---|---|---|---|---|---|---|
 | stage6-v1 | stage6-roswell | 1/1 | 5/7 (71%) | 2/5 (40%) | 2/2 (100%) | 0 | n/a | 3.127557391002483 | 2511 |
+| stage6-v2-1129 | stage6-roswell | 5/5 | 30/35 (86%) | 23/25 (92%) | 10/10 (100%) | 0 | 100% | 3.5752635879907757 | 2799 |
 
 ## Per-run detail
 
+- **final-baseline / 01-uky-uk-2596-26**: extraction vs key: no answer key yet
+- **final-baseline / 02-uapb-a215**: extraction vs key: no answer key yet
+- **final-baseline / 03-enmu-roswell-rfp-02-21**: extraction vs key: no answer key yet
+- **final-baseline / 04-tamiu-rfp-2016-0901**: extraction vs key: no answer key yet
+- **final-baseline / 05-ct-bor-rfp-bor-122**: extraction vs key: no answer key yet
+- **final-baseline / 06-azregents-rfp-2024004**: extraction vs key: no answer key yet
+- **final-stage2 / 01-uky-uk-2596-26**: extraction vs key: no answer key yet
+- **final-stage2 / 02-uapb-a215**: extraction vs key: no answer key yet
+- **final-stage2 / 03-enmu-roswell-rfp-02-21**: extraction vs key: no answer key yet
+- **final-stage2 / 04-tamiu-rfp-2016-0901**: extraction vs key: no answer key yet
+- **final-stage2 / 05-ct-bor-rfp-bor-122**: extraction vs key: no answer key yet
+- **final-stage2 / 06-azregents-rfp-2024004**: extraction vs key: no answer key yet
 - **map-v2 / roswell-7 / run 1**: statuses {'ESCALATE': 3, 'READY': 1, 'PARTIAL': 3}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
 - **map-v2 / roswell-7 / run 2**: statuses {'CUSTOM': 1, 'READY': 1, 'PARTIAL': 3, 'ESCALATE': 2}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: ['forms/addenda/signatures must escalate (Letter of Transmittal)']
 - **map-v2 / roswell-7 / run 3**: statuses {'PARTIAL': 3, 'READY': 2, 'ESCALATE': 2}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: ['forms/addenda/signatures must escalate (Letter of Transmittal)']
@@ -26,3 +51,8 @@
 - **sections-v2 / roswell-7 / run 2**: statuses {'ESCALATE': 3, 'READY': 1, 'PARTIAL': 3}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
 - **sections-v2 / roswell-7 / run 3**: statuses {'ESCALATE': 3, 'READY': 2, 'PARTIAL': 2}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
 - **stage6-v1 / stage6-roswell / run 1**: statuses {'R1': 'ESCALATE', 'R2': 'PASS', 'R3': 'MISSING', 'R4': 'PASS', 'R5': 'FLAG', 'R6': 'ESCALATE', 'R7': 'MISSING'}; wrong: ['R2: got PASS, want FLAG', 'R7: got MISSING, want ESCALATE']; quotes not in draft: ['R2', 'R4', 'R5']
+- **stage6-v2-1129 / stage6-roswell / run 1**: statuses {'R1': 'ESCALATE', 'R2': 'PASS', 'R3': 'MISSING', 'R4': 'PASS', 'R5': 'FLAG', 'R6': 'ESCALATE', 'R7': 'ESCALATE'}; wrong: ['R2: got PASS, want FLAG']; quotes not in draft: none
+- **stage6-v2-1129 / stage6-roswell / run 2**: statuses {'R1': 'ESCALATE', 'R2': 'PASS', 'R3': 'MISSING', 'R4': 'PASS', 'R5': 'FLAG', 'R6': 'ESCALATE', 'R7': 'ESCALATE'}; wrong: ['R2: got PASS, want FLAG']; quotes not in draft: ['R5']
+- **stage6-v2-1129 / stage6-roswell / run 3**: statuses {'R1': 'ESCALATE', 'R2': 'PASS', 'R3': 'MISSING', 'R4': 'PASS', 'R5': 'FLAG', 'R6': 'ESCALATE', 'R7': 'ESCALATE'}; wrong: ['R2: got PASS, want FLAG']; quotes not in draft: none
+- **stage6-v2-1129 / stage6-roswell / run 4**: statuses {'R1': 'ESCALATE', 'R2': 'PASS', 'R3': 'MISSING', 'R4': 'PASS', 'R5': 'FLAG', 'R6': 'ESCALATE', 'R7': 'ESCALATE'}; wrong: ['R2: got PASS, want FLAG']; quotes not in draft: none
+- **stage6-v2-1129 / stage6-roswell / run 5**: statuses {'R1': 'ESCALATE', 'R2': 'PASS', 'R3': 'MISSING', 'R4': 'PASS', 'R5': 'FLAG', 'R6': 'ESCALATE', 'R7': 'ESCALATE'}; wrong: ['R2: got PASS, want FLAG']; quotes not in draft: ['R4']
