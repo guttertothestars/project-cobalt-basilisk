@@ -76,3 +76,13 @@ def test_matrix_risk_column_from_v2_mandatory(tmp_path):
         {"id": "R2", "requirement": "Describe experience", "source": "5.2", "mandatory": "false"},
         {"id": "R3", "requirement": "v1 row, no field", "source": "2"}])
     assert [r[1] for r in X.matrix_rows(s)] == ["⚠", "", ""]
+
+
+def test_risk_flag_trims_post_award_terms():
+    from cobalt_basilisk.pipeline import risk_flag
+    t = lambda req: {"requirement": req, "type": "terms", "mandatory": True}  # noqa: E731
+    assert not risk_flag(t("Maintain Commercial Automobile Liability insurance of $1,000,000"))
+    assert not risk_flag(t("Email all invoices referencing Contract number to Accounting"))
+    assert risk_flag(t("Unconditionally accept all requirements without taking exception"))
+    assert risk_flag(t("Submit any requests for changes to terms with the Offer under Tab 11"))
+    assert risk_flag({"requirement": "Maintain insurance", "type": "submission", "mandatory": True})

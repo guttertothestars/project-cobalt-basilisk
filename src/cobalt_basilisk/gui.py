@@ -20,7 +20,7 @@ import tkinter.font as tkfont
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from .pipeline import INI_KEYS, LED, STAGES, is_mandatory, Replay, Session, call_stage, demo_dir, firm_pack, load_config, \
+from .pipeline import INI_KEYS, LED, STAGES, is_mandatory, risk_flag, Replay, Session, call_stage, demo_dir, firm_pack, load_config, \
     missing_keys, needs_model, read_document, save_ini, user_dir
 
 # ---------------------------------------------------------------- palette
@@ -507,7 +507,7 @@ class Deck:
         self.layout("table")
         self.tools_for([])
         rows = self.session.matrix
-        risk = [is_mandatory(r) for r in rows]
+        risk = [risk_flag(r) for r in rows]
         self.table([("risk", "⚠", 34), ("id", "#", 50), ("req", "REQUIREMENT", 640), ("type", "TYPE", 100),
                     ("src", "RFP SOURCE", 220)],
                    [("⚠" if m else "", r["id"], clip(r.get("requirement"), 130), r.get("type", ""),
@@ -582,9 +582,11 @@ class Deck:
         v = self.view
         if v == 2:
             r = self.session.matrix[i]
-            out = (f"{'⚠ ' if is_mandatory(r) else ''}{r['id']}  {r.get('requirement', '')}\n\n"
+            out = (f"{'⚠ ' if risk_flag(r) else ''}{r['id']}  {r.get('requirement', '')}\n\n"
                    f"Source: {r.get('source', '—')}" + (f"\nType: {r['type']}" if r.get("type") else "")
-                   + ("\nDisqualification risk: missing this could get the proposal rejected." if is_mandatory(r) else ""))
+                   + ("\nDisqualification risk: missing this could get the proposal rejected." if risk_flag(r) else "")
+                   + ("\n(Marked mandatory by Stage 2; ⚠ hidden because it reads as a contract term after award.)"
+                      if is_mandatory(r) and not risk_flag(r) else ""))
         elif v == 3:
             r = self.session.map_rows[i]
             gaps = "\n".join(f"  • {g}" for g in r.get("gaps") or []) or "  none"

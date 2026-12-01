@@ -9,7 +9,7 @@ import datetime as dt
 import re
 from pathlib import Path
 
-from .pipeline import Session, is_mandatory
+from .pipeline import Session, risk_flag
 
 # Status -> fill colour (Excel's own conditional-format palette: readable in light and dark themes)
 RED, AMBER, GREEN = "FFC7CE", "FFEB9C", "C6EFCE"
@@ -41,7 +41,7 @@ def matrix_rows(s: Session) -> list[list[str]]:
     rows = []
     for r in s.matrix:
         c = checks.get(r.get("id"), {})
-        rows.append([r.get("id", ""), "⚠" if is_mandatory(r) else "", r.get("requirement", ""), r.get("source", ""), c.get("status", ""),
+        rows.append([r.get("id", ""), "⚠" if risk_flag(r) else "", r.get("requirement", ""), r.get("source", ""), c.get("status", ""),
                      c.get("evidence", ""), _join(c.get("missing_elements")), c.get("fix", ""), c.get("note", ""),
                      "", ""])
     return rows

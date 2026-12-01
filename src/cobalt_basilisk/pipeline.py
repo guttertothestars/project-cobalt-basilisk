@@ -165,6 +165,23 @@ def is_mandatory(row: dict) -> bool:
     return v is True or str(v).strip().lower() in ("true", "yes", "1")
 
 
+# A contract-terms or process row keeps the risk marker only if it ties itself to the proposal or to rejection.
+# Stage 2 v2 marks most contract clauses mandatory (Arizona: 81 of 97 rows), which drowns the marker; this
+# trims post-award obligations (insurance limits, invoicing, use of marks) and leaves the stage's output unchanged.
+RISK_TERMS = re.compile(r"\b(reject|disqualif|non-?responsive|with (?:the|its|your|their) (?:offer|proposal|response|bid)"
+                        r"|in the (?:offer|proposal)|submit|sign|notari|certif|acknowledg|accept|alter|exception|deviation)",
+                        re.I)
+
+
+def risk_flag(row: dict) -> bool:
+    """Show the ⚠ disqualification-risk marker on this matrix row?"""
+    if not is_mandatory(row):
+        return False
+    if str(row.get("type", "")).strip().lower() in ("terms", "process"):
+        return bool(RISK_TERMS.search(str(row.get("requirement", ""))))
+    return True
+
+
 def parse_matrix(outputs: dict) -> list[dict]:
     """Stage 2 output -> rows with id, requirement, source."""
     raw = outputs.get("requirements")
