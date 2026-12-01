@@ -20,7 +20,7 @@ import tkinter.font as tkfont
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from .pipeline import INI_KEYS, LED, STAGES, Replay, Session, call_stage, demo_dir, firm_pack, load_config, \
+from .pipeline import INI_KEYS, LED, STAGES, is_mandatory, Replay, Session, call_stage, demo_dir, firm_pack, load_config, \
     missing_keys, needs_model, read_document, save_ini, user_dir
 
 # ---------------------------------------------------------------- palette
@@ -507,11 +507,15 @@ class Deck:
         self.layout("table")
         self.tools_for([])
         rows = self.session.matrix
-        self.table([("id", "#", 50), ("req", "REQUIREMENT", 700), ("src", "RFP SOURCE", 260)],
-                   [(r["id"], clip(r.get("requirement"), 140), clip(r.get("source"), 60)) for r in rows],
-                   ["warn"] * len(rows))
-        self.set_text(f"{len(rows)} requirements. Select a row for detail. EDIT to fix the list by hand, "
-                      "REVISE to re-run." if rows else "Not run yet. Press ▶ RUN.")
+        risk = [is_mandatory(r) for r in rows]
+        self.table([("risk", "⚠", 34), ("id", "#", 50), ("req", "REQUIREMENT", 640), ("type", "TYPE", 100),
+                    ("src", "RFP SOURCE", 220)],
+                   [("⚠" if m else "", r["id"], clip(r.get("requirement"), 130), r.get("type", ""),
+                     clip(r.get("source"), 50)) for r, m in zip(rows, risk)],
+                   ["bad" if m else "warn" for m in risk])
+        self.set_text(f"{len(rows)} requirements, {sum(risk)} marked ⚠ (missing one could disqualify the bid). "
+                      "Select a row for detail. EDIT to fix the list by hand, REVISE to re-run."
+                      if rows else "Not run yet. Press ▶ RUN.")
 
     def _render_3(self):
         self.layout("table")
@@ -578,7 +582,9 @@ class Deck:
         v = self.view
         if v == 2:
             r = self.session.matrix[i]
-            out = f"{r['id']}  {r.get('requirement', '')}\n\nSource: {r.get('source', '—')}"
+            out = (f"{'⚠ ' if is_mandatory(r) else ''}{r['id']}  {r.get('requirement', '')}\n\n"
+                   f"Source: {r.get('source', '—')}" + (f"\nType: {r['type']}" if r.get("type") else "")
+                   + ("\nDisqualification risk: missing this could get the proposal rejected." if is_mandatory(r) else ""))
         elif v == 3:
             r = self.session.map_rows[i]
             gaps = "\n".join(f"  • {g}" for g in r.get("gaps") or []) or "  none"

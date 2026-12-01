@@ -45,6 +45,10 @@ q = evalkit.score_requirements(out, key)
 assert q["recall"] == 2 / 3 and q["mandatory_recall"] == 1.0 and q["missed"] == ["R3"], q
 assert abs(q["precision"] - 2 / 3) < 1e-9, q
 print("ok stage2")
+draft = {"text": "# Letter\nWe enclose a signed letter of transmittal.\n\n## References\nSee section C.\nFont is Arial."}
+c = evalkit.score_coverage(draft, key)
+assert c["missed"] == ["R2", "R3"] and c["mandatory_coverage"] == 0.5 and abs(c["coverage"] - 1 / 3) < 1e-9, c
+print("ok coverage")
 
 
 def test_score_compliance_against_expected():

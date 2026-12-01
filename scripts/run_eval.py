@@ -106,6 +106,11 @@ def pct(x):
     return "n/a" if x is None else f"{100 * x:.0f}%"
 
 
+def mean_or_none(xs):
+    xs = [x for x in xs if x is not None]
+    return statistics.mean(xs) if xs else None
+
+
 def cmd_score(a):
     pack = evalkit.Pack(a.pack)
     groups = collections.defaultdict(list)  # (config, rfp) -> run records
@@ -147,10 +152,18 @@ def cmd_score(a):
         else:  # Stage 2 / baseline style outputs
             keyf = KEYS / f"{rfp}.json"
             key = json.loads(keyf.read_text()) if keyf.exists() else None
-            sc = [evalkit.score_requirements(r["outputs"], key) for r in ok] if key else []
-            extra = (f"recall {pct(statistics.mean(s['recall'] for s in sc))}, mandatory recall "
-                     f"{pct(statistics.mean(s['mandatory_recall'] for s in sc if s['mandatory_recall'] is not None))}, precision "
-                     f"{pct(statistics.mean(s['precision'] for s in sc if s['precision'] is not None))}" if sc else "no answer key yet")
+            if key and ok and all(r.get("app") == "baseline" for r in ok):  # a proposal draft, not a list
+                cv = [evalkit.score_coverage(r["outputs"], key) for r in ok]
+                extra = (f"key items addressed in the draft {pct(mean_or_none(c['coverage'] for c in cv))}, "
+                         f"mandatory {pct(mean_or_none(c['mandatory_coverage'] for c in cv))} "
+                         f"(addressed, not checked for compliance)")
+                sc = []
+            else:
+                sc = [evalkit.score_requirements(r["outputs"], key) for r in ok] if key else []
+                extra = None
+            extra = extra or (f"recall {pct(mean_or_none(s['recall'] for s in sc))}, mandatory recall "
+                     f"{pct(mean_or_none(s['mandatory_recall'] for s in sc))}, precision "
+                     f"{pct(mean_or_none(s['precision'] for s in sc))}" if sc else "no answer key yet")
             lines.append(f"| {config} | {rfp} | {len(ok)}/{len(recs)} | n/a | n/a | n/a | n/a | n/a "
                          f"| {statistics.median(r['elapsed'] for r in ok if r.get('elapsed')) if ok else 'n/a'} "
                          f"| {statistics.median(r['tokens'] for r in ok if r.get('tokens')) if ok else 'n/a'} |")

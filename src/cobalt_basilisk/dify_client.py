@@ -38,5 +38,14 @@ def extract_json(text: str):
     import re
 
     text = text.split("</think>")[-1].strip()
-    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
-    return json.loads(text)
+    try:
+        return json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", text))
+    except json.JSONDecodeError:
+        # prose before or after the JSON (e.g. a heading line): take the fenced block, else the outer {...}
+        fenced = re.search(r"```(?:json)?\s*(.*?)\s*```", text, re.S)
+        if fenced:
+            return json.loads(fenced.group(1))
+        start, end = text.find("{"), text.rfind("}")
+        if start == -1 or end < start:
+            raise
+        return json.loads(text[start:end + 1])

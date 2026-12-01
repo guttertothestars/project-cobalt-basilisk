@@ -1,0 +1,282 @@
+{
+ "rfp": "02-uapb-a215",
+ "status": "DRAFT: AI-assisted, pending human check",
+ "requirements": [
+  {
+   "id": "R01",
+   "text": "Deliver proposal to UAPB Office of Procurement on or before March 3, 2026, 11:00 a.m. CST deadline",
+   "mandatory": true,
+   "source": "Cover page, p. 1; Sec. 1.3 Solicitation Schedule, p. 3"
+  },
+  {
+   "id": "R02",
+   "text": "Hard-copy delivery by mail (P.O. Box 4979) or messenger to Office of Procurement, Administration Bldg. Room 102, Pine Bluff, AR 71601",
+   "mandatory": true,
+   "source": "Cover page, Delivery of Response Documents, p. 1"
+  },
+  {
+   "id": "R03",
+   "text": "Sealed outer packaging marked with solicitation number, bid opening date and time, and contractor name and return address",
+   "mandatory": false,
+   "source": "Cover page, Proposal's Outer Packaging, p. 1"
+  },
+  {
+   "id": "R04",
+   "text": "Original signed Proposal Signature Page, signed by an official authorized to bind the firm",
+   "mandatory": true,
+   "source": "Sec. 1.6.A.1.a, p. 4; Sec. 1.9, p. 5"
+  },
+  {
+   "id": "R05",
+   "text": "One (1) original hard copy of the proposal response package (Technical Proposal Packet)",
+   "mandatory": true,
+   "source": "Sec. 1.6.A.1.b, p. 4"
+  },
+  {
+   "id": "R06",
+   "text": "Technical Proposal response to the Information for Evaluation section, written in English",
+   "mandatory": true,
+   "source": "Sec. 1.6.A.1.b.i, p. 4"
+  },
+  {
+   "id": "R07",
+   "text": "Completed Official Bid Price Sheet (cost section) with pricing in U.S. dollars and cents; all pricing on the price sheet",
+   "mandatory": true,
+   "source": "Sec. 1.6.A.1.b.ii, p. 4; Sec. 2.5.6, p. 14"
+  },
+  {
+   "id": "R08",
+   "text": "Do not alter any solicitation document language or the Official Proposal Price Sheet",
+   "mandatory": true,
+   "source": "Sec. 1.13.2-3, p. 6"
+  },
+  {
+   "id": "R09",
+   "text": "Costs/proposal valid for 120 days following bid opening",
+   "mandatory": true,
+   "source": "Sec. 1.6.A.1.b.iii, p. 4"
+  },
+  {
+   "id": "R10",
+   "text": "Four (4) additional hard copies of the Technical Proposal Packet marked \"COPY\"",
+   "mandatory": false,
+   "source": "Sec. 1.6.B.1.a, p. 4"
+  },
+  {
+   "id": "R11",
+   "text": "One (1) electronic copy of the Technical Proposal in PDF, preferably on flash drive; not by email or fax",
+   "mandatory": false,
+   "source": "Sec. 1.6.B.1.b, p. 4"
+  },
+  {
+   "id": "R12",
+   "text": "All additional hard and electronic copies identical to the original hard copy",
+   "mandatory": true,
+   "source": "Sec. 1.6.B.1.c, p. 4"
+  },
+  {
+   "id": "R13",
+   "text": "One (1) redacted copy marked \"REDACTED\" on flash drive or CD if claiming confidential/proprietary information, same pagination as original, protected against restoration",
+   "mandatory": false,
+   "source": "Sec. 1.6.B.1.d, p. 4; Sec. 1.12.C-J, pp. 5-6; Sec. 4.3, p. 19"
+  },
+  {
+   "id": "R14",
+   "text": "Deliver additional proposal copies within 24 hours if UAPB requests",
+   "mandatory": false,
+   "source": "Sec. 1.6.B.1.e, p. 4"
+  },
+  {
+   "id": "R15",
+   "text": "Arrange proposal in prescribed order: Signature Page, Subcontractor Form, Signed Addenda, EO 98-04 form, EO Policy, W-9, Boycott/Illegal Immigrant form, VPAT, Technical Proposal",
+   "mandatory": false,
+   "source": "Sec. 1.7, p. 4; Sec. 2.5, p. 14"
+  },
+  {
+   "id": "R16",
+   "text": "Proposed Subcontractor Form",
+   "mandatory": false,
+   "source": "Sec. 1.7.B, p. 4"
+  },
+  {
+   "id": "R17",
+   "text": "Signed addenda acknowledgement, if any; check UAPB website for addenda up to proposal opening",
+   "mandatory": false,
+   "source": "Sec. 1.7.B, p. 4; Sec. 1.14, p. 7"
+  },
+  {
+   "id": "R18",
+   "text": "E.O. 98-04 Contract and Grant Disclosure Form",
+   "mandatory": true,
+   "source": "Sec. 1.7.B, p. 4; Sec. 1.18, p. 8"
+  },
+  {
+   "id": "R19",
+   "text": "Equal Opportunity Policy (hard copy), or written statement if not required by law to have one",
+   "mandatory": false,
+   "source": "Sec. 1.7.B, p. 4; Sec. 1.19, p. 8"
+  },
+  {
+   "id": "R20",
+   "text": "W-9 Form",
+   "mandatory": false,
+   "source": "Sec. 1.7.B, p. 4"
+  },
+  {
+   "id": "R21",
+   "text": "Combined form for Boycotts and Illegal Immigrant Certification (certify no employment of illegal immigrants)",
+   "mandatory": true,
+   "source": "Sec. 1.7.B, p. 4; Sec. 1.20, p. 8"
+  },
+  {
+   "id": "R22",
+   "text": "Certify no boycott of Israel by checking designated box on Proposal Signature Page",
+   "mandatory": true,
+   "source": "Sec. 1.21, p. 8"
+  },
+  {
+   "id": "R23",
+   "text": "Certify no boycott of energy, fossil fuel, firearms, and ammunition industries",
+   "mandatory": true,
+   "source": "Sec. 1.25, p. 10"
+  },
+  {
+   "id": "R24",
+   "text": "Certification of non-scrutinized company (not owned/majority-held by People's Republic of China)",
+   "mandatory": true,
+   "source": "Sec. 1.26, p. 10"
+  },
+  {
+   "id": "R25",
+   "text": "Voluntary Product Accessibility Template (VPAT), if applicable",
+   "mandatory": false,
+   "source": "Sec. 1.7.B, p. 4; Sec. 1.23.B, p. 9"
+  },
+  {
+   "id": "R26",
+   "text": "Do not include cover letter or promotional/marketing materials",
+   "mandatory": false,
+   "source": "Sec. 1.7.B, p. 4"
+  },
+  {
+   "id": "R27",
+   "text": "Unconditionally accept all RFP Requirements; no exceptions taken",
+   "mandatory": true,
+   "source": "Sec. 1.4, p. 3; Sec. 1.9.B, p. 5"
+  },
+  {
+   "id": "R28",
+   "text": "Certify independent price determination (no collusion) and no contingent-fee broker retained",
+   "mandatory": true,
+   "source": "Sec. 1.10, p. 5; Sec. 4.1.C, p. 18; Ethical Standards, p. 20"
+  },
+  {
+   "id": "R29",
+   "text": "Submit written clarification questions via email by February 17, 2026, 12:00 p.m. Central, referencing solicitation item number",
+   "mandatory": false,
+   "source": "Sec. 1.8.A, p. 5; Sec. 1.3, p. 3"
+  },
+  {
+   "id": "R30",
+   "text": "Minimum qualification: proven Strategic Enrollment Planning/Management (SEP/SEM) consulting experience with higher education institutions",
+   "mandatory": true,
+   "source": "Sec. 2.2.1, p. 12"
+  },
+  {
+   "id": "R31",
+   "text": "Minimum qualifications: institution-wide multi-stakeholder planning success, public institution experience, enrollment analytics/forecasting/ROI expertise, facilitation ability",
+   "mandatory": true,
+   "source": "Sec. 2.2.2-5, p. 12"
+  },
+  {
+   "id": "R32",
+   "text": "Names and brief biographies of individuals performing the work, organizational chart, and disclosure of other work commitments",
+   "mandatory": true,
+   "source": "Sec. 2.5.1, p. 14"
+  },
+  {
+   "id": "R33",
+   "text": "At least three (3) references from higher education projects, with year, institution name, contact phone and email, and person worked with",
+   "mandatory": true,
+   "source": "Sec. 2.5.2, p. 14; Sec. 3.B, p. 16"
+  },
+  {
+   "id": "R34",
+   "text": "Current and projected workload: existing commitments and capacity to undertake assignment",
+   "mandatory": true,
+   "source": "Sec. 2.5.3, p. 14"
+  },
+  {
+   "id": "R35",
+   "text": "Work elements: detailed explanation of how tasks will be performed",
+   "mandatory": true,
+   "source": "Sec. 2.5.4, p. 14"
+  },
+  {
+   "id": "R36",
+   "text": "Project schedule with allocation of effort and estimated completion date",
+   "mandatory": true,
+   "source": "Sec. 2.5.5, p. 14"
+  },
+  {
+   "id": "R37",
+   "text": "Project cost summary: fee converted to dollars based on anticipated hours, with grand total of all cost elements",
+   "mandatory": true,
+   "source": "Sec. 2.5.6, p. 14; Sec. 3.D, p. 17"
+  },
+  {
+   "id": "R38",
+   "text": "History and past performance: number, type, scale of prior SEP/SEM projects and evidence of measurable outcomes",
+   "mandatory": true,
+   "source": "Sec. 3.A, p. 16"
+  },
+  {
+   "id": "R39",
+   "text": "Project lead name, title/position, telephone number, and email address",
+   "mandatory": true,
+   "source": "Sec. 3.A, p. 16"
+  },
+  {
+   "id": "R40",
+   "text": "Name of authorized agent with primary responsibility and final authority for the work",
+   "mandatory": true,
+   "source": "Sec. 3.A, p. 16"
+  },
+  {
+   "id": "R41",
+   "text": "Years of SEP/SEM consulting experience, company overview, and supporting materials (literature, website)",
+   "mandatory": false,
+   "source": "Sec. 3.B, p. 16"
+  },
+  {
+   "id": "R42",
+   "text": "Attend 30-minute interview/presentation if among top two firms and requested",
+   "mandatory": false,
+   "source": "Sec. 3.C, pp. 16-17"
+  },
+  {
+   "id": "R43",
+   "text": "Identify a single prime contractor",
+   "mandatory": true,
+   "source": "Sec. 4.1.B, p. 18"
+  },
+  {
+   "id": "R44",
+   "text": "Performance security",
+   "mandatory": true,
+   "source": "Sec. 1.13.5, p. 6"
+  },
+  {
+   "id": "R45",
+   "text": "Certificate of insurance: workers comp/employer's liability, general liability $1M/$2M, auto liability $1M; A.M. Best A VII; UA Board of Trustees as holder",
+   "mandatory": false,
+   "source": "Sec. 2.4, p. 13"
+  },
+  {
+   "id": "R46",
+   "text": "No public media statements or interviews about solicitation during solicitation and award process",
+   "mandatory": false,
+   "source": "Sec. 1.24, p. 10; Sec. 4.1.D, p. 18"
+  }
+ ]
+}

@@ -1,0 +1,240 @@
+{
+ "rfp": "01-uky-uk-2596-26",
+ "status": "DRAFT: AI-assisted, pending human check",
+ "requirements": [
+  {
+   "id": "R01",
+   "text": "Proposal received by deadline 3/17/2026, 3 p.m. Lexington KY time; late proposals not considered",
+   "mandatory": true,
+   "source": "Cover p. 2; Sec. 3.1, p. 11; Sec. 3.6, p. 12; Sec. 3.9, p. 13"
+  },
+  {
+   "id": "R02",
+   "text": "Physical delivery addressed to purchasing officer (David Stefanic, UK Procurement Services, 322 Peterson Service Bldg); fax or e-mail proposals not acceptable",
+   "mandatory": true,
+   "source": "Sec. 3.6, p. 12; Sec. 3.2, p. 11"
+  },
+  {
+   "id": "R03",
+   "text": "Technical proposal: two USB copies (one per device) labeled with proposal number/name, firm name, contents, plus two printed original copies",
+   "mandatory": true,
+   "source": "Sec. 3.6, p. 12"
+  },
+  {
+   "id": "R04",
+   "text": "Financial proposal: two USB copies (one per device) labeled with proposal number/name, firm name, contents, plus two printed original copies",
+   "mandatory": true,
+   "source": "Sec. 3.6, p. 12"
+  },
+  {
+   "id": "R05",
+   "text": "Financial proposal in separate sealed envelope from technical proposal",
+   "mandatory": false,
+   "source": "Sec. 3.6, p. 13; Sec. 4.7, p. 19"
+  },
+  {
+   "id": "R06",
+   "text": "Sealed envelopes labeled with closing date/time, solicitation number, offeror name and address, and 'Technical Information' or 'Financial Proposal'",
+   "mandatory": false,
+   "source": "Sec. 3.6, pp. 12-13"
+  },
+  {
+   "id": "R07",
+   "text": "Signed and dated Authentication of Proposal and Statement of Non-Collusion and Non-Conflict of Interest form (RFP cover sheet) by authorized agent",
+   "mandatory": true,
+   "source": "Cover p. 2; Sec. 3.9, p. 13; Sec. 4.2, p. 16"
+  },
+  {
+   "id": "R08",
+   "text": "Complete cover sheet fields: signatory typed name, title, company, address, phone/fax, e-mail, DUNS, Federal Employer ID",
+   "mandatory": false,
+   "source": "Cover p. 2; Sec. 4.2, p. 16"
+  },
+  {
+   "id": "R09",
+   "text": "Evidence of signer's authority if proposal signed by an agent",
+   "mandatory": true,
+   "source": "Cover p. 2; Sec. 4.2, p. 16"
+  },
+  {
+   "id": "R10",
+   "text": "Signer initials any erasures or changes",
+   "mandatory": false,
+   "source": "Sec. 4.2, p. 16"
+  },
+  {
+   "id": "R11",
+   "text": "Sworn certifications by signing: campaign finance law compliance, report of prior KRS violations, non-segregated facilities, Kentucky Revenue tax registration",
+   "mandatory": true,
+   "source": "Cover p. 2"
+  },
+  {
+   "id": "R12",
+   "text": "Certify no conflict of interest by submitting and signing proposal",
+   "mandatory": true,
+   "source": "Sec. 6.24, p. 28; Cover p. 2"
+  },
+  {
+   "id": "R13",
+   "text": "Organize proposal in the listed section order using RFP numbering (cover form, transmittal letter, executive summary, Criteria 1-5)",
+   "mandatory": false,
+   "source": "Sec. 4.1, p. 16"
+  },
+  {
+   "id": "R14",
+   "text": "Transmittal letter in standard business letter form signed by individual authorized to bind offeror",
+   "mandatory": false,
+   "source": "Sec. 4.3, p. 16"
+  },
+  {
+   "id": "R15",
+   "text": "Acknowledge all addenda, written questions/answers and clarifications in transmittal letter (or state none received)",
+   "mandatory": false,
+   "source": "Sec. 3.10, p. 13; Sec. 4.3, p. 16"
+  },
+  {
+   "id": "R16",
+   "text": "Statement that proposal remains valid for six (6) months after closing date",
+   "mandatory": false,
+   "source": "Sec. 4.3, p. 16; Sec. 3.11, p. 14"
+  },
+  {
+   "id": "R17",
+   "text": "Statement accepting financial responsibility for travel expenses for oral presentations and interviews",
+   "mandatory": false,
+   "source": "Sec. 4.3, p. 16"
+  },
+  {
+   "id": "R18",
+   "text": "List deviations/exceptions to RFP requirements with detailed justification in transmittal letter; address each exception individually, not standard T&Cs",
+   "mandatory": true,
+   "source": "Sec. 3.5, p. 12; Sec. 4.3, p. 17; Sec. 5.0, p. 21"
+  },
+  {
+   "id": "R19",
+   "text": "Identify confidential/proprietary information in transmittal letter and label each confidential sheet",
+   "mandatory": false,
+   "source": "Sec. 4.3, p. 17; Sec. 6.23, p. 27"
+  },
+  {
+   "id": "R20",
+   "text": "Executive summary and proposal overview with company profile: year established, local/regional/national/international, size (employees, gross sales)",
+   "mandatory": false,
+   "source": "Sec. 4.4, p. 17"
+  },
+  {
+   "id": "R21",
+   "text": "Describe company sustainability mission/vision and how it will advance UK Sustainability Strategic Plan",
+   "mandatory": false,
+   "source": "Sec. 4.5, p. 17"
+  },
+  {
+   "id": "R22",
+   "text": "Documented strategic enrollment expertise: enrollment planning for public universities, forecasting/scenario modeling, market analysis, net tuition revenue/financial aid leveraging, retention",
+   "mandatory": false,
+   "source": "Sec. 4.5 (Criteria 1, item 1), p. 17"
+  },
+  {
+   "id": "R23",
+   "text": "Examples of comparable engagements completed within past five (5) years with scope, measurable outcomes, and client references",
+   "mandatory": false,
+   "source": "Sec. 4.5 (Criteria 1, item 2), p. 18"
+  },
+  {
+   "id": "R24",
+   "text": "Risk identification and mitigation strategies and contingency plans",
+   "mandatory": false,
+   "source": "Sec. 4.5 (Criteria 1, item 3), p. 18"
+  },
+  {
+   "id": "R25",
+   "text": "Performance management: proposed KPIs, progress tracking/reporting, governance structures, handling underperformance",
+   "mandatory": false,
+   "source": "Sec. 4.5 (Criteria 1, item 4), p. 18"
+  },
+  {
+   "id": "R26",
+   "text": "Describe innovation and added value (tools, technologies, methodologies, advanced analytics)",
+   "mandatory": false,
+   "source": "Sec. 4.5 (Criteria 1, item 5), p. 18"
+  },
+  {
+   "id": "R27",
+   "text": "Services defined: structured methodology covering service components and phases (diagnostic, strategy, organizational assessment, implementation, performance monitoring) with deliverables",
+   "mandatory": false,
+   "source": "Sec. 4.6, pp. 18-19"
+  },
+  {
+   "id": "R28",
+   "text": "Financial Summary Form per Section 7.0/7.1: fixed fee for each service component and total base project cost not-to-exceed",
+   "mandatory": false,
+   "source": "Sec. 4.7, p. 19; Sec. 7.0-7.1, p. 31"
+  },
+  {
+   "id": "R29",
+   "text": "Pricing includes all labor, meetings, materials, administrative costs, and travel/expenses unless clearly identified",
+   "mandatory": false,
+   "source": "Sec. 7.0, p. 31"
+  },
+  {
+   "id": "R30",
+   "text": "Three (3) references for past Strategic Enrollment Management Plans with contact name, phone, e-mail, and permission to contact",
+   "mandatory": false,
+   "source": "Sec. 4.8, p. 19"
+  },
+  {
+   "id": "R31",
+   "text": "Account representative name, phone/e-mail, and working hours",
+   "mandatory": false,
+   "source": "Sec. 4.8, pp. 19-20"
+  },
+  {
+   "id": "R32",
+   "text": "Other additional information: answer AI/ML investments and average client tenure questions",
+   "mandatory": false,
+   "source": "Sec. 4.9, p. 20"
+  },
+  {
+   "id": "R33",
+   "text": "Respond to every Section 4 criterion even if unable to satisfy it",
+   "mandatory": false,
+   "source": "Sec. 5.0, p. 21"
+  },
+  {
+   "id": "R34",
+   "text": "Notarized affidavit of Kentucky residency if claiming resident preference",
+   "mandatory": true,
+   "source": "Sec. 6.21, p. 27"
+  },
+  {
+   "id": "R35",
+   "text": "Bind all proposal documentation in a single volume",
+   "mandatory": false,
+   "source": "Sec. 3.4, p. 12"
+  },
+  {
+   "id": "R36",
+   "text": "Alternate proposals, if submitted, must each be complete and separate",
+   "mandatory": false,
+   "source": "Sec. 3.15, p. 14; Sec. 7.2, p. 31"
+  },
+  {
+   "id": "R37",
+   "text": "Provide primary and additional contact information to purchasing officer by fax or e-mail",
+   "mandatory": false,
+   "source": "Sec. 3.2, p. 11"
+  },
+  {
+   "id": "R38",
+   "text": "Communicate only with the purchasing officer, with solicitation number in subject line",
+   "mandatory": false,
+   "source": "Sec. 3.2, p. 11; Sec. 3.12, p. 14"
+  },
+  {
+   "id": "R39",
+   "text": "Insurance: workers comp, employer's liability, CGL $1M/$2M, auto, professional liability $1M; certificates and additional insured",
+   "mandatory": false,
+   "source": "Sec. 6.19, p. 26"
+  }
+ ]
+}

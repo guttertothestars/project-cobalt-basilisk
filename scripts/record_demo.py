@@ -73,7 +73,7 @@ def main() -> None:
         saved = json.loads(a.matrix.read_text())
         if "error" in saved or not saved.get("outputs"):
             sys.exit(f"{a.matrix} is a failed run: {saved.get('error', 'no outputs')[:200]}")
-        if saved.get("app") != "stage2":
+        if not str(saved.get("app", "")).startswith("stage2"):
             sys.exit(f"{a.matrix} is a {saved.get('app')} run, not stage2")
         if Path(s.rfp_name).stem != saved.get("rfp"):
             sys.exit(f"{a.matrix} is for {saved.get('rfp')}, but this log's RFP is {s.rfp_name}")

@@ -9,7 +9,7 @@ import datetime as dt
 import re
 from pathlib import Path
 
-from .pipeline import Session
+from .pipeline import Session, is_mandatory
 
 # Status -> fill colour (Excel's own conditional-format palette: readable in light and dark themes)
 RED, AMBER, GREEN = "FFC7CE", "FFEB9C", "C6EFCE"
@@ -41,7 +41,7 @@ def matrix_rows(s: Session) -> list[list[str]]:
     rows = []
     for r in s.matrix:
         c = checks.get(r.get("id"), {})
-        rows.append([r.get("id", ""), r.get("requirement", ""), r.get("source", ""), c.get("status", ""),
+        rows.append([r.get("id", ""), "⚠" if is_mandatory(r) else "", r.get("requirement", ""), r.get("source", ""), c.get("status", ""),
                      c.get("evidence", ""), _join(c.get("missing_elements")), c.get("fix", ""), c.get("note", ""),
                      "", ""])
     return rows
@@ -57,9 +57,9 @@ def checklist_rows(s: Session) -> list[list[str]]:
 
 
 SHEETS = [
-    ("Compliance matrix", ["ID", "Requirement", "Where in RFP", "Stage 6 verdict", "Evidence", "Missing elements",
+    ("Compliance matrix", ["ID", "⚠", "Requirement", "Where in RFP", "Stage 6 verdict", "Evidence", "Missing elements",
                            "Suggested fix", "Note", "Owner", "Done"],
-     [6, 60, 24, 14, 40, 30, 40, 24, 14, 8], matrix_rows, "Stage 6 verdict"),
+     [6, 4, 60, 24, 14, 40, 30, 40, 24, 14, 8], matrix_rows, "Stage 6 verdict"),
     ("Assembly map", ["Section", "What it requires", "Library files", "Custom work needed", "Gaps", "Status"],
      [28, 50, 34, 50, 50, 12], map_rows, "Status"),
     ("Checklist", ["Item", "Why", "Status", "Source"], [36, 70, 12, 10], checklist_rows, "Status"),
@@ -102,7 +102,7 @@ def write_xlsx(s: Session, path: Path) -> Path:
         if title == "Compliance matrix" and ws.max_row > 1:
             dv = DataValidation(type="list", formula1='"Yes,No"', allow_blank=True)
             ws.add_data_validation(dv)
-            dv.add(f"J2:J{ws.max_row}")
+            dv.add(f"K2:K{ws.max_row}")
     path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(path)
     return path

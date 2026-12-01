@@ -208,6 +208,27 @@ def score_requirements(outputs: dict, key: dict, match: float = 0.5) -> dict:
     }
 
 
+def score_coverage(outputs: dict, key: dict, match: float = 0.5, window: int = 3) -> dict:
+    """How many key requirements a free-form proposal draft (the baseline) addresses.
+
+    The baseline writes a proposal, not a requirement list, so recall/precision don't apply. A key item counts as
+    addressed if some run of `window` consecutive non-empty lines shares >= `match` of its content words, the same
+    containment test score_requirements uses. Addressed is not compliant: mentioning a requirement isn't meeting it.
+    """
+    text = next((v for v in outputs.values() if isinstance(v, str)), "")
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    chunks = [_tokens(" ".join(lines[i:i + window])) for i in range(max(1, len(lines) - window + 1))]
+    found = [k for k in key["requirements"]
+             if (kk := _tokens(k["text"])) and any(len(kk & c) / len(kk) >= match for c in chunks)]
+    mand = [k for k in key["requirements"] if k.get("mandatory")]
+    return {
+        "key_size": len(key["requirements"]),
+        "coverage": len(found) / len(key["requirements"]) if key["requirements"] else None,
+        "mandatory_coverage": (sum(k in found for k in mand) / len(mand)) if mand else None,
+        "missed": [k["id"] for k in key["requirements"] if k not in found],
+    }
+
+
 # ---------------------------------------------------------------- Stage 6 (compliance check)
 
 def _norm(s: str) -> str:

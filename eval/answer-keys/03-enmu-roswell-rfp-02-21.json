@@ -1,0 +1,192 @@
+{
+ "rfp": "03-enmu-roswell-rfp-02-21",
+ "status": "DRAFT: AI-assisted, pending human check",
+ "requirements": [
+  {
+   "id": "R01",
+   "text": "Proposal received by closing deadline 2:00 PM Mountain Time, April 6, 2021",
+   "mandatory": true,
+   "source": "Cover page CLOSING, p. 1; late proposals clause, p. 2; Sec. I.4, p. 3"
+  },
+  {
+   "id": "R02",
+   "text": "Deliver proposal by mail or hand delivery to ENMU-Roswell Purchasing Office, Administration Center Building, P.O. Box 6000 / 52 University Blvd., Roswell NM 88202",
+   "mandatory": true,
+   "source": "Sec. I.4 (VIA MAIL or HAND DELIVERED), p. 3; cover page, p. 1"
+  },
+  {
+   "id": "R03",
+   "text": "No oral, telephone, fax or email (electronic) proposals; hard copy only",
+   "mandatory": true,
+   "source": "Proposal organization, p. 6"
+  },
+  {
+   "id": "R04",
+   "text": "Submit in sealed opaque envelope/box, outside clearly marked with university name and RFP number/title",
+   "mandatory": true,
+   "source": "Sec. I.2, p. 2"
+  },
+  {
+   "id": "R05",
+   "text": "One (1) original and five (5) copies of the proposal",
+   "mandatory": true,
+   "source": "Sec. I.2, p. 2; Sec. I.8 Proposal submittal and format, p. 3"
+  },
+  {
+   "id": "R06",
+   "text": "Proposal forms must bear the Offeror's signature; complete and return all documents per instructions",
+   "mandatory": true,
+   "source": "Sec. I.1, p. 2"
+  },
+  {
+   "id": "R07",
+   "text": "Fill in and sign page 1 form: firm name, address, authorized signature, title, date, telephone, fax",
+   "mandatory": true,
+   "source": "Cover page \"OFFEROR MUST FILL IN AND SIGN\", p. 1"
+  },
+  {
+   "id": "R08",
+   "text": "Certify by signature no antitrust violation / no collusion with competitors (non-collusion certification)",
+   "mandatory": true,
+   "source": "Cover page certification, p. 1"
+  },
+  {
+   "id": "R09",
+   "text": "Agree to comply with all conditions stated in the RFP",
+   "mandatory": true,
+   "source": "Cover page, p. 1"
+  },
+  {
+   "id": "R10",
+   "text": "Acknowledge receipt of all addenda/amendments in Letter of Transmittal (bottom of page 1)",
+   "mandatory": true,
+   "source": "Cover page addendum lines, p. 1; Sec. I.3 RFP Amendments, p. 2; Proposal organization A, p. 5"
+  },
+  {
+   "id": "R11",
+   "text": "Organize proposal with, at minimum, all listed items A-G in the stated sequence",
+   "mandatory": true,
+   "source": "Proposal organization, p. 5"
+  },
+  {
+   "id": "R12",
+   "text": "Letter of Transmittal (page 1) signed by authorized representative of the organization",
+   "mandatory": true,
+   "source": "Proposal organization A, p. 5"
+  },
+  {
+   "id": "R13",
+   "text": "Profile section: organization size, relevant history, specialization/expertise, client base, stability and strengths",
+   "mandatory": true,
+   "source": "Proposal organization B, p. 5"
+  },
+  {
+   "id": "R14",
+   "text": "Consultant must have prior experience in higher education enrollment management",
+   "mandatory": true,
+   "source": "Scope of Services, p. 4"
+  },
+  {
+   "id": "R15",
+   "text": "Highlight prior experience with community colleges of similar size and demographics in the profile section",
+   "mandatory": false,
+   "source": "Scope of Services, p. 4"
+  },
+  {
+   "id": "R16",
+   "text": "Personnel section: name, title, and resume/qualifications of staff with primary responsibility for the project",
+   "mandatory": true,
+   "source": "Proposal organization C, p. 5"
+  },
+  {
+   "id": "R17",
+   "text": "Project Approach and Methodology section describing how scope of services requirements will be fulfilled",
+   "mandatory": true,
+   "source": "Proposal organization D, p. 5"
+  },
+  {
+   "id": "R18",
+   "text": "Approach must state philosophy and frequency of consulting, frequency of campus site visits, and proposed timeline to implementation",
+   "mandatory": true,
+   "source": "Proposal organization D(4), p. 5"
+  },
+  {
+   "id": "R19",
+   "text": "Address areas of emphasis in approach: data analysis, internal processes review, technical support/software review, plan development, adoption, initial implementation",
+   "mandatory": false,
+   "source": "Proposal organization D(1)-(6), p. 5-6"
+  },
+  {
+   "id": "R20",
+   "text": "References: at least three (3) similar-size/scope contracts performed in the last three years, with contact name, email and phone",
+   "mandatory": true,
+   "source": "Proposal organization E, p. 6"
+  },
+  {
+   "id": "R21",
+   "text": "At least one reference from a two-year institution with similar demographics serving adult/continuing education",
+   "mandatory": false,
+   "source": "Proposal organization E, p. 6"
+  },
+  {
+   "id": "R22",
+   "text": "Cost section identifying all costs to perform the project tasks",
+   "mandatory": true,
+   "source": "Proposal organization F, p. 6"
+  },
+  {
+   "id": "R23",
+   "text": "Cost of consulting project to include all travel expenses",
+   "mandatory": false,
+   "source": "Evaluation Criteria and Point Values, p. 7"
+  },
+  {
+   "id": "R24",
+   "text": "Campaign Contribution (Disclosure) Form (pages 11-13) filled out, signed and submitted with proposal",
+   "mandatory": true,
+   "source": "Proposal organization G, p. 6; p. 10-13"
+  },
+  {
+   "id": "R25",
+   "text": "Proposal valid for at least sixty (60) days after closing",
+   "mandatory": true,
+   "source": "Sec. I.7, p. 3"
+  },
+  {
+   "id": "R26",
+   "text": "Submit all information stated in the evaluation criteria; information must be verifiable",
+   "mandatory": true,
+   "source": "Evaluation Criteria and Point Values, p. 7; Sec. III.10 Award, p. 9"
+  },
+  {
+   "id": "R27",
+   "text": "Confidential data: request nondisclosure in writing, mark confidential, keep readily separable; entire proposal cannot be confidential",
+   "mandatory": false,
+   "source": "Evaluation Criteria and Point Values, p. 7"
+  },
+  {
+   "id": "R28",
+   "text": "Submit questions in writing (mail or email) to the Purchasing Agent, Nate Hopkins",
+   "mandatory": false,
+   "source": "p. 8 (before Section II)"
+  },
+  {
+   "id": "R29",
+   "text": "Furnish additional information/data requested to determine Offeror qualifications",
+   "mandatory": false,
+   "source": "Sec. III.2 Qualifications of Offerors, p. 8"
+  },
+  {
+   "id": "R30",
+   "text": "Resident business / resident veteran business preference points (5% / 10%)",
+   "mandatory": false,
+   "source": "13-1-21 E Application of preferences, p. 2"
+  },
+  {
+   "id": "R31",
+   "text": "Offeror bears all costs of proposal preparation, copying, transmittal and presentation",
+   "mandatory": false,
+   "source": "Evaluation Criteria and Point Values, p. 7"
+  }
+ ]
+}

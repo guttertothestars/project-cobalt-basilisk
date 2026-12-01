@@ -159,6 +159,12 @@ def read_document(path: Path) -> str:
 # ---------------------------------------------------------------- output parsing
 
 
+def is_mandatory(row: dict) -> bool:
+    """Stage 2 v2 marks disqualification-risk rows `mandatory: true` (v1 rows have no such field)."""
+    v = row.get("mandatory")
+    return v is True or str(v).strip().lower() in ("true", "yes", "1")
+
+
 def parse_matrix(outputs: dict) -> list[dict]:
     """Stage 2 output -> rows with id, requirement, source."""
     raw = outputs.get("requirements")

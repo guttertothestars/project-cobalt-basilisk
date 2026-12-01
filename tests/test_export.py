@@ -34,10 +34,10 @@ def test_xlsx_sheets_and_verdict_join(tmp_path):
     assert m.max_row - 1 == len(s.matrix) and m.freeze_panes == "A2"
     verdicts = {c["id"]: c["status"] for c in s.check}
     for row in m.iter_rows(min_row=2, values_only=True):
-        assert row[3] == verdicts.get(row[0], "")  # Stage 6 verdict joined by requirement ID
-        assert row[8] is None and row[9] is None  # Owner / Done left blank for the team
-    esc = next(r for r in m.iter_rows(min_row=2) if r[3].value == "ESCALATE")
-    assert esc[3].fill.fgColor.rgb.endswith(X.RED)
+        assert row[4] == verdicts.get(row[0], "")  # Stage 6 verdict joined by requirement ID
+        assert row[9] is None and row[10] is None  # Owner / Done left blank for the team
+    esc = next(r for r in m.iter_rows(min_row=2) if r[4].value == "ESCALATE")
+    assert esc[4].fill.fgColor.rgb.endswith(X.RED)
     assert wb["Assembly map"].max_row - 1 == len(s.map_rows)
     assert wb["Checklist"].max_row - 1 == len(s.forms)
 
@@ -66,5 +66,13 @@ def test_partial_session_exports(tmp_path):
     s.apply(2, next(e for e in log["events"] if e["stage"] == 2 and e["kind"] == "result")["outputs"])
     xlsx, d = X.export_session(s, tmp_path)
     assert xlsx.name == "x-compliance.xlsx"
-    assert all(r[3] in ("", None) for r in openpyxl.load_workbook(xlsx)["Compliance matrix"].iter_rows(min_row=2, values_only=True))
+    assert all(r[4] in ("", None) for r in openpyxl.load_workbook(xlsx)["Compliance matrix"].iter_rows(min_row=2, values_only=True))
     assert "No draft yet" in "\n".join(p.text for p in docx.Document(d).paragraphs)
+
+
+def test_matrix_risk_column_from_v2_mandatory(tmp_path):
+    s = X.Session(rfp_name="x.pdf", matrix=[
+        {"id": "R1", "requirement": "Deliver by 2 PM", "source": "1.4", "type": "submission", "mandatory": True},
+        {"id": "R2", "requirement": "Describe experience", "source": "5.2", "mandatory": "false"},
+        {"id": "R3", "requirement": "v1 row, no field", "source": "2"}])
+    assert [r[1] for r in X.matrix_rows(s)] == ["⚠", "", ""]

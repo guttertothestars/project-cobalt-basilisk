@@ -1,0 +1,234 @@
+{
+ "rfp": "05-ct-bor-rfp-bor-122",
+ "status": "DRAFT: AI-assisted, pending human check",
+ "requirements": [
+  {
+   "id": "R01",
+   "text": "Proposal received before deadline: July 3, 2012, 2:00 PM local time; late proposals rejected",
+   "mandatory": true,
+   "source": "Cover, p. 1; Sec. VII Submission of Proposal, p. 5; Sec. XIV Check List item 10, p. 24"
+  },
+  {
+   "id": "R02",
+   "text": "Deliver hard-copy proposal to Terry O'Brien, Contract Compliance Officer, Board of Regents, 39 Woodland Street, Hartford, CT 06105; no faxed or electronic proposals",
+   "mandatory": true,
+   "source": "Sec. VII Submission of Proposal, p. 5; Sec. XIV Check List item 7, p. 24"
+  },
+  {
+   "id": "R03",
+   "text": "Submit one (1) original and five (5) copies of the proposal",
+   "mandatory": true,
+   "source": "Sec. VII Submission of Proposal, p. 5"
+  },
+  {
+   "id": "R04",
+   "text": "Original clearly marked to distinguish it from the copies",
+   "mandatory": false,
+   "source": "Sec. XIV Check List item 9, p. 24"
+  },
+  {
+   "id": "R05",
+   "text": "Sealed envelope marked with RFP number BOR-122 and title Enrollment Management Strategic Services",
+   "mandatory": true,
+   "source": "Sec. VII, p. 5; Sec. IX General Instructions, p. 9; Sec. XIV Check List item 8, p. 24"
+  },
+  {
+   "id": "R06",
+   "text": "Envelope shows bid due date and time and the proposer's name and address",
+   "mandatory": true,
+   "source": "Sec. IX General Instructions to Contractors, p. 9"
+  },
+  {
+   "id": "R07",
+   "text": "General overview of services provided",
+   "mandatory": true,
+   "source": "Sec. I Statement of Objectives and Goals, p. 1"
+  },
+  {
+   "id": "R08",
+   "text": "Respond individually to each scope section (Projections, Marketing, Recruitment, Tuition/Financial Aid, Student Success, Special Populations, Organizational Structure) with pricing per section and overall cost",
+   "mandatory": true,
+   "source": "Sec. I Statement of Objectives and Goals, p. 1-3"
+  },
+  {
+   "id": "R09",
+   "text": "Demonstrate familiarity with the 17 institutions' enrollment, completions and Connecticut higher education context",
+   "mandatory": false,
+   "source": "Sec. I Statement of Objectives and Goals, p. 1"
+  },
+  {
+   "id": "R10",
+   "text": "Pricing includes rate for initial 5-year analysis plus cost of annual analysis thereafter",
+   "mandatory": true,
+   "source": "Sec. IV Pricing, p. 4"
+  },
+  {
+   "id": "R11",
+   "text": "Not-to-exceed amount for reimbursable costs (travel, meals, lodging, communication, printing, production)",
+   "mandatory": true,
+   "source": "Sec. IV Pricing, p. 4"
+  },
+  {
+   "id": "R12",
+   "text": "All pricing in one well-marked section of the proposal",
+   "mandatory": false,
+   "source": "Sec. IV Pricing, p. 4"
+  },
+  {
+   "id": "R13",
+   "text": "Pricing and proposal valid for 120 days from the opening/due date",
+   "mandatory": true,
+   "source": "Sec. IV Pricing, p. 4; Sec. VIII(i), p. 7; Sec. XI Conditions item 6, p. 10; BO-1, p. 26"
+  },
+  {
+   "id": "R14",
+   "text": "Exclude federal and state excise, transportation and sales taxes from prices",
+   "mandatory": true,
+   "source": "Sec. IX General Instructions to Contractors, p. 9"
+  },
+  {
+   "id": "R15",
+   "text": "Acknowledge receipt of all addenda and include addenda with proposal",
+   "mandatory": true,
+   "source": "Sec. VI Submission of Questions, p. 5; Sec. V Addenda, p. 4; Sec. XIV Check List item 6, p. 24"
+  },
+  {
+   "id": "R16",
+   "text": "Submit questions in writing or by email by June 21, 2012; no phone or verbal questions",
+   "mandatory": false,
+   "source": "Sec. VI Submission of Questions, p. 5"
+  },
+  {
+   "id": "R17",
+   "text": "Return Acknowledgment of Receipt of RFP Documents form as soon as possible",
+   "mandatory": false,
+   "source": "Sec. IX General Instructions, p. 9; Acknowledgment form, p. 25"
+  },
+  {
+   "id": "R18",
+   "text": "Include termination procedures (contractor or BOR-initiated, e.g. failure to perform)",
+   "mandatory": true,
+   "source": "Sec. IX General Instructions to Contractors, p. 9"
+  },
+  {
+   "id": "R19",
+   "text": "Proposal signed by an authorized official",
+   "mandatory": true,
+   "source": "Sec. IX General Instructions to Contractors, p. 9"
+  },
+  {
+   "id": "R20",
+   "text": "Name, title, address and telephone number of individuals authorized to negotiate and contractually bind the company",
+   "mandatory": true,
+   "source": "Sec. IX General Instructions to Contractors, p. 9"
+  },
+  {
+   "id": "R21",
+   "text": "Name and phone number of contact person for clarifying the contract",
+   "mandatory": false,
+   "source": "Sec. IX General Instructions to Contractors, p. 9"
+  },
+  {
+   "id": "R22",
+   "text": "Disclose any debarment or litigation in any state involving the services required by the RFP",
+   "mandatory": true,
+   "source": "Sec. IX General Instructions to Contractors, p. 9"
+  },
+  {
+   "id": "R23",
+   "text": "Comply with SEEC Form 11; authorized signatory acknowledges receipt of campaign contribution/solicitation notice and informs principals",
+   "mandatory": true,
+   "source": "Sec. IX SEEC Requirements, p. 9; SEEC Form 11, p. 17-22"
+  },
+  {
+   "id": "R24",
+   "text": "Positively state in the proposal willingness to adhere to the Conditions (items 1-16)",
+   "mandatory": true,
+   "source": "Sec. XI Conditions, p. 10-11"
+  },
+  {
+   "id": "R25",
+   "text": "Acknowledge in proposal that data belongs to BOR/ConnSCU and contractor may not retain or share project information",
+   "mandatory": true,
+   "source": "Sec. XI Conditions item 5, p. 10"
+  },
+  {
+   "id": "R26",
+   "text": "Do not limit or modify RFP terms, conditions or specifications (PSA terms not subject to change)",
+   "mandatory": true,
+   "source": "Sec. XI Conditions item 11, p. 10; Sec. XIII PSA Terms, p. 12"
+  },
+  {
+   "id": "R27",
+   "text": "Form BO-1 completed and signed by duly authorized representative, returned with proposal schedule",
+   "mandatory": true,
+   "source": "Sec. XIII Required Forms item 1, p. 23; Sec. XIV Check List item 1, p. 24; Form BO-1, p. 26-27"
+  },
+  {
+   "id": "R28",
+   "text": "Gift and Campaign Contribution Certification (OPM Ethics Form 1), signed and notarized",
+   "mandatory": true,
+   "source": "Sec. XIII Required Forms item 2, p. 23; Form, p. 28-29"
+  },
+  {
+   "id": "R29",
+   "text": "Consulting Agreement Affidavit (OPM Ethics Form 5), signed and notarized",
+   "mandatory": true,
+   "source": "Sec. XIII Required Forms item 3, p. 23; Form, p. 30"
+  },
+  {
+   "id": "R30",
+   "text": "Nondiscrimination Certification Affidavit (Form C), signed by authorized officer and notarized",
+   "mandatory": true,
+   "source": "Sec. XIII Required Forms item 4, p. 23; Form C, p. 31"
+  },
+  {
+   "id": "R31",
+   "text": "Affirmation of Receipt of State Ethics Laws Summary (OPM Ethics Form 6), signed",
+   "mandatory": true,
+   "source": "Sec. XIII Required Forms item 5, p. 23; Form 6, p. 32"
+  },
+  {
+   "id": "R32",
+   "text": "All information, forms and documents requested in the RFP completed and submitted with proposal",
+   "mandatory": true,
+   "source": "Sec. XII Evaluation of Proposals item 4 RFP Completeness, p. 11"
+  },
+  {
+   "id": "R33",
+   "text": "Qualifications and experience: prior experience including references, staff qualifications, dedicated point of contact, current client list",
+   "mandatory": false,
+   "source": "Sec. XII Evaluation of Proposals item 1, p. 11"
+  },
+  {
+   "id": "R34",
+   "text": "Payment terms net 45 days; terms under 30 days may cause rejection",
+   "mandatory": false,
+   "source": "Sec. XIV Check List item 4, p. 24"
+  },
+  {
+   "id": "R35",
+   "text": "Confidential information summarized in a separate envelope with each page marked \"Confidential\"",
+   "mandatory": false,
+   "source": "Sec. VIII(e) Inspection of Proposals and Confidential Information, p. 6"
+  },
+  {
+   "id": "R36",
+   "text": "Sustainability: two-sided recycled paper, minimal packaging, brochures on CD/DVD, avoid binders",
+   "mandatory": false,
+   "source": "Sec. VIII(n) Sustainability and Green Initiative, p. 8"
+  },
+  {
+   "id": "R37",
+   "text": "Carry sufficient liability insurance; file insurance certificates if requested before performing services",
+   "mandatory": false,
+   "source": "Sec. X Insurance, p. 23"
+  },
+  {
+   "id": "R38",
+   "text": "If requested, provide evidence of experience, ability, service facilities and financial standing",
+   "mandatory": false,
+   "source": "Sec. XI Conditions item 12, p. 10"
+  }
+ ]
+}

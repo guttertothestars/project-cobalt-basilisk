@@ -1,0 +1,210 @@
+{
+ "rfp": "04-tamiu-rfp-2016-0901",
+ "status": "DRAFT: AI-assisted, pending human check",
+ "requirements": [
+  {
+   "id": "R01",
+   "text": "Proposal received and time-stamped at TAMIU Purchasing Department before 2:00 PM Central on the due date",
+   "mandatory": true,
+   "source": "Cover, p. 2; Sec. 3.2.1, p. 10; Addendum I, p. 26"
+  },
+  {
+   "id": "R02",
+   "text": "Deliver by mail, hand delivery, or express mail to Purchasing Department, 5201 University Blvd., KL335, Laredo, TX",
+   "mandatory": true,
+   "source": "Sec. 3.2.1, p. 10"
+  },
+  {
+   "id": "R03",
+   "text": "Sealed envelope or box marked \"RFP 2016-0901\"",
+   "mandatory": true,
+   "source": "Sec. 3.2.1, p. 10; Sec. 3.2.5, p. 11"
+  },
+  {
+   "id": "R04",
+   "text": "Envelope/package labeled with RFP number, opening (due) date and time",
+   "mandatory": false,
+   "source": "Cover, p. 2; Sec. 3.2.5, p. 11"
+  },
+  {
+   "id": "R05",
+   "text": "Submit one (1) original and seven (7) copies of the proposal",
+   "mandatory": true,
+   "source": "Sec. 3.2.3, p. 10"
+  },
+  {
+   "id": "R06",
+   "text": "Mark original envelope \"ORIGINAL\" and copies \"COPY\"",
+   "mandatory": false,
+   "source": "Sec. 3.2.3, p. 10"
+  },
+  {
+   "id": "R07",
+   "text": "USB drive with complete scanned digital copy of the proposal",
+   "mandatory": true,
+   "source": "Sec. 3.2.3, p. 10"
+  },
+  {
+   "id": "R08",
+   "text": "Numbered pages with organized, paginated table of contents matching proposal sections",
+   "mandatory": false,
+   "source": "Sec. 3.2.3, p. 10"
+  },
+  {
+   "id": "R09",
+   "text": "Executive summary: overview of services offered, general approach, why respondent is most qualified",
+   "mandatory": true,
+   "source": "Sec. 3.2.4(a), p. 11"
+  },
+  {
+   "id": "R10",
+   "text": "Company introduction and background",
+   "mandatory": true,
+   "source": "Sec. 3.2.4(b), p. 11"
+  },
+  {
+   "id": "R11",
+   "text": "Information on professional and support staff who would be part of the project",
+   "mandatory": true,
+   "source": "Sec. 3.2.4(b), p. 11"
+  },
+  {
+   "id": "R12",
+   "text": "Identify any subcontractors and their qualifications to meet RFP requirements",
+   "mandatory": true,
+   "source": "Sec. 3.2.4(b), p. 11; Sec. 5.6, p. 14"
+  },
+  {
+   "id": "R13",
+   "text": "Office locations for key personnel and subcontractors",
+   "mandatory": false,
+   "source": "Sec. 3.2.4(b), p. 11"
+  },
+  {
+   "id": "R14",
+   "text": "At least three (3) references for services of this type and scope, with school name, address, point of contact, phone number",
+   "mandatory": true,
+   "source": "Sec. 3.2.4(c), p. 11"
+  },
+  {
+   "id": "R15",
+   "text": "At least three (3) examples of past work, including time schedules and management considerations",
+   "mandatory": true,
+   "source": "Sec. 3.2.4(d), p. 11"
+  },
+  {
+   "id": "R16",
+   "text": "Demonstrate experience with specific examples of work for medium and large regional and national universities",
+   "mandatory": true,
+   "source": "Sec. 2.1, p. 6"
+  },
+  {
+   "id": "R17",
+   "text": "Established history of competence providing strategic enrollment management consulting for higher education clients",
+   "mandatory": true,
+   "source": "Sec. 1.1, p. 4"
+  },
+  {
+   "id": "R18",
+   "text": "Pricing in accordance with specifications",
+   "mandatory": true,
+   "source": "Sec. 3.2.4(e), p. 11"
+  },
+  {
+   "id": "R19",
+   "text": "Detailed expense listing for each set of services in Section 2.2 (SEM plan, website re-design, academic program demand analysis)",
+   "mandatory": true,
+   "source": "Sec. 2.1, p. 6"
+  },
+  {
+   "id": "R20",
+   "text": "Do not include taxes in price quote",
+   "mandatory": false,
+   "source": "Sec. 5.11, p. 15"
+  },
+  {
+   "id": "R21",
+   "text": "Proposed timeline of services with deliverables integrated",
+   "mandatory": true,
+   "source": "Sec. 2.1, p. 6; Sec. 3.2.4(f), p. 11"
+  },
+  {
+   "id": "R22",
+   "text": "Exhibit C Execution of Proposal completed, signed in ink by authorized representative, and returned",
+   "mandatory": true,
+   "source": "Sec. 3.2.4(g), p. 11; Exhibit C, p. 24"
+  },
+  {
+   "id": "R23",
+   "text": "Certifications in Exhibit C: accurate information, no gifts to public servants, no antitrust violation, eligibility (Gov. Code 2155.004), child support, debts owed to State applied",
+   "mandatory": true,
+   "source": "Exhibit C, p. 24"
+  },
+  {
+   "id": "R24",
+   "text": "Names and Social Security Numbers of each person with 25% or more ownership",
+   "mandatory": true,
+   "source": "Exhibit C, p. 24"
+  },
+  {
+   "id": "R25",
+   "text": "Attachment with former state agency executive information if Gov. Code Chapter 669 applies",
+   "mandatory": true,
+   "source": "Exhibit C, p. 24"
+  },
+  {
+   "id": "R26",
+   "text": "Claim Texas preference under 34 TAC Sec. 20.38 (check box)",
+   "mandatory": false,
+   "source": "Exhibit C, p. 24"
+  },
+  {
+   "id": "R27",
+   "text": "Signed copies of all addenda acknowledging receipt",
+   "mandatory": true,
+   "source": "Sec. 3.2.2, p. 10; Sec. 3.2.4(h), p. 11"
+  },
+  {
+   "id": "R28",
+   "text": "Acknowledge Exhibit B insurance requirements by signature",
+   "mandatory": true,
+   "source": "Sec. 5.25, pp. 16-17; Exhibit B, pp. 21-23"
+  },
+  {
+   "id": "R29",
+   "text": "Clearly identify any deviations or exceptions from RFP specifications",
+   "mandatory": true,
+   "source": "Sec. 2, p. 6"
+  },
+  {
+   "id": "R30",
+   "text": "Label any additional suggestions as such",
+   "mandatory": false,
+   "source": "Sec. 2.2, pp. 6-7"
+  },
+  {
+   "id": "R31",
+   "text": "Proposal valid for minimum ninety (90) days from submittal deadline",
+   "mandatory": true,
+   "source": "Sec. 3.2.7, p. 11"
+  },
+  {
+   "id": "R32",
+   "text": "Respondent financially stable and capable of providing services",
+   "mandatory": true,
+   "source": "Sec. 2.1, p. 6"
+  },
+  {
+   "id": "R33",
+   "text": "Mark trade secrets/confidential information in boldface, at least 14 point font, on each page",
+   "mandatory": false,
+   "source": "Sec. 5.12, p. 15; Sec. 5.13, pp. 15-16"
+  },
+  {
+   "id": "R34",
+   "text": "Submit questions in writing to Ann Gutierrez by question deadline; restrict contact to her",
+   "mandatory": false,
+   "source": "Sec. 3.1, p. 10; Sec. 3.2.9, p. 11; Addendum I, p. 26"
+  }
+ ]
+}

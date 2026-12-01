@@ -1,0 +1,258 @@
+{
+ "rfp": "06-azregents-rfp-2024004",
+ "status": "DRAFT: AI-assisted, pending human check",
+ "requirements": [
+  {
+   "id": "R01",
+   "text": "Deliver offer to ABOR office, 2700 N Central Ave, Suite 400, Phoenix, AZ 85004, by 2:00 PM MST December 6, 2024; late offers rejected",
+   "mandatory": true,
+   "source": "Sec. A, p. 4; Sec. C.6, p. 7"
+  },
+  {
+   "id": "R02",
+   "text": "Physical delivery only; no telephonic, electronic, or facsimile offers",
+   "mandatory": true,
+   "source": "Sec. C.6, p. 7"
+  },
+  {
+   "id": "R03",
+   "text": "Submit offer sealed and marked with offeror name, title, business name, RFP number, and due date and time",
+   "mandatory": true,
+   "source": "Sec. C.5, p. 7"
+  },
+  {
+   "id": "R04",
+   "text": "One complete original offer, printed and bound, clearly marked as original",
+   "mandatory": true,
+   "source": "Sec. C.4.1, p. 7"
+  },
+  {
+   "id": "R05",
+   "text": "Two copies of the complete offer, each on a separate electronic storage device (e.g., USB)",
+   "mandatory": true,
+   "source": "Sec. C.4.2, p. 7"
+  },
+  {
+   "id": "R06",
+   "text": "Offer signed by an authorized individual",
+   "mandatory": true,
+   "source": "Sec. C.3, p. 7"
+  },
+  {
+   "id": "R07",
+   "text": "Follow Section D Offer Format: sections listed in order and index tabbed to match",
+   "mandatory": true,
+   "source": "Sec. C.3, p. 7; Sec. D, p. 11"
+  },
+  {
+   "id": "R08",
+   "text": "No conditional offers; offers contingent on changes to ABOR terms may be rejected as non-responsive",
+   "mandatory": true,
+   "source": "Sec. C.3, p. 7; Sec. C.16, p. 9; Sec. G, p. 28"
+  },
+  {
+   "id": "R09",
+   "text": "Complete, sign, and email the Proposal Acknowledgement Receipt to linda.gonzales@azregents.edu",
+   "mandatory": true,
+   "source": "Proposal Acknowledgement Receipt, p. 3"
+  },
+  {
+   "id": "R10",
+   "text": "Completed and signed Conflict of Interest Certification (Section H)",
+   "mandatory": true,
+   "source": "Sec. D.1, p. 11; Sec. H, p. 29"
+  },
+  {
+   "id": "R11",
+   "text": "Completed and signed Legal Worker Certification (Section I), E-Verify warranty",
+   "mandatory": true,
+   "source": "Sec. D.2, p. 11; Sec. I, p. 30"
+  },
+  {
+   "id": "R12",
+   "text": "Completed and signed Anti-Lobbying Certification (Section J)",
+   "mandatory": true,
+   "source": "Sec. D.3, p. 11; Sec. J, pp. 31-32"
+  },
+  {
+   "id": "R13",
+   "text": "Submit OMB Standard Form LLL, Disclosure of Lobbying Activities, with offer if non-federal funds were paid for lobbying",
+   "mandatory": true,
+   "source": "Sec. J(b)(2), p. 31"
+  },
+  {
+   "id": "R14",
+   "text": "Completed and signed Federal Debarred List Certification (Section K)",
+   "mandatory": true,
+   "source": "Sec. D.4, p. 11; Sec. K, pp. 33-34"
+  },
+  {
+   "id": "R15",
+   "text": "Minimum qualification: offeror or principals engaged at least three (3) years providing consulting in at least one Consultant Practice Area, with evidence",
+   "mandatory": true,
+   "source": "Sec. E.1.1, p. 13"
+  },
+  {
+   "id": "R16",
+   "text": "Description of the business including a brief history",
+   "mandatory": true,
+   "source": "Sec. E.1.1, p. 13; Sec. D.5, p. 11"
+  },
+  {
+   "id": "R17",
+   "text": "Evidence of experience for each Consultant Practice Area offered",
+   "mandatory": true,
+   "source": "Sec. E.1.1, p. 13"
+  },
+  {
+   "id": "R18",
+   "text": "Describe restructuring, mergers, or downsizing in past three years or anticipated in next two years",
+   "mandatory": false,
+   "source": "Sec. E.1.2, p. 13"
+  },
+  {
+   "id": "R19",
+   "text": "Last two years of audited financial statements if selected for negotiations",
+   "mandatory": false,
+   "source": "Sec. E.1.2, p. 13"
+  },
+  {
+   "id": "R20",
+   "text": "Describe current legal actions against offeror (parties, jurisdiction, date of complaint)",
+   "mandatory": false,
+   "source": "Sec. E.1.3, p. 13"
+  },
+  {
+   "id": "R21",
+   "text": "Detail similar project experience: advising boards, strategic plans, policy options/legislative landscape, coalition and stakeholder building",
+   "mandatory": false,
+   "source": "Sec. E.1.4, pp. 13-14"
+  },
+  {
+   "id": "R22",
+   "text": "Project resources: list of proposed personnel with resumes, qualifications, and assignment of account representatives/key personnel",
+   "mandatory": true,
+   "source": "Sec. E.2.2, p. 14; Sec. D.6, p. 11"
+  },
+  {
+   "id": "R23",
+   "text": "List subcontractors' qualifications and experience and describe how offeror guarantees subcontractor performance",
+   "mandatory": false,
+   "source": "Sec. E.2.4, p. 14"
+  },
+  {
+   "id": "R24",
+   "text": "At least three (3) client references, preferably public higher education, with client name, contact person and title, email, telephone",
+   "mandatory": true,
+   "source": "Sec. E.3, p. 14; Sec. D.7, p. 11"
+  },
+  {
+   "id": "R25",
+   "text": "Statement of Consultant Practice Areas for which offeror wishes to be considered, with description of expertise",
+   "mandatory": true,
+   "source": "Sec. E.4.1, p. 15; Sec. D.8, p. 11"
+  },
+  {
+   "id": "R26",
+   "text": "Detail consulting experience in specialization areas, emphasizing public agencies, universities, and university governing bodies",
+   "mandatory": true,
+   "source": "Sec. E.4.1.1, p. 15"
+  },
+  {
+   "id": "R27",
+   "text": "Assigned personnel: qualifications, length of time with offeror, resumes, and evidence of sufficient personnel",
+   "mandatory": true,
+   "source": "Sec. E.4.1.2-4.1.4, p. 15"
+  },
+  {
+   "id": "R28",
+   "text": "Describe knowledge of issues affecting public universities, ABOR, and the Universities",
+   "mandatory": true,
+   "source": "Sec. E.4.1.5, p. 15"
+  },
+  {
+   "id": "R29",
+   "text": "Describe ability to provide multiple consulting services to ABOR simultaneously",
+   "mandatory": false,
+   "source": "Sec. E.4.2, p. 15"
+  },
+  {
+   "id": "R30",
+   "text": "Describe other relevant experience, industry knowledge, special resources, or skills",
+   "mandatory": false,
+   "source": "Sec. E.4.3, p. 15"
+  },
+  {
+   "id": "R31",
+   "text": "Detailed fee schedule / pricing schedule covering all aspects of scope (hourly, project-specific, and/or retainer)",
+   "mandatory": true,
+   "source": "Sec. E.5, p. 15; Sec. D.9, p. 11"
+  },
+  {
+   "id": "R32",
+   "text": "Quality assurance plan detailing methods to guarantee effective and efficient performance",
+   "mandatory": true,
+   "source": "Sec. E.6, p. 15; Sec. D.10, p. 11"
+  },
+  {
+   "id": "R33",
+   "text": "Additional goods or services not addressed in RFP (optional)",
+   "mandatory": false,
+   "source": "Sec. E.7, p. 16; Sec. D.10, p. 11"
+  },
+  {
+   "id": "R34",
+   "text": "Respond to each Section E requirement individually numbered to match; where not applicable, indicate ability to comply/agreement",
+   "mandatory": true,
+   "source": "Sec. E (preamble), p. 12"
+  },
+  {
+   "id": "R35",
+   "text": "Exceptions to Terms and Conditions (Section F) submitted with offer as its own tab; not as offeror's standard terms; otherwise right to object waived",
+   "mandatory": false,
+   "source": "Sec. D.11, p. 11; Sec. C.16, p. 9; Sec. F, p. 17"
+  },
+  {
+   "id": "R36",
+   "text": "Proprietary information in a separate envelope marked \"Proprietary Information\"; do not request entire offer be confidential; pricing not confidential",
+   "mandatory": false,
+   "source": "Sec. C.10, p. 8"
+  },
+  {
+   "id": "R37",
+   "text": "Submit questions/clarification requests in writing to Linda Gonzales by 5:00 PM MST November 27, 2024",
+   "mandatory": false,
+   "source": "Cover, p. 1; Sec. A, p. 4; Sec. C.20, p. 9"
+  },
+  {
+   "id": "R38",
+   "text": "Written objection in offer if offeror objects to cooperative use of contract by other Arizona public entities",
+   "mandatory": false,
+   "source": "Sec. C.27, p. 10"
+  },
+  {
+   "id": "R39",
+   "text": "Offer held valid for ninety (90) days after opening",
+   "mandatory": false,
+   "source": "Sec. C.13, p. 8"
+  },
+  {
+   "id": "R40",
+   "text": "Insurance: Certificate of Insurance (CGL $1M/$2M, auto $1M, professional liability $1M/$2M, workers' comp; carrier A- VII) if requested before services begin",
+   "mandatory": false,
+   "source": "Sec. F.25, pp. 21-24"
+  },
+  {
+   "id": "R41",
+   "text": "Completed VPAT if offering electronic and information technology (Section 508)",
+   "mandatory": false,
+   "source": "Sec. F.9.1, p. 18"
+  },
+  {
+   "id": "R42",
+   "text": "Presentation or demonstration to selection committee if requested; provide virtual presentation information",
+   "mandatory": false,
+   "source": "Sec. C.15, p. 9"
+  }
+ ]
+}
