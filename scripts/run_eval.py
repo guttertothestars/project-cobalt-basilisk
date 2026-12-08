@@ -106,6 +106,12 @@ def pct(x):
     return "n/a" if x is None else f"{100 * x:.0f}%"
 
 
+def median(ok, field):
+    """Median of a run field, rounded for the table: whole seconds or whole tokens."""
+    vals = [r[field] for r in ok if r.get(field)]
+    return f"{statistics.median(vals):.0f}" if vals else "n/a"
+
+
 def mean_or_none(xs):
     xs = [x for x in xs if x is not None]
     return statistics.mean(xs) if xs else None
@@ -116,6 +122,8 @@ def cmd_score(a):
     groups = collections.defaultdict(list)  # (config, rfp) -> run records
     for f in sorted(glob.glob(str(Path(a.runs_dir) / "*" / "*.json"))):
         rec = json.loads(Path(f).read_text())
+        if "config" not in rec:  # a record_demo.py pipeline log (e.g. final-full), not a run_eval.py run
+            continue
         groups[(rec["config"], rec["rfp"])].append(rec)
     if not groups:
         sys.exit(f"no runs under {a.runs_dir}")
@@ -140,8 +148,8 @@ def cmd_score(a):
                 f"| {config} | {rfp} | {len(ok)}/{len(recs)} | {statistics.mean(s['sections'] for s in scored):.0f} "
                 f"| {fl}/{ap} ({pct(fl / ap if ap else None)}) | {sum(len(s['bad_citations']) for s in scored)} "
                 f"| {sum(len(s['unsupported_not_on_file']) for s in scored)} | {pct(cons.get('status_agreement'))} "
-                f"| {statistics.median(r['elapsed'] for r in ok if r.get('elapsed')) if ok else 'n/a'} "
-                f"| {statistics.median(r['tokens'] for r in ok if r.get('tokens')) if ok else 'n/a'} |")
+                f"| {median(ok, 'elapsed')} "
+                f"| {median(ok, 'tokens')} |")
             for r, s in zip(ok, scored):
                 missed = [f"{p['name']} ({p['section']})" for p in s["planted_detail"] if not p["flagged"]]
                 detail.append(f"- **{config} / {rfp} / run {r['run']}**: statuses {s['status_counts']}; "
@@ -165,8 +173,8 @@ def cmd_score(a):
                      f"{pct(mean_or_none(s['mandatory_recall'] for s in sc))}, precision "
                      f"{pct(mean_or_none(s['precision'] for s in sc))}" if sc else "no answer key yet")
             lines.append(f"| {config} | {rfp} | {len(ok)}/{len(recs)} | n/a | n/a | n/a | n/a | n/a "
-                         f"| {statistics.median(r['elapsed'] for r in ok if r.get('elapsed')) if ok else 'n/a'} "
-                         f"| {statistics.median(r['tokens'] for r in ok if r.get('tokens')) if ok else 'n/a'} |")
+                         f"| {median(ok, 'elapsed')} "
+                         f"| {median(ok, 'tokens')} |")
             detail.append(f"- **{config} / {rfp}**: extraction vs key: {extra}")
     if s6:
         lines += ["", "## Stage 6 compliance checks", "",
@@ -184,8 +192,8 @@ def cmd_score(a):
             agree = evalkit.compliance_agreement([x["statuses"] for x in sc])
             lines.append(f"| {config} | {rfp} | {len(ok)}/{len(recs)} | {tot('status_match')} | {tot('quotes')} "
                          f"| {tot('guardrail')} | {sum(x['parse_errors'] for x in sc)} | {pct(agree)} "
-                         f"| {statistics.median(r['elapsed'] for r in ok if r.get('elapsed')) if ok else 'n/a'} "
-                         f"| {statistics.median(r['tokens'] for r in ok if r.get('tokens')) if ok else 'n/a'} |")
+                         f"| {median(ok, 'elapsed')} "
+                         f"| {median(ok, 'tokens')} |")
             for r, x in zip(ok, sc):
                 detail.append(f"- **{config} / {rfp} / run {r['run']}**: statuses {x['statuses']}; "
                               f"wrong: {x['wrong'] or 'none'}; quotes not in draft: {x['bad_quotes'] or 'none'}")

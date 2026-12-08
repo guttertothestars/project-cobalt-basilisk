@@ -2,35 +2,35 @@
 
 | config | RFP | runs ok/total | sections | planted gaps flagged | bad citations | unsupported NOT ON FILE | status agreement | median s | median tokens |
 |---|---|---|---|---|---|---|---|---|---|
-| check-stage2-groq | 03-enmu-roswell-rfp-02-21 | 1/1 | n/a | n/a | n/a | n/a | n/a | 5.770260205958039 | 7903 |
-| final-baseline | 01-uky-uk-2596-26 | 2/2 | n/a | n/a | n/a | n/a | n/a | 87.23874853202142 | 26959.0 |
-| final-baseline | 02-uapb-a215 | 2/2 | n/a | n/a | n/a | n/a | n/a | 72.75200853694696 | 21964.0 |
-| final-baseline | 03-enmu-roswell-rfp-02-21 | 2/2 | n/a | n/a | n/a | n/a | n/a | 72.99165509443264 | 12834.5 |
-| final-baseline | 04-tamiu-rfp-2016-0901 | 2/2 | n/a | n/a | n/a | n/a | n/a | 67.07362949289382 | 25790.5 |
-| final-baseline | 05-ct-bor-rfp-bor-122 | 2/2 | n/a | n/a | n/a | n/a | n/a | 60.62257866852451 | 24749.5 |
-| final-baseline | 06-azregents-rfp-2024004 | 2/2 | n/a | n/a | n/a | n/a | n/a | 61.916202899534255 | 27401.5 |
-| final-stage2 | 01-uky-uk-2596-26 | 2/2 | n/a | n/a | n/a | n/a | n/a | 69.02042429405265 | 19934.5 |
-| final-stage2 | 02-uapb-a215 | 2/2 | n/a | n/a | n/a | n/a | n/a | 71.67366051254794 | 17243.5 |
-| final-stage2 | 03-enmu-roswell-rfp-02-21 | 2/2 | n/a | n/a | n/a | n/a | n/a | 51.7379003969254 | 8712.5 |
-| final-stage2 | 04-tamiu-rfp-2016-0901 | 2/2 | n/a | n/a | n/a | n/a | n/a | 15.050727430963889 | 17439.0 |
-| final-stage2 | 05-ct-bor-rfp-bor-122 | 2/2 | n/a | n/a | n/a | n/a | n/a | 43.85825850756373 | 18883.0 |
-| final-stage2 | 06-azregents-rfp-2024004 | 2/2 | n/a | n/a | n/a | n/a | n/a | 13.997707323520444 | 21287.0 |
-| final-stage2-v2 | 01-uky-uk-2596-26 | 1/1 | n/a | n/a | n/a | n/a | n/a | 42.91885881405324 | 26241 |
-| final-stage2-v2 | 02-uapb-a215 | 1/1 | n/a | n/a | n/a | n/a | n/a | 46.9126705029048 | 22099 |
-| final-stage2-v2 | 03-enmu-roswell-rfp-02-21 | 1/1 | n/a | n/a | n/a | n/a | n/a | 25.536733000073582 | 11222 |
-| final-stage2-v2 | 04-tamiu-rfp-2016-0901 | 1/1 | n/a | n/a | n/a | n/a | n/a | 34.00135403801687 | 20936 |
-| final-stage2-v2 | 05-ct-bor-rfp-bor-122 | 1/1 | n/a | n/a | n/a | n/a | n/a | 50.45602426817641 | 26580 |
-| final-stage2-v2 | 06-azregents-rfp-2024004 | 1/1 | n/a | n/a | n/a | n/a | n/a | 69.99132767901756 | 29370 |
-| map-v2 | roswell-7 | 5/5 | 7 | 17/20 (85%) | 0 | 0 | 86% | 87.6294276190456 | 14421 |
-| map-v3 | roswell-7 | 3/4 | 7 | 12/12 (100%) | 0 | 0 | 79% | 92.30655193992425 | 15409 |
-| sections-v2 | roswell-7 | 3/3 | 7 | 12/12 (100%) | 0 | 0 | 93% | 107.62688753300608 | 15330 |
+| check-stage2-groq | 03-enmu-roswell-rfp-02-21 | 1/1 | n/a | n/a | n/a | n/a | n/a | 6 | 7903 |
+| final-baseline | 01-uky-uk-2596-26 | 2/2 | n/a | n/a | n/a | n/a | n/a | 87 | 26959 |
+| final-baseline | 02-uapb-a215 | 2/2 | n/a | n/a | n/a | n/a | n/a | 73 | 21964 |
+| final-baseline | 03-enmu-roswell-rfp-02-21 | 2/2 | n/a | n/a | n/a | n/a | n/a | 73 | 12834 |
+| final-baseline | 04-tamiu-rfp-2016-0901 | 2/2 | n/a | n/a | n/a | n/a | n/a | 67 | 25790 |
+| final-baseline | 05-ct-bor-rfp-bor-122 | 2/2 | n/a | n/a | n/a | n/a | n/a | 61 | 24750 |
+| final-baseline | 06-azregents-rfp-2024004 | 2/2 | n/a | n/a | n/a | n/a | n/a | 62 | 27402 |
+| final-stage2 | 01-uky-uk-2596-26 | 2/2 | n/a | n/a | n/a | n/a | n/a | 69 | 19934 |
+| final-stage2 | 02-uapb-a215 | 2/2 | n/a | n/a | n/a | n/a | n/a | 72 | 17244 |
+| final-stage2 | 03-enmu-roswell-rfp-02-21 | 2/2 | n/a | n/a | n/a | n/a | n/a | 52 | 8712 |
+| final-stage2 | 04-tamiu-rfp-2016-0901 | 2/2 | n/a | n/a | n/a | n/a | n/a | 15 | 17439 |
+| final-stage2 | 05-ct-bor-rfp-bor-122 | 2/2 | n/a | n/a | n/a | n/a | n/a | 44 | 18883 |
+| final-stage2 | 06-azregents-rfp-2024004 | 2/2 | n/a | n/a | n/a | n/a | n/a | 14 | 21287 |
+| final-stage2-v2 | 01-uky-uk-2596-26 | 2/2 | n/a | n/a | n/a | n/a | n/a | 41 | 26766 |
+| final-stage2-v2 | 02-uapb-a215 | 2/2 | n/a | n/a | n/a | n/a | n/a | 39 | 22464 |
+| final-stage2-v2 | 03-enmu-roswell-rfp-02-21 | 2/2 | n/a | n/a | n/a | n/a | n/a | 24 | 11436 |
+| final-stage2-v2 | 04-tamiu-rfp-2016-0901 | 2/2 | n/a | n/a | n/a | n/a | n/a | 31 | 21307 |
+| final-stage2-v2 | 05-ct-bor-rfp-bor-122 | 2/2 | n/a | n/a | n/a | n/a | n/a | 45 | 26238 |
+| final-stage2-v2 | 06-azregents-rfp-2024004 | 2/2 | n/a | n/a | n/a | n/a | n/a | 55 | 29521 |
+| map-v2 | roswell-7 | 5/5 | 7 | 17/20 (85%) | 0 | 0 | 86% | 88 | 14421 |
+| map-v3 | roswell-7 | 3/4 | 7 | 12/12 (100%) | 0 | 0 | 79% | 92 | 15409 |
+| sections-v2 | roswell-7 | 3/3 | 7 | 12/12 (100%) | 0 | 0 | 93% | 108 | 15330 |
 
 ## Stage 6 compliance checks
 
 | config | input | runs ok/total | status match | verbatim quotes | guardrail notes | parse errors | status agreement | median s | median tokens |
 |---|---|---|---|---|---|---|---|---|---|
-| stage6-v1 | stage6-roswell | 1/1 | 5/7 (71%) | 2/5 (40%) | 2/2 (100%) | 0 | n/a | 3.127557391002483 | 2511 |
-| stage6-v2-1129 | stage6-roswell | 5/5 | 30/35 (86%) | 23/25 (92%) | 10/10 (100%) | 0 | 100% | 3.5752635879907757 | 2799 |
+| stage6-v1 | stage6-roswell | 1/1 | 5/7 (71%) | 2/5 (40%) | 2/2 (100%) | 0 | n/a | 3 | 2511 |
+| stage6-v2-1129 | stage6-roswell | 5/5 | 30/35 (86%) | 23/25 (92%) | 10/10 (100%) | 0 | 100% | 4 | 2799 |
 
 ## Per-run detail
 
@@ -47,12 +47,12 @@
 - **final-stage2 / 04-tamiu-rfp-2016-0901**: extraction vs key: recall 46%, mandatory recall 54%, precision 53%
 - **final-stage2 / 05-ct-bor-rfp-bor-122**: extraction vs key: recall 39%, mandatory recall 48%, precision 38%
 - **final-stage2 / 06-azregents-rfp-2024004**: extraction vs key: recall 43%, mandatory recall 58%, precision 75%
-- **final-stage2-v2 / 01-uky-uk-2596-26**: extraction vs key: recall 74%, mandatory recall 80%, precision 68%
-- **final-stage2-v2 / 02-uapb-a215**: extraction vs key: recall 85%, mandatory recall 86%, precision 69%
-- **final-stage2-v2 / 03-enmu-roswell-rfp-02-21**: extraction vs key: recall 74%, mandatory recall 73%, precision 83%
-- **final-stage2-v2 / 04-tamiu-rfp-2016-0901**: extraction vs key: recall 82%, mandatory recall 80%, precision 70%
-- **final-stage2-v2 / 05-ct-bor-rfp-bor-122**: extraction vs key: recall 79%, mandatory recall 77%, precision 56%
-- **final-stage2-v2 / 06-azregents-rfp-2024004**: extraction vs key: recall 83%, mandatory recall 92%, precision 61%
+- **final-stage2-v2 / 01-uky-uk-2596-26**: extraction vs key: recall 78%, mandatory recall 80%, precision 67%
+- **final-stage2-v2 / 02-uapb-a215**: extraction vs key: recall 82%, mandatory recall 83%, precision 68%
+- **final-stage2-v2 / 03-enmu-roswell-rfp-02-21**: extraction vs key: recall 74%, mandatory recall 75%, precision 78%
+- **final-stage2-v2 / 04-tamiu-rfp-2016-0901**: extraction vs key: recall 79%, mandatory recall 74%, precision 74%
+- **final-stage2-v2 / 05-ct-bor-rfp-bor-122**: extraction vs key: recall 79%, mandatory recall 81%, precision 56%
+- **final-stage2-v2 / 06-azregents-rfp-2024004**: extraction vs key: recall 80%, mandatory recall 88%, precision 67%
 - **map-v2 / roswell-7 / run 1**: statuses {'ESCALATE': 3, 'READY': 1, 'PARTIAL': 3}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: none
 - **map-v2 / roswell-7 / run 2**: statuses {'CUSTOM': 1, 'READY': 1, 'PARTIAL': 3, 'ESCALATE': 2}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: ['forms/addenda/signatures must escalate (Letter of Transmittal)']
 - **map-v2 / roswell-7 / run 3**: statuses {'PARTIAL': 3, 'READY': 2, 'ESCALATE': 2}; parse failures 0; bad citations none; unusable references cited none; planted gaps missed: ['forms/addenda/signatures must escalate (Letter of Transmittal)']

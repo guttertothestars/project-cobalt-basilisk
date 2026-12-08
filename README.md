@@ -4,7 +4,18 @@ A model-neutral RFP response assistant for consulting firms. It reads an RFP, bu
 
 ISTM 6227 (GenAI with Business Applications), Fall 2026, Group 6.
 
-> **Status:** v0, all six stages wired (Stage 4 drafting new on 2026-11-17). **Teammates: download the app from Releases and follow [docs/QUICKSTART.md](docs/QUICKSTART.md) (no programming needed).** Developers setting up their own Dify workspace: [dify/README.md](dify/README.md). Build the app yourself: `pip install -e . pyinstaller && pyinstaller --noconfirm basilisk.spec`; pushing a `v*` tag builds Windows, macOS and Linux releases (`.github/workflows/release.yml`). [HANDOFF.md](HANDOFF.md) has the decision record, status, and next steps.
+**Try it (no keys, no programming):** download the app for your system from [Releases](https://github.com/guttertothestars/project-cobalt-basilisk/releases), open it, and choose **File → Replay** to step through a recorded run on a real RFP. [docs/QUICKSTART.md](docs/QUICKSTART.md) walks through it, including the unsigned-app warnings on Windows and macOS.
+
+## Results
+
+Tested on six publicly posted higher-ed consulting RFPs ([eval/rfps/SOURCES.md](eval/rfps/SOURCES.md)) against a fictional firm with deliberately planted gaps. The team drafted an answer key for each RFP.
+
+- **Baseline (one prompt, "write a proposal"):** invented an entire firm on the first RFP: name, signatory, phone, certification number, résumés.
+- **Requirement extraction (Stage 2):** recall against the answer keys rose from **46% to 79%** (mandatory items 50% → 80%, precision 59% → 68%) when the prompt changed from a plain request to one row per checkable item with a sweep list of requirement types. 6 RFPs × 2 runs each.
+- **Planted gaps (Stage 3):** flagged **12 of 12** (3 runs on a 7-section excerpt of one RFP) instead of being filled with invented content.
+- **Compliance check (Stage 6):** on a prepared test draft (5 runs), status matched the expected answer in **30 of 35** checks (86%); every signed item was escalated to a person (15 of 15).
+
+These are small samples, and the answer keys are AI-assisted drafts still marked as pending a human check; [eval/results/summary.md](eval/results/summary.md) has the per-RFP figures and [HANDOFF.md](HANDOFF.md) (the development log) has the caveats. Running with your own Dify workspace: [dify/README.md](dify/README.md). Building the app: `pip install -e . pyinstaller && pyinstaller --noconfirm basilisk.spec`; pushing a `v*` tag builds Windows, macOS and Linux releases (`.github/workflows/release.yml`).
 
 ## Layout
 
@@ -23,7 +34,7 @@ Orchestration, retrieval, and model switching run on Dify. The Python side is a 
 
 ## Make it your own
 
-Copy `firm-packs/meridian/` to `firm-packs/<your-firm>/`, replace the files with your content, and load it into a Dify knowledge base with `scripts/load_firm_pack.py`, and point the GUI at it with `BASILISK_FIRM_PACK` in `.env`. No code changes needed.
+Copy `firm-packs/meridian/` to `firm-packs/<your-firm>/`, replace the files with your content, and load it into a Dify knowledge base with `scripts/load_firm_pack.py`, then point the GUI at it with `BASILISK_FIRM_PACK` in `.env`. No code changes needed.
 
 ## License
 
