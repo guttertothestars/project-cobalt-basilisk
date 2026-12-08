@@ -27,14 +27,14 @@ An **RFP response assistant** for consulting firms. It reads an RFP, extracts ev
 
 AACRAO Consulting declined use of its proprietary material, *even anonymized*. That has been discussed with them and the approach below is acceptable to them.
 
-- **Never use:** AACRAO proposal PDFs and drafts, AACRAO pricing, client lists, bios, metrics (including the "~70% recycled" figure from the Week 6 proposal), or **any RFP AACRAO bid on**. The exclusion list is the RFP files in Walker's old `RFP-proj` folder and is deliberately **not** written into this repo, since naming them would itself reveal AACRAO's bidding activity.
-- **Salvaged structure only** (from the old `RFP-proj` folder, rewritten fresh, nothing copied):
+- **Never use:** AACRAO proposal PDFs and drafts, AACRAO pricing, client lists, bios, metrics, or **any RFP AACRAO bid on**. Walker holds the exclusion list privately; it is deliberately **not** written into this repo, since naming them would itself reveal AACRAO's bidding activity.
+- **Salvaged structure only** (from Walker's earlier, separate notes; rewritten fresh, nothing copied):
   - six-stage playbook and its five rules (these become the Dify workflows' system instructions)
   - non-technical-user persona and confirm-before-irreversible rules
   - compliance-matrix columns: `# | Requirement | RFP source | Type | Where addressed | Owner | Status` (⚠ = disqualification risk)
   - assembly-map columns: `Required section | What it requires | Library block | Custom work needed | Status`
-  - workflow and content-library *concepts* (Streamlining Plan §4–5). §2–3, §6, §8 are dropped as AACRAO-specific.
-- The old `RFP-proj` folder stays separate and is never referenced, copied, or symlinked from this repo.
+  - workflow and content-library *concepts* only; anything AACRAO-specific was dropped.
+- Those earlier notes stay separate and are never referenced, copied, or symlinked from this repo.
 - Using Walker's AACRAO-paid Claude seat to **develop and demo** is approved. No AACRAO Google Workspace connectors, Drive, NotebookLM, or GitHub org touch this project.
 
 ## 3. Architecture
