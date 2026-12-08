@@ -7,7 +7,7 @@
 |---|---|
 | Course | ISTM 6227 GenAI with Business Applications, Fall 2026 (Prof. Sunghun Chung) |
 | Team (Group 6) | Alexandre Baracat, Walker Wilkson, Percy Rodriguez, Ramin Ganzaev |
-| Repo | `guttertothestars/project-cobalt-basilisk` (private, personal GitHub) |
+| Repo | `guttertothestars/project-cobalt-basilisk` (public, personal GitHub) |
 | Claude project | "Uni - AI for Biz Applications" (holds a snapshot of this file) |
 | Key dates | Milestone 2: a progress reminder only, **nothing to turn in** (confirmed 2026-11-16) · Presentation: **Dec 8, 2026** (10 min + 3 Q&A) · Final report: **Dec 15, 2026** |
 | License | MIT |
@@ -118,7 +118,7 @@ firm-packs/meridian/
 
 ## 6. Delivery to teammates and professor
 
-- **GUI binaries:** PyInstaller, built by **GitHub Actions** on a version tag for Windows, macOS, and Linux and attached to a GitHub Release (private repo, so collaborators only). Builds are unsigned: document the SmartScreen "More info → Run anyway" and macOS right-click → Open steps.
+- **GUI binaries:** PyInstaller, built by **GitHub Actions** on a version tag for Windows, macOS, and Linux and attached to a GitHub Release (public repo, so anyone with the link can download). Builds are unsigned: document the SmartScreen "More info → Run anyway" and macOS right-click → Open steps.
 - **Backend:** each person imports the DSL from `dify/` into their own Dify Cloud workspace, adds their own model keys, publishes the apps, and puts their own base URL + app keys in their own `basilisk.ini`. For the demo and for anyone without a workspace, Walker can send a `basilisk.ini` pointing at his workspace (spends his quotas).
 - **Technical fallback:** `uvx --from git+https://github.com/guttertothestars/project-cobalt-basilisk basilisk`.
 - **Teammate flow:** download from Releases → run → load `basilisk.ini` → load an RFP.
