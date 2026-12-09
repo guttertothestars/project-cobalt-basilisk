@@ -39,3 +39,7 @@ Copy `firm-packs/meridian/` to `firm-packs/<your-firm>/`, replace the files with
 ## License
 
 MIT. See [LICENSE](LICENSE). The Meridian Enrollment Partners firm pack is fictional sample data.
+
+## Name Origen
+
+I'm not saying the name was inspired by https://blog.codinghorror.com/whats-in-a-project-name/ but I'm not not saying it either.
